@@ -3,8 +3,9 @@
 ## Group T0xG0y
 | Name             | Number    | E-Mail             |
 | ---------------- | --------- | ------------------ |
-| John Doe         | 202201010 | ...                |
-| Jane Doe         | 202201011 | ...                |
+| Bernardo Costa        | 202207579 | up202207579@up.pt               |
+| Diogo Venade         | 202207805 | up202207805@up.pt                |
+| Vasco Costa         | 202109923 | up202109923@up.pt                |
 
 ----
 
