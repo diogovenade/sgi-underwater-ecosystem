@@ -409,7 +409,7 @@ class MyContents  {
         }
         
         // add some gentle animations to decorative objects
-        this.decorativeObjects.forEach((obj, index) => {
+        // this.decorativeObjects.forEach((obj, index) => {
             // if (index === 0) { // fruit bowl
             //     obj.rotation.y += 0.005;
             // } 
@@ -421,7 +421,7 @@ class MyContents  {
             //         obj.children[2].rotation.z += 0.001;
             //     }
             // }
-        });
+        // });
         
     }
 
