@@ -1,5 +1,7 @@
 import * as THREE from 'three';
 import { MyAxis } from './MyAxis.js';
+import { MyTable } from './MyTable.js';
+import { MyLamp } from './MyLamp.js';
 
 /**
  *  This class contains the contents of out application
@@ -14,10 +16,15 @@ class MyContents  {
         this.app = app
         this.axis = null
 
+        // scene objects
+        this.table = null
+        this.lamp = null
+        this.decorativeObjects = []
+
         // box related attributes
         this.boxMesh = null
         this.boxMeshSize = 1.0
-        this.boxEnabled = true
+        this.boxEnabled = false
         this.lastBoxEnabled = null
         this.boxDisplacement = new THREE.Vector3(0,2,0)
 
@@ -27,77 +34,6 @@ class MyContents  {
         this.planeShininess = 30
         this.planeMaterial = new THREE.MeshPhongMaterial({ color: this.diffusePlaneColor, 
             specular: this.specularPlaneColor, emissive: "#000000", shininess: this.planeShininess })
-
-        // circle related attributes
-        this.circleMesh = null
-        this.circleRadius = 2
-        this.circleSegments = 32
-        this.circleThetaStart = 0
-        this.circleThetaLength = Math.PI * 2
-        this.circleEnabled = true
-        this.lastCircleEnabled = null
-
-        // sphere related attributes
-        this.sphereMesh = null
-        this.sphereRadius = 1.5
-        this.sphereWidthSegments = 16
-        this.sphereHeightSegments = 12
-        this.spherePhiStart = 0
-        this.spherePhiLength = Math.PI * 2
-        this.sphereThetaStart = 0
-        this.sphereThetaLength = Math.PI
-        this.sphereEnabled = true
-        this.lastSphereEnabled = null
-
-        // cylinder related attributes
-        this.cylinderMesh = null
-        this.cylinderRadiusTop = 1
-        this.cylinderRadiusBottom = 1
-        this.cylinderHeight = 2
-        this.cylinderRadialSegments = 12
-        this.cylinderHeightSegments = 1
-        this.cylinderOpenEnded = false
-        this.cylinderThetaStart = 0
-        this.cylinderThetaLength = Math.PI * 2
-        this.cylinderEnabled = true
-        this.lastCylinderEnabled = null
-
-        // cone related attributes
-        this.coneMesh = null
-        this.coneRadius = 1
-        this.coneHeight = 2
-        this.coneRadialSegments = 12
-        this.coneHeightSegments = 1
-        this.coneOpenEnded = false
-        this.coneThetaStart = 0
-        this.coneThetaLength = Math.PI * 2
-        this.coneEnabled = true
-        this.lastConeEnabled = null
-
-        // polyhedron related attributes
-        this.polyhedronRadius = 1.5
-        this.polyhedronDetail = 0
-        // individual polyhedron meshes
-        this.icosahedronMesh = null
-        this.dodecahedronMesh = null
-        this.octahedronMesh = null
-        this.tetrahedronMesh = null
-        // enable/disable flags
-        this.icosahedronEnabled = true
-        this.dodecahedronEnabled = true
-        this.octahedronEnabled = true
-        this.tetrahedronEnabled = true
-        // last state tracking
-        this.lastIcosahedronEnabled = null
-        this.lastDodecahedronEnabled = null
-        this.lastOctahedronEnabled = null
-        this.lastTetrahedronEnabled = null
-
-        // circle
-        this.circleRadius = 2;
-        this.circleSegments = 32;
-        this.circleThetaStart = 0;
-        this.circleThetaLength = Math.PI * 2;
     }
 
     /**
@@ -115,174 +51,6 @@ class MyContents  {
         this.boxMesh.rotateX(-Math.PI / 6);
         this.boxMesh.rotateX(-Math.PI / 6);
         [this.boxMesh.scale.x, this.boxMesh.scale.y] = [3, 2]; // (3, 2, 1) scale 
-    }
-
-    buildCircle() {
-        let circleMaterial = new THREE.MeshPhongMaterial({ 
-            color: "#ff6600", 
-            specular: "#333333", 
-            shininess: 60,
-            side: THREE.DoubleSide
-        });
-        
-        let circle = new THREE.CircleGeometry(
-            this.circleRadius, 
-            this.circleSegments, 
-            this.circleThetaStart, 
-            this.circleThetaLength
-        );
-        
-        this.circleMesh = new THREE.Mesh(circle, circleMaterial);
-        this.circleMesh.position.set(5, 1, 0);
-    }
-
-    /**
-     * builds the sphere mesh with material assigned
-     */
-    buildSphere() {
-        let sphereMaterial = new THREE.MeshPhongMaterial({ 
-            color: "#0099ff", 
-            specular: "#ffffff", 
-            shininess: 100 
-        });
-        
-        let sphere = new THREE.SphereGeometry(
-            this.sphereRadius,
-            this.sphereWidthSegments,
-            this.sphereHeightSegments,
-            this.spherePhiStart,
-            this.spherePhiLength,
-            this.sphereThetaStart,
-            this.sphereThetaLength
-        );
-        
-        this.sphereMesh = new THREE.Mesh(sphere, sphereMaterial);
-        this.sphereMesh.position.set(-3, 2, 0);
-    }
-
-    /**
-     * builds the cylinder mesh with material assigned
-     */
-    buildCylinder() {
-        let cylinderMaterial = new THREE.MeshPhongMaterial({ 
-            color: "#ff3366", 
-            specular: "#666666", 
-            shininess: 75 
-        });
-        
-        let cylinder = new THREE.CylinderGeometry(
-            this.cylinderRadiusTop,
-            this.cylinderRadiusBottom,
-            this.cylinderHeight,
-            this.cylinderRadialSegments,
-            this.cylinderHeightSegments,
-            this.cylinderOpenEnded,
-            this.cylinderThetaStart,
-            this.cylinderThetaLength
-        );
-        
-        this.cylinderMesh = new THREE.Mesh(cylinder, cylinderMaterial);
-        this.cylinderMesh.position.set(0, 1, 3);
-    }
-
-    /**
-     * builds the cone mesh with material assigned
-     */
-    buildCone() {
-        let coneMaterial = new THREE.MeshPhongMaterial({ 
-            color: "#66ff33", 
-            specular: "#444444", 
-            shininess: 80 
-        });
-        
-        let cone = new THREE.ConeGeometry(
-            this.coneRadius,
-            this.coneHeight,
-            this.coneRadialSegments,
-            this.coneHeightSegments,
-            this.coneOpenEnded,
-            this.coneThetaStart,
-            this.coneThetaLength
-        );
-        
-        this.coneMesh = new THREE.Mesh(cone, coneMaterial);
-        this.coneMesh.position.set(3, 1, 3);
-    }
-
-    /**
-     * builds the icosahedron mesh with material assigned
-     */
-    buildIcosahedron() {
-        let material = new THREE.MeshPhongMaterial({ 
-            color: "#ff9900", 
-            specular: "#555555", 
-            shininess: 90 
-        });
-        
-        let icosahedron = new THREE.IcosahedronGeometry(
-            this.polyhedronRadius, 
-            this.polyhedronDetail
-        );
-        
-        this.icosahedronMesh = new THREE.Mesh(icosahedron, material);
-        this.icosahedronMesh.position.set(-5, 1, -3);
-    }
-
-    /**
-     * builds the dodecahedron mesh with material assigned
-     */
-    buildDodecahedron() {
-        let material = new THREE.MeshPhongMaterial({ 
-            color: "#cc00ff", 
-            specular: "#888888", 
-            shininess: 70 
-        });
-        
-        let dodecahedron = new THREE.DodecahedronGeometry(
-            this.polyhedronRadius, 
-            this.polyhedronDetail
-        );
-        
-        this.dodecahedronMesh = new THREE.Mesh(dodecahedron, material);
-        this.dodecahedronMesh.position.set(5, 1, -3);
-    }
-
-    /**
-     * builds the octahedron mesh with material assigned
-     */
-    buildOctahedron() {
-        let material = new THREE.MeshPhongMaterial({ 
-            color: "#00ccff", 
-            specular: "#777777", 
-            shininess: 85 
-        });
-        
-        let octahedron = new THREE.OctahedronGeometry(
-            this.polyhedronRadius, 
-            this.polyhedronDetail
-        );
-        
-        this.octahedronMesh = new THREE.Mesh(octahedron, material);
-        this.octahedronMesh.position.set(0, 1, -5);
-    }
-
-    /**
-     * builds the tetrahedron mesh with material assigned
-     */
-    buildTetrahedron() {
-        let material = new THREE.MeshPhongMaterial({ 
-            color: "#ffcc00", 
-            specular: "#999999", 
-            shininess: 95 
-        });
-        
-        let tetrahedron = new THREE.TetrahedronGeometry(
-            this.polyhedronRadius, 
-            this.polyhedronDetail
-        );
-        
-        this.tetrahedronMesh = new THREE.Mesh(tetrahedron, material);
-        this.tetrahedronMesh.position.set(-2.5, 1, -5);
     }
 
     /**
@@ -313,22 +81,252 @@ class MyContents  {
 
         // build all geometries
         this.buildBox()
-        this.buildCircle()
-        this.buildSphere()
-        this.buildCylinder()
-        this.buildCone()
-        this.buildIcosahedron()
-        this.buildDodecahedron()
-        this.buildOctahedron()
-        this.buildTetrahedron()
         
         // Create a Plane Mesh with basic material
         
-        let plane = new THREE.PlaneGeometry( 10, 10 );  // plane primitive
+        let plane = new THREE.PlaneGeometry( 20, 10 );  // plane primitive
         this.planeMesh = new THREE.Mesh( plane, this.planeMaterial );
         this.planeMesh.rotation.x = -Math.PI / 2;
         this.planeMesh.position.y = -0;
         this.app.scene.add( this.planeMesh );
+
+        let plane2 = new THREE.PlaneGeometry( 10, 10 );  // plane primitive
+        this.planeMesh2 = new THREE.Mesh( plane2, this.planeMaterial );
+        this.planeMesh2.rotation.y = Math.PI / 2;
+        this.planeMesh2.position.y = 5;
+        this.planeMesh2.position.x = -10;
+        this.app.scene.add( this.planeMesh2 );
+
+        let plane3 = new THREE.PlaneGeometry( 10, 10 );  // plane primitive
+        this.planeMesh3 = new THREE.Mesh( plane3, this.planeMaterial );
+        this.planeMesh3.rotation.y = -Math.PI / 2;
+        this.planeMesh3.position.y = 5;
+        this.planeMesh3.position.x = 10;
+        this.app.scene.add( this.planeMesh3 );
+
+        let plane4 = new THREE.PlaneGeometry( 20, 10 );  // plane primitive
+        this.planeMesh4 = new THREE.Mesh( plane4, this.planeMaterial );
+        this.planeMesh4.position.y = 5;
+        this.planeMesh4.position.z = -5;
+        this.app.scene.add( this.planeMesh4 );
+
+        let plane5 = new THREE.PlaneGeometry( 20, 10 );  // plane primitive
+        this.planeMesh5 = new THREE.Mesh( plane5, this.planeMaterial );
+        this.planeMesh5.position.y = 5;
+        this.planeMesh5.position.z = 5;
+        this.app.scene.add( this.planeMesh5 );
+
+        // Create and add the table (compound object)
+        this.table = new MyTable(this);
+        this.table.position.set(0, 0, 0); // Center of the room
+        this.app.scene.add(this.table);
+
+        // Create and add the lamp on the table
+        this.lamp = new MyLamp(this);
+        this.lamp.position.set(-1, 1.5, 0); // On the table surface
+        this.app.scene.add(this.lamp);
+
+        // Create additional decorative objects
+        this.createDecorativeObjects();
+    }
+
+    /**
+     * creates additional decorative objects using various primitives
+     */
+    createDecorativeObjects() {
+        // Create a fruit bowl (compound object: bowl + fruits)
+        this.createFruitBowl();
+        
+        // Create some books (stack of boxes)
+        this.createBookStack();
+        
+        // Create a vase with flowers (cylinder + spheres)
+        this.createVaseWithFlowers();
+        
+        // Create a wall clock (circle + cylinders for hands)
+        this.createWallClock();
+    }
+
+    /**
+     * creates a fruit bowl with fruits on the table
+     */
+    createFruitBowl() {
+        const fruitBowl = new THREE.Object3D();
+        
+        // Bowl (partial sphere)
+        const bowlGeometry = new THREE.SphereGeometry(
+            0.4, 16, 8, 0, Math.PI * 2, Math.PI * 0.4, Math.PI * 0.6
+        );
+        const bowlMaterial = new THREE.MeshPhongMaterial({ 
+            color: "#FFFFFF", 
+            specular: "#CCCCCC", 
+            shininess: 80 
+        });
+        const bowl = new THREE.Mesh(bowlGeometry, bowlMaterial);
+        fruitBowl.add(bowl);
+
+        // Fruits (spheres)
+        const fruitColors = ["#FF6B6B", "#4ECDC4", "#45B7D1", "#96CEB4"];
+        for (let i = 0; i < 4; i++) {
+            const fruitGeometry = new THREE.SphereGeometry(0.08, 8, 6);
+            const fruitMaterial = new THREE.MeshPhongMaterial({ 
+                color: fruitColors[i], 
+                specular: "#444444", 
+                shininess: 60 
+            });
+            const fruit = new THREE.Mesh(fruitGeometry, fruitMaterial);
+            const angle = (i / 4) * Math.PI * 2;
+            fruit.position.set(
+                Math.cos(angle) * 0.15, 
+                0.1, 
+                Math.sin(angle) * 0.15
+            );
+            fruitBowl.add(fruit);
+        }
+
+        fruitBowl.position.set(1, 1.7, 0.5); // On the table
+        this.app.scene.add(fruitBowl);
+        this.decorativeObjects.push(fruitBowl);
+    }
+
+    /**
+     * creates a stack of books on the table
+     */
+    createBookStack() {
+        const bookStack = new THREE.Object3D();
+        
+        const bookColors = ["#8B0000", "#006400", "#4B0082", "#FF8C00"];
+        for (let i = 0; i < 4; i++) {
+            const bookGeometry = new THREE.BoxGeometry(0.6, 0.08, 0.4);
+            const bookMaterial = new THREE.MeshPhongMaterial({ 
+                color: bookColors[i], 
+                specular: "#222222", 
+                shininess: 30 
+            });
+            const book = new THREE.Mesh(bookGeometry, bookMaterial);
+            book.position.set(0, i * 0.08, 0);
+            book.rotation.y = (i % 2) * 0.1; // Slight rotation for realism
+            bookStack.add(book);
+        }
+
+        bookStack.position.set(1.2, 1.5, -0.8); // On the table
+        this.app.scene.add(bookStack);
+        this.decorativeObjects.push(bookStack);
+    }
+
+    /**
+     * creates a vase with flowers
+     */
+    createVaseWithFlowers() {
+        const vaseWithFlowers = new THREE.Object3D();
+        
+        // Vase (cylinder)
+        const vaseGeometry = new THREE.CylinderGeometry(0.15, 0.2, 0.5, 12);
+        const vaseMaterial = new THREE.MeshPhongMaterial({ 
+            color: "#4A4A4A", 
+            specular: "#888888", 
+            shininess: 70 
+        });
+        const vase = new THREE.Mesh(vaseGeometry, vaseMaterial);
+        vaseWithFlowers.add(vase);
+
+        // Flower stems (thin cylinders)
+        for (let i = 0; i < 3; i++) {
+            const stemGeometry = new THREE.CylinderGeometry(0.01, 0.01, 0.4);
+            const stemMaterial = new THREE.MeshPhongMaterial({ 
+                color: "#228B22", 
+                specular: "#333333", 
+                shininess: 20 
+            });
+            const stem = new THREE.Mesh(stemGeometry, stemMaterial);
+            const angle = (i / 3) * Math.PI * 2;
+            stem.position.set(
+                Math.cos(angle) * 0.05, 
+                0.45, 
+                Math.sin(angle) * 0.05
+            );
+            vaseWithFlowers.add(stem);
+
+            // Flower head (small sphere)
+            const flowerGeometry = new THREE.SphereGeometry(0.04, 8, 6);
+            const flowerMaterial = new THREE.MeshPhongMaterial({ 
+                color: ["#FF69B4", "#FFD700", "#FF6347"][i], 
+                specular: "#666666", 
+                shininess: 40 
+            });
+            const flower = new THREE.Mesh(flowerGeometry, flowerMaterial);
+            flower.position.set(
+                Math.cos(angle) * 0.05, 
+                0.65, 
+                Math.sin(angle) * 0.05
+            );
+            vaseWithFlowers.add(flower);
+        }
+
+        vaseWithFlowers.position.set(-1.2, 1.75, 0.5); // On the table
+        this.app.scene.add(vaseWithFlowers);
+        this.decorativeObjects.push(vaseWithFlowers);
+    }
+
+    /**
+     * creates a wall clock
+     */
+    createWallClock() {
+        const wallClock = new THREE.Object3D();
+        
+        // Clock face (circle)
+        const faceGeometry = new THREE.CircleGeometry(0.5, 32);
+        const faceMaterial = new THREE.MeshPhongMaterial({ 
+            color: "#F5F5F5", 
+            specular: "#CCCCCC", 
+            shininess: 60,
+            side: THREE.DoubleSide 
+        });
+        const face = new THREE.Mesh(faceGeometry, faceMaterial);
+        wallClock.add(face);
+
+        // Clock frame (torus)
+        const frameGeometry = new THREE.TorusGeometry(0.52, 0.05, 8, 16);
+        const frameMaterial = new THREE.MeshPhongMaterial({ 
+            color: "#8B4513", 
+            specular: "#444444", 
+            shininess: 50 
+        });
+        const frame = new THREE.Mesh(frameGeometry, frameMaterial);
+        wallClock.add(frame);
+
+        // Hour hand (thin box)
+        const hourHandGeometry = new THREE.BoxGeometry(0.02, 0.25, 0.01);
+        const handMaterial = new THREE.MeshPhongMaterial({ 
+            color: "#000000", 
+            specular: "#333333", 
+            shininess: 80 
+        });
+        const hourHand = new THREE.Mesh(hourHandGeometry, handMaterial);
+        hourHand.position.y = 0.1;
+        wallClock.add(hourHand);
+
+        // Minute hand (thin box)
+        const minuteHandGeometry = new THREE.BoxGeometry(0.015, 0.35, 0.01);
+        const minuteHand = new THREE.Mesh(minuteHandGeometry, handMaterial);
+        minuteHand.rotation.z = Math.PI / 4; // Different angle
+        minuteHand.position.y = 0.15;
+        minuteHand.position.x = -0.15;
+        wallClock.add(minuteHand);
+
+        // Center dot (small sphere)
+        const centerGeometry = new THREE.SphereGeometry(0.03, 8, 6);
+        const centerMaterial = new THREE.MeshPhongMaterial({ 
+            color: "#000000", 
+            specular: "#666666", 
+            shininess: 100 
+        });
+        const center = new THREE.Mesh(centerGeometry, centerMaterial);
+        wallClock.add(center);
+
+        wallClock.position.set(0, 7, -4.9); // On the back wall
+        this.app.scene.add(wallClock);
+        this.decorativeObjects.push(wallClock);
     }
     
     /**
@@ -368,90 +366,6 @@ class MyContents  {
         this.buildBox();
         this.lastBoxEnabled = null
     }
-
-    /**
-     * rebuilds the circle mesh if required
-     * this method is called from the gui interface
-     */
-    rebuildCircle() {
-        // remove circleMesh if exists
-        if (this.circleMesh !== undefined && this.circleMesh !== null) {  
-            this.app.scene.remove(this.circleMesh)
-        }
-        this.buildCircle();
-        this.lastCircleEnabled = null
-    }
-
-    /**
-     * rebuilds the sphere mesh if required
-     * this method is called from the gui interface
-     */
-    rebuildSphere() {
-        // remove sphereMesh if exists
-        if (this.sphereMesh !== undefined && this.sphereMesh !== null) {  
-            this.app.scene.remove(this.sphereMesh)
-        }
-        this.buildSphere();
-        this.lastSphereEnabled = null
-    }
-
-    /**
-     * rebuilds the cylinder mesh if required
-     * this method is called from the gui interface
-     */
-    rebuildCylinder() {
-        // remove cylinderMesh if exists
-        if (this.cylinderMesh !== undefined && this.cylinderMesh !== null) {  
-            this.app.scene.remove(this.cylinderMesh)
-        }
-        this.buildCylinder();
-        this.lastCylinderEnabled = null
-    }
-
-    /**
-     * rebuilds the cone mesh if required
-     * this method is called from the gui interface
-     */
-    rebuildCone() {
-        // remove coneMesh if exists
-        if (this.coneMesh !== undefined && this.coneMesh !== null) {  
-            this.app.scene.remove(this.coneMesh)
-        }
-        this.buildCone();
-        this.lastConeEnabled = null
-    }
-
-    /**
-     * rebuilds all polyhedron meshes if required
-     * this method is called from the gui interface
-     */
-    rebuildPolyhedrons() {
-        // remove existing polyhedron meshes
-        if (this.icosahedronMesh !== undefined && this.icosahedronMesh !== null) {  
-            this.app.scene.remove(this.icosahedronMesh)
-        }
-        if (this.dodecahedronMesh !== undefined && this.dodecahedronMesh !== null) {  
-            this.app.scene.remove(this.dodecahedronMesh)
-        }
-        if (this.octahedronMesh !== undefined && this.octahedronMesh !== null) {  
-            this.app.scene.remove(this.octahedronMesh)
-        }
-        if (this.tetrahedronMesh !== undefined && this.tetrahedronMesh !== null) {  
-            this.app.scene.remove(this.tetrahedronMesh)
-        }
-        
-        // rebuild all polyhedrons
-        this.buildIcosahedron();
-        this.buildDodecahedron();
-        this.buildOctahedron();
-        this.buildTetrahedron();
-        
-        // reset last enabled states
-        this.lastIcosahedronEnabled = null;
-        this.lastDodecahedronEnabled = null;
-        this.lastOctahedronEnabled = null;
-        this.lastTetrahedronEnabled = null;
-    }
     
     /**
      * updates the box mesh if required
@@ -471,125 +385,6 @@ class MyContents  {
     }
 
     /**
-     * updates the circle mesh if required
-     * this method is called from the render method of the app
-     * updates are triggered by circleEnabled property changes
-     */
-    updateCircleIfRequired() {
-        if (this.circleEnabled !== this.lastCircleEnabled) {
-            this.lastCircleEnabled = this.circleEnabled
-            if (this.circleEnabled) {
-                this.app.scene.add(this.circleMesh)
-            }
-            else {
-                this.app.scene.remove(this.circleMesh)
-            }
-        }
-    }
-
-    /**
-     * updates the sphere mesh if required
-     * this method is called from the render method of the app
-     * updates are triggered by sphereEnabled property changes
-     */
-    updateSphereIfRequired() {
-        if (this.sphereEnabled !== this.lastSphereEnabled) {
-            this.lastSphereEnabled = this.sphereEnabled
-            if (this.sphereEnabled) {
-                this.app.scene.add(this.sphereMesh)
-            }
-            else {
-                this.app.scene.remove(this.sphereMesh)
-            }
-        }
-    }
-
-    /**
-     * updates the cylinder mesh if required
-     * this method is called from the render method of the app
-     * updates are triggered by cylinderEnabled property changes
-     */
-    updateCylinderIfRequired() {
-        if (this.cylinderEnabled !== this.lastCylinderEnabled) {
-            this.lastCylinderEnabled = this.cylinderEnabled
-            if (this.cylinderEnabled) {
-                this.app.scene.add(this.cylinderMesh)
-            }
-            else {
-                this.app.scene.remove(this.cylinderMesh)
-            }
-        }
-    }
-
-    /**
-     * updates the cone mesh if required
-     * this method is called from the render method of the app
-     * updates are triggered by coneEnabled property changes
-     */
-    updateConeIfRequired() {
-        if (this.coneEnabled !== this.lastConeEnabled) {
-            this.lastConeEnabled = this.coneEnabled
-            if (this.coneEnabled) {
-                this.app.scene.add(this.coneMesh)
-            }
-            else {
-                this.app.scene.remove(this.coneMesh)
-            }
-        }
-    }
-
-    /**
-     * updates the polyhedron meshes if required
-     * this method is called from the render method of the app
-     * updates are triggered by polyhedron enabled property changes
-     */
-    updatePolyhedronsIfRequired() {
-        // Update icosahedron
-        if (this.icosahedronEnabled !== this.lastIcosahedronEnabled) {
-            this.lastIcosahedronEnabled = this.icosahedronEnabled
-            if (this.icosahedronEnabled) {
-                this.app.scene.add(this.icosahedronMesh)
-            }
-            else {
-                this.app.scene.remove(this.icosahedronMesh)
-            }
-        }
-
-        // Update dodecahedron
-        if (this.dodecahedronEnabled !== this.lastDodecahedronEnabled) {
-            this.lastDodecahedronEnabled = this.dodecahedronEnabled
-            if (this.dodecahedronEnabled) {
-                this.app.scene.add(this.dodecahedronMesh)
-            }
-            else {
-                this.app.scene.remove(this.dodecahedronMesh)
-            }
-        }
-
-        // Update octahedron
-        if (this.octahedronEnabled !== this.lastOctahedronEnabled) {
-            this.lastOctahedronEnabled = this.octahedronEnabled
-            if (this.octahedronEnabled) {
-                this.app.scene.add(this.octahedronMesh)
-            }
-            else {
-                this.app.scene.remove(this.octahedronMesh)
-            }
-        }
-
-        // Update tetrahedron
-        if (this.tetrahedronEnabled !== this.lastTetrahedronEnabled) {
-            this.lastTetrahedronEnabled = this.tetrahedronEnabled
-            if (this.tetrahedronEnabled) {
-                this.app.scene.add(this.tetrahedronMesh)
-            }
-            else {
-                this.app.scene.remove(this.tetrahedronMesh)
-            }
-        }
-    }
-
-    /**
      * updates the contents
      * this method is called from the render method of the app
      * 
@@ -597,11 +392,6 @@ class MyContents  {
     update() {
         // check if all meshes need to be updated
         this.updateBoxIfRequired()
-        this.updateCircleIfRequired()
-        this.updateSphereIfRequired()
-        this.updateCylinderIfRequired()
-        this.updateConeIfRequired()
-        this.updatePolyhedronsIfRequired()
 
         // sets the box mesh position based on the displacement vector
         if (this.boxMesh) {
@@ -609,6 +399,29 @@ class MyContents  {
             this.boxMesh.position.y = this.boxDisplacement.y
             this.boxMesh.position.z = this.boxDisplacement.z
         }
+
+        // update scene objects
+        if (this.table) {
+            this.table.update();
+        }
+        if (this.lamp) {
+            this.lamp.update();
+        }
+        
+        // add some gentle animations to decorative objects
+        this.decorativeObjects.forEach((obj, index) => {
+            // if (index === 0) { // fruit bowl
+            //     obj.rotation.y += 0.005;
+            // } 
+            // if (index === 3) { // wall clock hands
+            //     if (obj.children[3]) { // minute hand
+            //         obj.children[3].rotation.z += 0.01;
+            //     }
+            //     if (obj.children[2]) { // hour hand  
+            //         obj.children[2].rotation.z += 0.001;
+            //     }
+            // }
+        });
         
     }
 
