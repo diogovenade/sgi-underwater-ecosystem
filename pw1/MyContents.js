@@ -408,7 +408,7 @@ class MyContents  {
             this.lamp.update();
         }
         
-        // add some gentle animations to decorative objects
+        // some gentle animations 
         // this.decorativeObjects.forEach((obj, index) => {
             // if (index === 0) { // fruit bowl
             //     obj.rotation.y += 0.005;
