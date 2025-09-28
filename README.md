@@ -1,6 +1,6 @@
 # SGI 2025/2026
 
-## Group T0xG0y
+## Group T06G06
 | Name             | Number    | E-Mail             |
 | ---------------- | --------- | ------------------ |
 | Bernardo Costa        | 202207579 | up202207579@up.pt               |

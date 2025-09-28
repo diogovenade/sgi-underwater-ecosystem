@@ -1,5 +1,7 @@
 import * as THREE from 'three';
 import { MyAxis } from './MyAxis.js';
+import { MyTable } from './MyTable.js';
+import { MyLamp } from './MyLamp.js';
 
 /**
  *  This class contains the contents of out application
@@ -14,10 +16,15 @@ class MyContents  {
         this.app = app
         this.axis = null
 
+        // scene objects
+        this.table = null
+        this.lamp = null
+        this.decorativeObjects = []
+
         // box related attributes
         this.boxMesh = null
         this.boxMeshSize = 1.0
-        this.boxEnabled = true
+        this.boxEnabled = false
         this.lastBoxEnabled = null
         this.boxDisplacement = new THREE.Vector3(0,2,0)
 
@@ -72,15 +79,287 @@ class MyContents  {
         const ambientLight = new THREE.AmbientLight( 0x555555 );
         this.app.scene.add( ambientLight );
 
+        // build all geometries
         this.buildBox()
         
         // Create a Plane Mesh with basic material
         
-        let plane = new THREE.PlaneGeometry( 10, 10 );
+        let plane = new THREE.PlaneGeometry( 20, 10 );  // plane primitive
         this.planeMesh = new THREE.Mesh( plane, this.planeMaterial );
         this.planeMesh.rotation.x = -Math.PI / 2;
         this.planeMesh.position.y = -0;
         this.app.scene.add( this.planeMesh );
+
+        let plane2 = new THREE.PlaneGeometry( 10, 10 );  // plane primitive
+        this.planeMesh2 = new THREE.Mesh( plane2, this.planeMaterial );
+        this.planeMesh2.rotation.y = Math.PI / 2;
+        this.planeMesh2.position.y = 5;
+        this.planeMesh2.position.x = -10;
+        this.app.scene.add( this.planeMesh2 );
+
+        let plane3 = new THREE.PlaneGeometry( 10, 10 );  // plane primitive
+        this.planeMesh3 = new THREE.Mesh( plane3, this.planeMaterial );
+        this.planeMesh3.rotation.y = -Math.PI / 2;
+        this.planeMesh3.position.y = 5;
+        this.planeMesh3.position.x = 10;
+        this.app.scene.add( this.planeMesh3 );
+
+        let plane4 = new THREE.PlaneGeometry( 20, 10 );  // plane primitive
+        this.planeMesh4 = new THREE.Mesh( plane4, this.planeMaterial );
+        this.planeMesh4.position.y = 5;
+        this.planeMesh4.position.z = -5;
+        this.app.scene.add( this.planeMesh4 );
+
+        let plane5 = new THREE.PlaneGeometry( 20, 10 );  // plane primitive
+        this.planeMesh5 = new THREE.Mesh( plane5, this.planeMaterial );
+        this.planeMesh5.position.y = 5;
+        this.planeMesh5.position.z = 5;
+        this.app.scene.add( this.planeMesh5 );
+
+        // Create and add the table (compound object)
+        this.table = new MyTable(this);
+        this.table.position.set(0, 0, 0); // Center of the room
+        this.app.scene.add(this.table);
+
+        // Create and add the lamp on the table
+        this.lamp = new MyLamp(this);
+        this.lamp.position.set(-1, 1.5, -0.5); // On the table surface
+        this.app.scene.add(this.lamp);
+
+        // Create additional decorative objects
+        this.createDecorativeObjects();
+    }
+
+    /**
+     * creates additional decorative objects using various primitives
+     */
+    createDecorativeObjects() {
+        // Create a fruit bowl (compound object: bowl + fruits)
+        this.createFruitBowl();
+        
+        // Create some books (stack of boxes)
+        this.createBookStack();
+        
+        // Create a vase with flowers (cylinder + spheres)
+        this.createVaseWithFlowers();
+        
+        // Create a wall clock (circle + cylinders for hands)
+        this.createWallClock();
+
+        // Create a computer (two boxes)
+        this.createComputer();
+    }
+
+    /**
+     * creates a fruit bowl with fruits on the table
+     */
+    createFruitBowl() {
+        const fruitBowl = new THREE.Object3D();
+        
+        // Bowl (partial sphere)
+        const bowlGeometry = new THREE.SphereGeometry(
+            0.4, 16, 8, 0, Math.PI * 2, Math.PI * 0.4, Math.PI * 0.6
+        );
+        const bowlMaterial = new THREE.MeshPhongMaterial({ 
+            color: "#FFFFFF", 
+            specular: "#CCCCCC", 
+            shininess: 80 
+        });
+        const bowl = new THREE.Mesh(bowlGeometry, bowlMaterial);
+        fruitBowl.add(bowl);
+
+        // Fruits (spheres)
+        const fruitColors = ["#FF6B6B", "#4ECDC4", "#45B7D1", "#96CEB4"];
+        for (let i = 0; i < 4; i++) {
+            const fruitGeometry = new THREE.SphereGeometry(0.08, 8, 6);
+            const fruitMaterial = new THREE.MeshPhongMaterial({ 
+                color: fruitColors[i], 
+                specular: "#444444", 
+                shininess: 60 
+            });
+            const fruit = new THREE.Mesh(fruitGeometry, fruitMaterial);
+            const angle = (i / 4) * Math.PI * 2;
+            fruit.position.set(
+                Math.cos(angle) * 0.15, 
+                0.1, 
+                Math.sin(angle) * 0.15
+            );
+            fruitBowl.add(fruit);
+        }
+
+        fruitBowl.position.set(1.3, 1.7, 0.5); // On the table
+        this.app.scene.add(fruitBowl);
+        this.decorativeObjects.push(fruitBowl);
+    }
+
+    /**
+     * creates a stack of books on the table
+     */
+    createBookStack() {
+        const bookStack = new THREE.Object3D();
+        
+        const bookColors = ["#8B0000", "#006400", "#4B0082", "#FF8C00"];
+        for (let i = 0; i < 4; i++) {
+            const bookGeometry = new THREE.BoxGeometry(0.6, 0.08, 0.4);
+            const bookMaterial = new THREE.MeshPhongMaterial({ 
+                color: bookColors[i], 
+                specular: "#222222", 
+                shininess: 30 
+            });
+            const book = new THREE.Mesh(bookGeometry, bookMaterial);
+            book.position.set(0, i * 0.08, 0);
+            book.rotation.y = (i % 2) * 0.1; // Slight rotation for realism
+            bookStack.add(book);
+        }
+
+        bookStack.position.set(1.2, 1.5, -0.8); // On the table
+        this.app.scene.add(bookStack);
+        this.decorativeObjects.push(bookStack);
+    }
+
+    /**
+     * creates a vase with flowers
+     */
+    createVaseWithFlowers() {
+        const vaseWithFlowers = new THREE.Object3D();
+        
+        // Vase (cylinder)
+        const vaseGeometry = new THREE.CylinderGeometry(0.15, 0.2, 0.5, 12);
+        const vaseMaterial = new THREE.MeshPhongMaterial({ 
+            color: "#4A4A4A", 
+            specular: "#888888", 
+            shininess: 70 
+        });
+        const vase = new THREE.Mesh(vaseGeometry, vaseMaterial);
+        vaseWithFlowers.add(vase);
+
+        // Flower stems (thin cylinders)
+        for (let i = 0; i < 3; i++) {
+            const stemGeometry = new THREE.CylinderGeometry(0.01, 0.01, 0.4);
+            const stemMaterial = new THREE.MeshPhongMaterial({ 
+                color: "#228B22", 
+                specular: "#333333", 
+                shininess: 20 
+            });
+            const stem = new THREE.Mesh(stemGeometry, stemMaterial);
+            const angle = (i / 3) * Math.PI * 2;
+            stem.position.set(
+                Math.cos(angle) * 0.05, 
+                0.45, 
+                Math.sin(angle) * 0.05
+            );
+            vaseWithFlowers.add(stem);
+
+            // Flower head (small sphere)
+            const flowerGeometry = new THREE.SphereGeometry(0.04, 8, 6);
+            const flowerMaterial = new THREE.MeshPhongMaterial({ 
+                color: ["#FF69B4", "#FFD700", "#FF6347"][i], 
+                specular: "#666666", 
+                shininess: 40 
+            });
+            const flower = new THREE.Mesh(flowerGeometry, flowerMaterial);
+            flower.position.set(
+                Math.cos(angle) * 0.05, 
+                0.65, 
+                Math.sin(angle) * 0.05
+            );
+            vaseWithFlowers.add(flower);
+        }
+
+        vaseWithFlowers.position.set(-1.2, 1.75, 0.5); // On the table
+        this.app.scene.add(vaseWithFlowers);
+        this.decorativeObjects.push(vaseWithFlowers);
+    }
+
+    /**
+     * creates a computer
+     */
+    createComputer() {
+        const computer = new THREE.Object3D();
+
+        const geometry = new THREE.BoxGeometry(0.8, 0.5, 0.05);
+
+        const material = new THREE.MeshPhongMaterial({
+            color: "#f5f5f581", 
+            specular: "#CCCCCC", 
+            shininess: 70,
+        })
+
+        const keyboard = new THREE.Mesh(geometry, material);
+        keyboard.rotateX(Math.PI/2);
+        computer.add(keyboard)
+
+        const screen = new THREE.Mesh(geometry, material);
+        screen.position.y = 0.25;
+        screen.position.z = -0.25;
+        computer.add(screen);
+
+        computer.position.z = 0.6;
+        computer.position.y = this.table.tableTop.position.y + (this.table.tableTopHeight / 2);
+
+        this.app.scene.add(computer);
+        this.decorativeObjects.push(computer);
+    }
+
+    /**
+     * creates a wall clock
+     */
+    createWallClock() {
+        const wallClock = new THREE.Object3D();
+        
+        // Clock face (circle)
+        const faceGeometry = new THREE.CircleGeometry(0.5, 32);
+        const faceMaterial = new THREE.MeshPhongMaterial({ 
+            color: "#F5F5F5", 
+            specular: "#CCCCCC", 
+            shininess: 60,
+            side: THREE.DoubleSide 
+        });
+        const face = new THREE.Mesh(faceGeometry, faceMaterial);
+        wallClock.add(face);
+
+        // Clock frame (torus)
+        const frameGeometry = new THREE.TorusGeometry(0.52, 0.05, 8, 16);
+        const frameMaterial = new THREE.MeshPhongMaterial({ 
+            color: "#8B4513", 
+            specular: "#444444", 
+            shininess: 50 
+        });
+        const frame = new THREE.Mesh(frameGeometry, frameMaterial);
+        wallClock.add(frame);
+
+        // Hour hand (thin box)
+        const hourHandGeometry = new THREE.BoxGeometry(0.02, 0.25, 0.01);
+        const handMaterial = new THREE.MeshPhongMaterial({ 
+            color: "#000000", 
+            specular: "#333333", 
+            shininess: 80 
+        });
+        const hourHand = new THREE.Mesh(hourHandGeometry, handMaterial);
+        hourHand.position.y = 0.1;
+        wallClock.add(hourHand);
+
+        // Minute hand (thin box)
+        const minuteHandGeometry = new THREE.BoxGeometry(0.015, 0.35, 0.01);
+        const minuteHand = new THREE.Mesh(minuteHandGeometry, handMaterial);
+        minuteHand.rotation.z = Math.PI / 4; // Different angle
+        minuteHand.position.y = 0.15;
+        minuteHand.position.x = -0.15;
+        wallClock.add(minuteHand);
+
+        // Center dot (small sphere)
+        const centerGeometry = new THREE.SphereGeometry(0.03, 8, 6);
+        const centerMaterial = new THREE.MeshPhongMaterial({ 
+            color: "#000000", 
+            specular: "#666666", 
+            shininess: 100 
+        });
+        const center = new THREE.Mesh(centerGeometry, centerMaterial);
+        wallClock.add(center);
+
+        wallClock.position.set(0, 7, -4.9); // On the back wall
+        this.app.scene.add(wallClock);
+        this.decorativeObjects.push(wallClock);
     }
     
     /**
@@ -144,13 +423,38 @@ class MyContents  {
      * 
      */
     update() {
-        // check if box mesh needs to be updated
+        // check if all meshes need to be updated
         this.updateBoxIfRequired()
 
         // sets the box mesh position based on the displacement vector
-        this.boxMesh.position.x = this.boxDisplacement.x
-        this.boxMesh.position.y = this.boxDisplacement.y
-        this.boxMesh.position.z = this.boxDisplacement.z
+        if (this.boxMesh) {
+            this.boxMesh.position.x = this.boxDisplacement.x
+            this.boxMesh.position.y = this.boxDisplacement.y
+            this.boxMesh.position.z = this.boxDisplacement.z
+        }
+
+        // update scene objects
+        if (this.table) {
+            this.table.update();
+        }
+        if (this.lamp) {
+            this.lamp.update();
+        }
+        
+        // some gentle animations 
+        // this.decorativeObjects.forEach((obj, index) => {
+            // if (index === 0) { // fruit bowl
+            //     obj.rotation.y += 0.005;
+            // } 
+            // if (index === 3) { // wall clock hands
+            //     if (obj.children[3]) { // minute hand
+            //         obj.children[3].rotation.z += 0.01;
+            //     }
+            //     if (obj.children[2]) { // hour hand  
+            //         obj.children[2].rotation.z += 0.001;
+            //     }
+            // }
+        // });
         
     }
 

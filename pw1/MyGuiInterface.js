@@ -51,6 +51,25 @@ class MyGuiInterface  {
         planeFolder.add(this.contents, 'planeShininess', 0, 1000).name("shininess").onChange( (value) => { this.contents.updatePlaneShininess(value) } );
         planeFolder.open();
 
+        // adds a folder to the gui interface for the scene objects
+        const sceneFolder = this.datgui.addFolder('Scene Objects');
+        sceneFolder.add({ 
+            'Show Table': () => { 
+                this.contents.table.visible = !this.contents.table.visible; 
+            } 
+        }, 'Show Table').name("toggle table");
+        sceneFolder.add({ 
+            'Show Lamp': () => { 
+                this.contents.lamp.visible = !this.contents.lamp.visible; 
+            } 
+        }, 'Show Lamp').name("toggle lamp");
+        sceneFolder.add({ 
+            'Show Decorations': () => { 
+                this.contents.decorativeObjects.forEach(obj => obj.visible = !obj.visible); 
+            } 
+        }, 'Show Decorations').name("toggle decorations");
+        sceneFolder.open();
+
         // adds a folder to the gui interface for the camera
         const cameraFolder = this.datgui.addFolder('Camera')
         cameraFolder.add(this.app, 'activeCameraName', [ 'Perspective', 'Left', 'Top', 'Front', 'Right', 'Back'] ).name("active camera");
