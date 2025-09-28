@@ -123,7 +123,7 @@ class MyContents  {
 
         // Create and add the lamp on the table
         this.lamp = new MyLamp(this);
-        this.lamp.position.set(-1, 1.5, 0); // On the table surface
+        this.lamp.position.set(-1, 1.5, -0.5); // On the table surface
         this.app.scene.add(this.lamp);
 
         // Create additional decorative objects
@@ -145,6 +145,9 @@ class MyContents  {
         
         // Create a wall clock (circle + cylinders for hands)
         this.createWallClock();
+
+        // Create a computer (two boxes)
+        this.createComputer();
     }
 
     /**
@@ -184,7 +187,7 @@ class MyContents  {
             fruitBowl.add(fruit);
         }
 
-        fruitBowl.position.set(1, 1.7, 0.5); // On the table
+        fruitBowl.position.set(1.3, 1.7, 0.5); // On the table
         this.app.scene.add(fruitBowl);
         this.decorativeObjects.push(fruitBowl);
     }
@@ -266,6 +269,36 @@ class MyContents  {
         vaseWithFlowers.position.set(-1.2, 1.75, 0.5); // On the table
         this.app.scene.add(vaseWithFlowers);
         this.decorativeObjects.push(vaseWithFlowers);
+    }
+
+    /**
+     * creates a computer
+     */
+    createComputer() {
+        const computer = new THREE.Object3D();
+
+        const geometry = new THREE.BoxGeometry(0.8, 0.5, 0.05);
+
+        const material = new THREE.MeshPhongMaterial({
+            color: "#f5f5f581", 
+            specular: "#CCCCCC", 
+            shininess: 70,
+        })
+
+        const keyboard = new THREE.Mesh(geometry, material);
+        keyboard.rotateX(Math.PI/2);
+        computer.add(keyboard)
+
+        const screen = new THREE.Mesh(geometry, material);
+        screen.position.y = 0.25;
+        screen.position.z = -0.25;
+        computer.add(screen);
+
+        computer.position.z = 0.6;
+        computer.position.y = this.table.tableTop.position.y + (this.table.tableTopHeight / 2);
+
+        this.app.scene.add(computer);
+        this.decorativeObjects.push(computer);
     }
 
     /**

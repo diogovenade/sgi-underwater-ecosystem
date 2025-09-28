@@ -60,12 +60,13 @@ class MyTable extends THREE.Object3D {
             { x: -this.tableTopWidth/2 + 0.3, z: -this.tableTopDepth/2 + 0.3 }  // back left
         ];
 
-        for (let i = 0; i < 4; i++) {
-            const legGeometry = new THREE.CylinderGeometry(
+        const legGeometry = new THREE.CylinderGeometry(
                 this.legRadius, 
                 this.legRadius, 
                 this.legHeight
             );
+        
+        for (let i = 0; i < 4; i++) {
             const leg = new THREE.Mesh(legGeometry, this.legMaterial);
             leg.position.set(
                 legPositions[i].x, 
