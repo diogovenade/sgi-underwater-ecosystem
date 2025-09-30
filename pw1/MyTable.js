@@ -23,9 +23,10 @@ class MyTable extends THREE.Object3D {
 
         // Materials
         this.tableTopMaterial = new THREE.MeshPhongMaterial({ 
-            color: "#8B4513", 
-            specular: "#444444", 
-            shininess: 60 
+            // color: "#8B4513", 
+            // specular: "#444444", 
+            // shininess: 60,
+            map: this.contents.mountainTrippyTex
         });
         
         this.legMaterial = new THREE.MeshPhongMaterial({ 
