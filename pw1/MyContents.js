@@ -29,9 +29,9 @@ class MyContents  {
         this.boxDisplacement = new THREE.Vector3(0,2,0)
 
         // plane related attributes
-        this.diffusePlaneColor = "#00ffff"
-        this.specularPlaneColor = "#777777"
-        this.planeShininess = 30
+        this.diffusePlaneColor = "#808080"
+        this.specularPlaneColor = "#808080"
+        this.planeShininess = 100
         this.planeMaterial = new THREE.MeshPhongMaterial({ color: this.diffusePlaneColor, 
             specular: this.specularPlaneColor, emissive: "#000000", shininess: this.planeShininess })
     }
@@ -67,17 +67,34 @@ class MyContents  {
 
         // add a point light on top of the model
         const pointLight = new THREE.PointLight( 0xffffff, 500, 0 );
-        pointLight.position.set( 0, 20, 0 );
-        this.app.scene.add( pointLight );
+        pointLight.position.set( 0, -20, 0 );
+        //this.app.scene.add( pointLight );
 
         // add a point light helper for the previous point light
         const sphereSize = 0.5;
         const pointLightHelper = new THREE.PointLightHelper( pointLight, sphereSize );
-        this.app.scene.add( pointLightHelper );
+        //this.app.scene.add( pointLightHelper );
 
         // add an ambient light
-        const ambientLight = new THREE.AmbientLight( 0x555555 );
+        const ambientLight = new THREE.AmbientLight( 0x444444 );
         this.app.scene.add( ambientLight );
+
+        // add a directional light
+        const directionalLight = new THREE.DirectionalLight( 0xffffff, 15 );
+        directionalLight.position.set( 5, 10, 2 );
+        directionalLight.target.position.set( 1, 0, 1 );
+
+        const directionalLightHelper = new THREE.DirectionalLightHelper( directionalLight );
+        this.app.scene.add( directionalLight, directionalLightHelper );
+
+        // add a spot light
+        const spotLight = new THREE.SpotLight( 0xffffff, 15, 14, Math.PI/9, 0, 0 );
+        spotLight.position.set( 5, 10, 2 );
+        spotLight.target.position.set( 1, 0, 1 );
+
+        const spotLightHelper = new THREE.SpotLightHelper( spotLight );
+        this.app.scene.add( spotLight, spotLightHelper );
+
 
         // build all geometries
         this.buildBox()
