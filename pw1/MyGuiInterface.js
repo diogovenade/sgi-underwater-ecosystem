@@ -70,6 +70,15 @@ class MyGuiInterface  {
         }, 'Show Decorations').name("toggle decorations");
         sceneFolder.open();
 
+        // adds a folder to the gui interface for the spot light
+        const spotLightFolder = this.datgui.addFolder('SpotLight');
+        spotLightFolder.add({
+            'Show Spot Light': () => {
+                this.contents.spotLight.visible = !this.contents.spotLight.visible;
+            }
+        }, 'Show Spot Light').name("toggle spot light");
+        spotLightFolder.open();
+
         // adds a folder to the gui interface for the camera
         const cameraFolder = this.datgui.addFolder('Camera')
         cameraFolder.add(this.app, 'activeCameraName', [ 'Perspective', 'Left', 'Top', 'Front', 'Right', 'Back'] ).name("active camera");

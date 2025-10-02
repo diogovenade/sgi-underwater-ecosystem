@@ -21,6 +21,9 @@ class MyContents  {
         this.lamp = null
         this.decorativeObjects = []
 
+        // lights
+        this.spotLight = null
+
         // box related attributes
         this.boxMesh = null
         this.boxMeshSize = 1.0
@@ -88,12 +91,12 @@ class MyContents  {
         this.app.scene.add( directionalLight, directionalLightHelper );
 
         // add a spot light
-        const spotLight = new THREE.SpotLight( 0xffffff, 15, 14, Math.PI/9, 0, 0 );
-        spotLight.position.set( 5, 10, 2 );
-        spotLight.target.position.set( 1, 0, 1 );
+        this.spotLight = new THREE.SpotLight( 0xffffff, 15, 14, Math.PI/9, 0, 0 );
+        this.spotLight.position.set( 5, 10, 2 );
+        this.spotLight.target.position.set( 1, 0, 1 );
 
-        const spotLightHelper = new THREE.SpotLightHelper( spotLight );
-        this.app.scene.add( spotLight, spotLightHelper );
+        const spotLightHelper = new THREE.SpotLightHelper( this.spotLight );
+        this.app.scene.add( this.spotLight, this.spotLight.target, spotLightHelper );
 
 
         // build all geometries
