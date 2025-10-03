@@ -1,3 +1,4 @@
+import * as THREE from 'three';
 import { GUI } from 'three/addons/libs/lil-gui.module.min.js';
 import { MyApp } from './MyApp.js';
 import { MyContents } from './MyContents.js';
@@ -75,8 +76,20 @@ class MyGuiInterface  {
         spotLightFolder.add({
             'Show Spot Light': () => {
                 this.contents.spotLight.visible = !this.contents.spotLight.visible;
+                this.contents.spotLightHelper.visible = !this.contents.spotLightHelper.visible;
             }
         }, 'Show Spot Light').name("toggle spot light");
+
+        const spotLightColor = {'spot light color': this.contents.spotLightColor };
+        spotLightFolder.addColor(spotLightColor, 'spot light color' ).onChange( (value) => {this.contents.spotLight.color.set(value)} );
+        spotLightFolder.add(this.contents, 'spotLightIntensity', 0, 100).name("intensity").onChange( (value) => { this.contents.spotLight.intensity = value } );
+        spotLightFolder.add(this.contents, 'spotLightDistance', 0, 100).name("distance").onChange( (value) => { this.contents.spotLight.distance = value} );
+        spotLightFolder.add(this.contents, 'spotLightAngleDegrees', 0, 90).name("angle").onChange( (value) => { this.contents.spotLight.angle = THREE.MathUtils.degToRad(value)} );
+        spotLightFolder.add(this.contents, 'spotLightPenumbra', 0, 1).name("penumbra").onChange( (value) => {this.contents.spotLight.penumbra = value });
+        spotLightFolder.add(this.contents, 'spotLightDecay', 0, 10).name("decay").onChange((value) => {this.contents.spotLight.decay = value});
+        spotLightFolder.add(this.contents, 'spotLightPositionY', 0, 50).name("position Y").onChange( (value) => {this.contents.spotLight.position.y = value} );
+        spotLightFolder.add(this.contents, 'spotLightTargetY', -50, 20).name("target Y").onChange((value) => {this.contents.spotLight.target.position.y = value});
+
         spotLightFolder.open();
 
         // adds a folder to the gui interface for the camera
