@@ -33,6 +33,10 @@
 
 The DirectionalLight and SpotLight produce different effects. The former illuminates the entire scene, akin to sunlight; with the latter, however, the light is emitted along a cone which increases in size the further it gets from the set position and until it reaches the target position, while the rest of the scene is not illuminated.
 
+- **PW1-D**
+
+Changing the spot angle to 35 degrees led to a larger area being illuminated by the spot light and its helper's cone becoming wider. As the values of the penumbra became larger, the edges of the light got softer, less defined and more diffuse. Disabling the light's visibility naturally led to an overall slight reduction in the illumination of the scene. Changing both Y coordinates led to drastic changes in the orientation of the helper's cone, considering that not only are we changing the position of the light itself, we are also changing the target's position, and the cone has to take both into account.
+
 ----
 ## Issues/Problems
 
