@@ -34,10 +34,12 @@ class MyContents {
     this.floorTex.wrapT = THREE.MirroredRepeatWrapping
     this.floorTex.repeat.set(20, 10)
 
-    this.mountainTrippyTex = new THREE.TextureLoader().load('textures/068C.png')
-    this.mountainTrippyTex.wrapS = THREE.MirroredRepeatWrapping
-    this.mountainTrippyTex.wrapT = THREE.MirroredRepeatWrapping
-    this.mountainTrippyTex.repeat.set(20, 10)
+    this.windowTex = new THREE.TextureLoader().load('textures/window.jpg')
+    this.windowTex.wrapS = THREE.ClampToEdgeWrapping
+    this.windowTex.wrapT = THREE.ClampToEdgeWrapping
+
+    this.windowTex.repeat.set(4, 2); 
+    this.windowTex.offset.set(-1.5, -0.5);
 
     // plane related attributes
     this.diffusePlaneColor = "#00ffff"
@@ -52,6 +54,12 @@ class MyContents {
       color: "#ffc18c",
       map: this.floorTex,
       shininess: 30
+    })
+
+    this.windowMaterial = new THREE.MeshPhongMaterial({
+      // color: "#ffc18c",
+      map: this.windowTex,
+      // shininess: 30
     })
 
   }
@@ -129,7 +137,7 @@ class MyContents {
     this.app.scene.add(this.planeMesh3);
 
     let plane4 = new THREE.PlaneGeometry(20, 10);  // plane primitive
-    this.planeMesh4 = new THREE.Mesh(plane4, this.planeMaterial);
+    this.planeMesh4 = new THREE.Mesh(plane4, this.windowMaterial);
     this.planeMesh4.position.y = 5;
     this.planeMesh4.position.z = -5;
     this.app.scene.add(this.planeMesh4);
