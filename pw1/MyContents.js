@@ -24,7 +24,7 @@ class MyContents {
         // lights
         this.spotLight = null
         this.spotLightHelper = null
-        this.spotLightColor = 0xffffff
+        this.spotLightColor = 0xffff00
         this.spotLightIntensity = 15
         this.spotLightDistance = 14
         this.spotLightAngle = Math.PI / 9
@@ -54,6 +54,10 @@ class MyContents {
     this.windowTex.repeat.set(4, 2); 
     this.windowTex.offset.set(-1.5, -0.5);
 
+    this.windowTex2 = new THREE.TextureLoader().load('textures/window_border.jpg');
+    this.windowTex2.repeat.set(2, 2); 
+    this.windowTex2.offset.set(-0.5, -0.5);
+
     // plane related attributes
     this.diffusePlaneColor = "#808080"
     this.specularPlaneColor = "#808080"
@@ -62,6 +66,12 @@ class MyContents {
       color: this.diffusePlaneColor,
       specular: this.specularPlaneColor, emissive: "#000000", shininess: this.planeShininess
     })
+
+    this.planeMaterialDiffuse = new THREE.MeshLambertMaterial({
+        color: this.diffusePlaneColor,
+        emissive: this.diffusePlaneColor,
+        side: THREE.DoubleSide
+    });
 
     this.floorMaterial = new THREE.MeshPhongMaterial({
       color: "#ffc18c",
@@ -73,6 +83,12 @@ class MyContents {
       // color: "#ffc18c",
       map: this.windowTex,
       // shininess: 30
+      side: THREE.DoubleSide
+    })
+
+    this.windowMaterial2 = new THREE.MeshPhongMaterial({
+      // color: "#ffc18c",
+      map: this.windowTex2
     })
 
   }
@@ -154,15 +170,15 @@ class MyContents {
 
     // Room Planes
     let plane2 = new THREE.PlaneGeometry(10, 10);  // plane primitive
-    this.planeMesh2 = new THREE.Mesh(plane2, this.planeMaterial);
+    this.planeMesh2 = new THREE.Mesh(plane2, this.windowMaterial2);
     this.planeMesh2.rotation.y = Math.PI / 2;
     this.planeMesh2.position.y = 5;
     this.planeMesh2.position.x = -10;
     this.app.scene.add(this.planeMesh2);
 
     let plane3 = new THREE.PlaneGeometry(10, 10);  // plane primitive
-    this.planeMesh3 = new THREE.Mesh(plane3, this.planeMaterial);
-    this.planeMesh3.rotation.y = -Math.PI / 2;
+    this.planeMesh3 = new THREE.Mesh(plane3, this.planeMaterialDiffuse);
+    this.planeMesh3.rotation.y = Math.PI / 2;
     this.planeMesh3.position.y = 5;
     this.planeMesh3.position.x = 10;
     this.app.scene.add(this.planeMesh3);
@@ -174,7 +190,7 @@ class MyContents {
     this.app.scene.add(this.planeMesh4);
 
     let plane5 = new THREE.PlaneGeometry(20, 10);  // plane primitive
-    this.planeMesh5 = new THREE.Mesh(plane5, this.planeMaterial);
+    this.planeMesh5 = new THREE.Mesh(plane5, this.planeMaterialDiffuse);
     this.planeMesh5.position.y = 5;
     this.planeMesh5.position.z = 5;
     this.app.scene.add(this.planeMesh5);
@@ -420,7 +436,7 @@ class MyContents {
     const center = new THREE.Mesh(centerGeometry, centerMaterial);
     wallClock.add(center);
 
-    wallClock.position.set(0, 7, -4.9); // On the back wall
+    wallClock.position.set(0, 8.5, -4.9); // On the back wall
     this.app.scene.add(wallClock);
     this.decorativeObjects.push(wallClock);
   }
