@@ -6,15 +6,15 @@ import { MyLamp } from './MyLamp.js';
 /**
  *  This class contains the contents of out application
  */
-class MyContents  {
+class MyContents {
 
-    /**
-       constructs the object
-       @param {MyApp} app The application object
-    */ 
-    constructor(app) {
-        this.app = app
-        this.axis = null
+  /**
+     constructs the object
+     @param {MyApp} app The application object
+  */
+  constructor(app) {
+    this.app = app
+    this.axis = null
 
         // scene objects
         this.table = null
@@ -34,49 +34,79 @@ class MyContents  {
         this.spotLightPositionY = 10
         this.spotLightTargetY = 0
 
-        // box related attributes
-        this.boxMesh = null
-        this.boxMeshSize = 1.0
-        this.boxEnabled = false
-        this.lastBoxEnabled = null
-        this.boxDisplacement = new THREE.Vector3(0,2,0)
+    // box related attributes
+    this.boxMesh = null
+    this.boxMeshSize = 1.0
+    this.boxEnabled = false
+    this.lastBoxEnabled = null
+    this.boxDisplacement = new THREE.Vector3(0, 2, 0)
 
-        // plane related attributes
-        this.diffusePlaneColor = "#808080"
-        this.specularPlaneColor = "#808080"
-        this.planeShininess = 100
-        this.planeMaterial = new THREE.MeshPhongMaterial({ color: this.diffusePlaneColor, 
-            specular: this.specularPlaneColor, emissive: "#000000", shininess: this.planeShininess })
+    // Textures
+    this.floorTex = new THREE.TextureLoader().load('textures/floor.png')
+    this.floorTex.wrapS = THREE.MirroredRepeatWrapping
+    this.floorTex.wrapT = THREE.MirroredRepeatWrapping
+    this.floorTex.repeat.set(20, 10)
+
+    this.windowTex = new THREE.TextureLoader().load('textures/window.jpg')
+    this.windowTex.wrapS = THREE.ClampToEdgeWrapping
+    this.windowTex.wrapT = THREE.ClampToEdgeWrapping
+
+    this.windowTex.repeat.set(4, 2); 
+    this.windowTex.offset.set(-1.5, -0.5);
+
+    // plane related attributes
+    this.diffusePlaneColor = "#808080"
+    this.specularPlaneColor = "#808080"
+    this.planeShininess = 100
+    this.planeMaterial = new THREE.MeshPhongMaterial({
+      color: this.diffusePlaneColor,
+      specular: this.specularPlaneColor, emissive: "#000000", shininess: this.planeShininess
+    })
+
+    this.floorMaterial = new THREE.MeshPhongMaterial({
+      color: "#ffc18c",
+      map: this.floorTex,
+      shininess: 30
+    })
+
+    this.windowMaterial = new THREE.MeshPhongMaterial({
+      // color: "#ffc18c",
+      map: this.windowTex,
+      // shininess: 30
+    })
+
+  }
+
+  /**
+   * builds the box mesh with material assigned
+   */
+  buildBox() {
+    let boxMaterial = new THREE.MeshPhongMaterial({
+      color: "#ffff77",
+      specular: "#000000", emissive: "#000000", shininess: 90
+    })
+
+    // Create a Cube Mesh with basic material
+    let box = new THREE.BoxGeometry(this.boxMeshSize, this.boxMeshSize, this.boxMeshSize);
+    this.boxMesh = new THREE.Mesh(box, boxMaterial);
+    this.boxMesh.position.y = this.boxDisplacement.y;
+    // this.boxMesh.rotation.x = -Math.PI / 6;
+    this.boxMesh.rotateX(-Math.PI / 6);
+    this.boxMesh.rotateX(-Math.PI / 6);
+    [this.boxMesh.scale.x, this.boxMesh.scale.y] = [3, 2]; // (3, 2, 1) scale 
+  }
+
+  /**
+   * initializes the contents
+   */
+  init() {
+
+    // create once 
+    if (this.axis === null) {
+      // create and attach the axis to the scene
+      this.axis = new MyAxis(this)
+      this.app.scene.add(this.axis)
     }
-
-    /**
-     * builds the box mesh with material assigned
-     */
-    buildBox() {    
-        let boxMaterial = new THREE.MeshPhongMaterial({ color: "#ffff77", 
-        specular: "#000000", emissive: "#000000", shininess: 90 })
-
-        // Create a Cube Mesh with basic material
-        let box = new THREE.BoxGeometry(  this.boxMeshSize,  this.boxMeshSize,  this.boxMeshSize );
-        this.boxMesh = new THREE.Mesh( box, boxMaterial );
-        this.boxMesh.position.y = this.boxDisplacement.y;
-        // this.boxMesh.rotation.x = -Math.PI / 6;
-        this.boxMesh.rotateX(-Math.PI / 6);
-        this.boxMesh.rotateX(-Math.PI / 6);
-        [this.boxMesh.scale.x, this.boxMesh.scale.y] = [3, 2]; // (3, 2, 1) scale 
-    }
-
-    /**
-     * initializes the contents
-     */
-    init() {
-       
-        // create once 
-        if (this.axis === null) {
-            // create and attach the axis to the scene
-            this.axis = new MyAxis(this)
-            this.app.scene.add(this.axis)
-        }
 
         // add a point light on top of the model
         const pointLight = new THREE.PointLight( 0xffffff, 500, 0 );
@@ -110,359 +140,361 @@ class MyContents  {
         this.app.scene.add( this.spotLight, this.spotLight.target, this.spotLightHelper );
 
 
-        // build all geometries
-        this.buildBox()
-        
-        // Create a Plane Mesh with basic material
-        
-        let plane = new THREE.PlaneGeometry( 20, 10 );  // plane primitive
-        this.planeMesh = new THREE.Mesh( plane, this.planeMaterial );
-        this.planeMesh.rotation.x = -Math.PI / 2;
-        this.planeMesh.position.y = -0;
-        this.app.scene.add( this.planeMesh );
+    // build all geometries
+    this.buildBox()
 
-        let plane2 = new THREE.PlaneGeometry( 10, 10 );  // plane primitive
-        this.planeMesh2 = new THREE.Mesh( plane2, this.planeMaterial );
-        this.planeMesh2.rotation.y = Math.PI / 2;
-        this.planeMesh2.position.y = 5;
-        this.planeMesh2.position.x = -10;
-        this.app.scene.add( this.planeMesh2 );
+    // Create a Plane Mesh with basic material
 
-        let plane3 = new THREE.PlaneGeometry( 10, 10 );  // plane primitive
-        this.planeMesh3 = new THREE.Mesh( plane3, this.planeMaterial );
-        this.planeMesh3.rotation.y = -Math.PI / 2;
-        this.planeMesh3.position.y = 5;
-        this.planeMesh3.position.x = 10;
-        this.app.scene.add( this.planeMesh3 );
+    // Floor Plane
+    let plane = new THREE.PlaneGeometry(20, 10);  // plane primitive
+    this.planeMesh = new THREE.Mesh(plane, this.floorMaterial);
+    this.planeMesh.rotation.x = -Math.PI / 2;
+    this.planeMesh.position.y = -0;
+    this.app.scene.add(this.planeMesh);
 
-        let plane4 = new THREE.PlaneGeometry( 20, 10 );  // plane primitive
-        this.planeMesh4 = new THREE.Mesh( plane4, this.planeMaterial );
-        this.planeMesh4.position.y = 5;
-        this.planeMesh4.position.z = -5;
-        this.app.scene.add( this.planeMesh4 );
+    // Room Planes
+    let plane2 = new THREE.PlaneGeometry(10, 10);  // plane primitive
+    this.planeMesh2 = new THREE.Mesh(plane2, this.planeMaterial);
+    this.planeMesh2.rotation.y = Math.PI / 2;
+    this.planeMesh2.position.y = 5;
+    this.planeMesh2.position.x = -10;
+    this.app.scene.add(this.planeMesh2);
 
-        let plane5 = new THREE.PlaneGeometry( 20, 10 );  // plane primitive
-        this.planeMesh5 = new THREE.Mesh( plane5, this.planeMaterial );
-        this.planeMesh5.position.y = 5;
-        this.planeMesh5.position.z = 5;
-        this.app.scene.add( this.planeMesh5 );
+    let plane3 = new THREE.PlaneGeometry(10, 10);  // plane primitive
+    this.planeMesh3 = new THREE.Mesh(plane3, this.planeMaterial);
+    this.planeMesh3.rotation.y = -Math.PI / 2;
+    this.planeMesh3.position.y = 5;
+    this.planeMesh3.position.x = 10;
+    this.app.scene.add(this.planeMesh3);
 
-        // Create and add the table (compound object)
-        this.table = new MyTable(this);
-        this.table.position.set(0, 0, 0); // Center of the room
-        this.app.scene.add(this.table);
+    let plane4 = new THREE.PlaneGeometry(20, 10);  // plane primitive
+    this.planeMesh4 = new THREE.Mesh(plane4, this.windowMaterial);
+    this.planeMesh4.position.y = 5;
+    this.planeMesh4.position.z = -5;
+    this.app.scene.add(this.planeMesh4);
 
-        // Create and add the lamp on the table
-        this.lamp = new MyLamp(this);
-        this.lamp.position.set(-1, 1.5, -0.5); // On the table surface
-        this.app.scene.add(this.lamp);
+    let plane5 = new THREE.PlaneGeometry(20, 10);  // plane primitive
+    this.planeMesh5 = new THREE.Mesh(plane5, this.planeMaterial);
+    this.planeMesh5.position.y = 5;
+    this.planeMesh5.position.z = 5;
+    this.app.scene.add(this.planeMesh5);
 
-        // Create additional decorative objects
-        this.createDecorativeObjects();
+    // Create and add the table (compound object)
+    this.table = new MyTable(this);
+    this.table.position.set(0, 0, 0); // Center of the room
+    this.app.scene.add(this.table);
+
+    // Create and add the lamp on the table
+    this.lamp = new MyLamp(this);
+    this.lamp.position.set(-1, 1.5, -0.5); // On the table surface
+    this.app.scene.add(this.lamp);
+
+    // Create additional decorative objects
+    this.createDecorativeObjects();
+  }
+
+  /**
+   * creates additional decorative objects using various primitives
+   */
+  createDecorativeObjects() {
+    // Create a fruit bowl (compound object: bowl + fruits)
+    this.createFruitBowl();
+
+    // Create some books (stack of boxes)
+    this.createBookStack();
+
+    // Create a vase with flowers (cylinder + spheres)
+    this.createVaseWithFlowers();
+
+    // Create a wall clock (circle + cylinders for hands)
+    this.createWallClock();
+
+    // Create a computer (two boxes)
+    this.createComputer();
+  }
+
+  /**
+   * creates a fruit bowl with fruits on the table
+   */
+  createFruitBowl() {
+    const fruitBowl = new THREE.Object3D();
+
+    // Bowl (partial sphere)
+    const bowlGeometry = new THREE.SphereGeometry(
+      0.4, 16, 8, 0, Math.PI * 2, Math.PI * 0.4, Math.PI * 0.6
+    );
+    const bowlMaterial = new THREE.MeshPhongMaterial({
+      color: "#FFFFFF",
+      specular: "#CCCCCC",
+      shininess: 80
+    });
+    const bowl = new THREE.Mesh(bowlGeometry, bowlMaterial);
+    fruitBowl.add(bowl);
+
+    // Fruits (spheres)
+    const fruitColors = ["#FF6B6B", "#4ECDC4", "#45B7D1", "#96CEB4"];
+    for (let i = 0; i < 4; i++) {
+      const fruitGeometry = new THREE.SphereGeometry(0.08, 8, 6);
+      const fruitMaterial = new THREE.MeshPhongMaterial({
+        color: fruitColors[i],
+        specular: "#444444",
+        shininess: 60
+      });
+      const fruit = new THREE.Mesh(fruitGeometry, fruitMaterial);
+      const angle = (i / 4) * Math.PI * 2;
+      fruit.position.set(
+        Math.cos(angle) * 0.15,
+        0.1,
+        Math.sin(angle) * 0.15
+      );
+      fruitBowl.add(fruit);
     }
 
-    /**
-     * creates additional decorative objects using various primitives
-     */
-    createDecorativeObjects() {
-        // Create a fruit bowl (compound object: bowl + fruits)
-        this.createFruitBowl();
-        
-        // Create some books (stack of boxes)
-        this.createBookStack();
-        
-        // Create a vase with flowers (cylinder + spheres)
-        this.createVaseWithFlowers();
-        
-        // Create a wall clock (circle + cylinders for hands)
-        this.createWallClock();
+    fruitBowl.position.set(1.3, 1.7, 0.5); // On the table
+    this.app.scene.add(fruitBowl);
+    this.decorativeObjects.push(fruitBowl);
+  }
 
-        // Create a computer (two boxes)
-        this.createComputer();
+  /**
+   * creates a stack of books on the table
+   */
+  createBookStack() {
+    const bookStack = new THREE.Object3D();
+
+    const bookColors = ["#8B0000", "#006400", "#4B0082", "#FF8C00"];
+    for (let i = 0; i < 4; i++) {
+      const bookGeometry = new THREE.BoxGeometry(0.6, 0.08, 0.4);
+      const bookMaterial = new THREE.MeshPhongMaterial({
+        color: bookColors[i],
+        specular: "#222222",
+        shininess: 30
+      });
+      const book = new THREE.Mesh(bookGeometry, bookMaterial);
+      book.position.set(0, i * 0.08, 0);
+      book.rotation.y = (i % 2) * 0.1; // Slight rotation for realism
+      bookStack.add(book);
     }
 
-    /**
-     * creates a fruit bowl with fruits on the table
-     */
-    createFruitBowl() {
-        const fruitBowl = new THREE.Object3D();
-        
-        // Bowl (partial sphere)
-        const bowlGeometry = new THREE.SphereGeometry(
-            0.4, 16, 8, 0, Math.PI * 2, Math.PI * 0.4, Math.PI * 0.6
-        );
-        const bowlMaterial = new THREE.MeshPhongMaterial({ 
-            color: "#FFFFFF", 
-            specular: "#CCCCCC", 
-            shininess: 80 
-        });
-        const bowl = new THREE.Mesh(bowlGeometry, bowlMaterial);
-        fruitBowl.add(bowl);
+    bookStack.position.set(1.2, 1.5, -0.8); // On the table
+    this.app.scene.add(bookStack);
+    this.decorativeObjects.push(bookStack);
+  }
 
-        // Fruits (spheres)
-        const fruitColors = ["#FF6B6B", "#4ECDC4", "#45B7D1", "#96CEB4"];
-        for (let i = 0; i < 4; i++) {
-            const fruitGeometry = new THREE.SphereGeometry(0.08, 8, 6);
-            const fruitMaterial = new THREE.MeshPhongMaterial({ 
-                color: fruitColors[i], 
-                specular: "#444444", 
-                shininess: 60 
-            });
-            const fruit = new THREE.Mesh(fruitGeometry, fruitMaterial);
-            const angle = (i / 4) * Math.PI * 2;
-            fruit.position.set(
-                Math.cos(angle) * 0.15, 
-                0.1, 
-                Math.sin(angle) * 0.15
-            );
-            fruitBowl.add(fruit);
-        }
+  /**
+   * creates a vase with flowers
+   */
+  createVaseWithFlowers() {
+    const vaseWithFlowers = new THREE.Object3D();
 
-        fruitBowl.position.set(1.3, 1.7, 0.5); // On the table
-        this.app.scene.add(fruitBowl);
-        this.decorativeObjects.push(fruitBowl);
+    // Vase (cylinder)
+    const vaseGeometry = new THREE.CylinderGeometry(0.15, 0.2, 0.5, 12);
+    const vaseMaterial = new THREE.MeshPhongMaterial({
+      color: "#4A4A4A",
+      specular: "#888888",
+      shininess: 70
+    });
+    const vase = new THREE.Mesh(vaseGeometry, vaseMaterial);
+    vaseWithFlowers.add(vase);
+
+    // Flower stems (thin cylinders)
+    for (let i = 0; i < 3; i++) {
+      const stemGeometry = new THREE.CylinderGeometry(0.01, 0.01, 0.4);
+      const stemMaterial = new THREE.MeshPhongMaterial({
+        color: "#228B22",
+        specular: "#333333",
+        shininess: 20
+      });
+      const stem = new THREE.Mesh(stemGeometry, stemMaterial);
+      const angle = (i / 3) * Math.PI * 2;
+      stem.position.set(
+        Math.cos(angle) * 0.05,
+        0.45,
+        Math.sin(angle) * 0.05
+      );
+      vaseWithFlowers.add(stem);
+
+      // Flower head (small sphere)
+      const flowerGeometry = new THREE.SphereGeometry(0.04, 8, 6);
+      const flowerMaterial = new THREE.MeshPhongMaterial({
+        color: ["#FF69B4", "#FFD700", "#FF6347"][i],
+        specular: "#666666",
+        shininess: 40
+      });
+      const flower = new THREE.Mesh(flowerGeometry, flowerMaterial);
+      flower.position.set(
+        Math.cos(angle) * 0.05,
+        0.65,
+        Math.sin(angle) * 0.05
+      );
+      vaseWithFlowers.add(flower);
     }
 
-    /**
-     * creates a stack of books on the table
-     */
-    createBookStack() {
-        const bookStack = new THREE.Object3D();
-        
-        const bookColors = ["#8B0000", "#006400", "#4B0082", "#FF8C00"];
-        for (let i = 0; i < 4; i++) {
-            const bookGeometry = new THREE.BoxGeometry(0.6, 0.08, 0.4);
-            const bookMaterial = new THREE.MeshPhongMaterial({ 
-                color: bookColors[i], 
-                specular: "#222222", 
-                shininess: 30 
-            });
-            const book = new THREE.Mesh(bookGeometry, bookMaterial);
-            book.position.set(0, i * 0.08, 0);
-            book.rotation.y = (i % 2) * 0.1; // Slight rotation for realism
-            bookStack.add(book);
-        }
+    vaseWithFlowers.position.set(-1.2, 1.75, 0.5); // On the table
+    this.app.scene.add(vaseWithFlowers);
+    this.decorativeObjects.push(vaseWithFlowers);
+  }
 
-        bookStack.position.set(1.2, 1.5, -0.8); // On the table
-        this.app.scene.add(bookStack);
-        this.decorativeObjects.push(bookStack);
+  /**
+   * creates a computer
+   */
+  createComputer() {
+    const computer = new THREE.Object3D();
+
+    const geometry = new THREE.BoxGeometry(0.8, 0.5, 0.05);
+
+    const material = new THREE.MeshPhongMaterial({
+      color: "#f5f5f581",
+      specular: "#CCCCCC",
+      shininess: 70,
+    })
+
+    const keyboard = new THREE.Mesh(geometry, material);
+    keyboard.rotateX(Math.PI / 2);
+    computer.add(keyboard)
+
+    const screen = new THREE.Mesh(geometry, material);
+    screen.position.y = 0.25;
+    screen.position.z = -0.25;
+    computer.add(screen);
+
+    computer.position.z = 0.6;
+    computer.position.y = this.table.tableTop.position.y + (this.table.tableTopHeight / 2);
+
+    this.app.scene.add(computer);
+    this.decorativeObjects.push(computer);
+  }
+
+  /**
+   * creates a wall clock
+   */
+  createWallClock() {
+    const wallClock = new THREE.Object3D();
+
+    // Clock face (circle)
+    const faceGeometry = new THREE.CircleGeometry(0.5, 32);
+    const faceMaterial = new THREE.MeshPhongMaterial({
+      color: "#F5F5F5",
+      specular: "#CCCCCC",
+      shininess: 60,
+      side: THREE.DoubleSide
+    });
+    const face = new THREE.Mesh(faceGeometry, faceMaterial);
+    wallClock.add(face);
+
+    // Clock frame (torus)
+    const frameGeometry = new THREE.TorusGeometry(0.52, 0.05, 8, 16);
+    const frameMaterial = new THREE.MeshPhongMaterial({
+      color: "#8B4513",
+      specular: "#444444",
+      shininess: 50
+    });
+    const frame = new THREE.Mesh(frameGeometry, frameMaterial);
+    wallClock.add(frame);
+
+    // Hour hand (thin box)
+    const hourHandGeometry = new THREE.BoxGeometry(0.02, 0.25, 0.01);
+    const handMaterial = new THREE.MeshPhongMaterial({
+      color: "#000000",
+      specular: "#333333",
+      shininess: 80
+    });
+    const hourHand = new THREE.Mesh(hourHandGeometry, handMaterial);
+    hourHand.position.y = 0.1;
+    wallClock.add(hourHand);
+
+    // Minute hand (thin box)
+    const minuteHandGeometry = new THREE.BoxGeometry(0.015, 0.35, 0.01);
+    const minuteHand = new THREE.Mesh(minuteHandGeometry, handMaterial);
+    minuteHand.rotation.z = Math.PI / 4; // Different angle
+    minuteHand.position.y = 0.15;
+    minuteHand.position.x = -0.15;
+    wallClock.add(minuteHand);
+
+    // Center dot (small sphere)
+    const centerGeometry = new THREE.SphereGeometry(0.03, 8, 6);
+    const centerMaterial = new THREE.MeshPhongMaterial({
+      color: "#000000",
+      specular: "#666666",
+      shininess: 100
+    });
+    const center = new THREE.Mesh(centerGeometry, centerMaterial);
+    wallClock.add(center);
+
+    wallClock.position.set(0, 7, -4.9); // On the back wall
+    this.app.scene.add(wallClock);
+    this.decorativeObjects.push(wallClock);
+  }
+
+  /**
+   * updates the diffuse plane color and the material
+   * @param {THREE.Color} value 
+   */
+  updateDiffusePlaneColor(value) {
+    this.diffusePlaneColor = value
+    this.planeMaterial.color.set(this.diffusePlaneColor)
+  }
+  /**
+   * updates the specular plane color and the material
+   * @param {THREE.Color} value 
+   */
+  updateSpecularPlaneColor(value) {
+    this.specularPlaneColor = value
+    this.planeMaterial.specular.set(this.specularPlaneColor)
+  }
+  /**
+   * updates the plane shininess and the material
+   * @param {number} value 
+   */
+  updatePlaneShininess(value) {
+    this.planeShininess = value
+    this.planeMaterial.shininess = this.planeShininess
+  }
+
+  /**
+   * rebuilds the box mesh if required
+   * this method is called from the gui interface
+   */
+  rebuildBox() {
+    // remove boxMesh if exists
+    if (this.boxMesh !== undefined && this.boxMesh !== null) {
+      this.app.scene.remove(this.boxMesh)
     }
+    this.buildBox();
+    this.lastBoxEnabled = null
+  }
 
-    /**
-     * creates a vase with flowers
-     */
-    createVaseWithFlowers() {
-        const vaseWithFlowers = new THREE.Object3D();
-        
-        // Vase (cylinder)
-        const vaseGeometry = new THREE.CylinderGeometry(0.15, 0.2, 0.5, 12);
-        const vaseMaterial = new THREE.MeshPhongMaterial({ 
-            color: "#4A4A4A", 
-            specular: "#888888", 
-            shininess: 70 
-        });
-        const vase = new THREE.Mesh(vaseGeometry, vaseMaterial);
-        vaseWithFlowers.add(vase);
-
-        // Flower stems (thin cylinders)
-        for (let i = 0; i < 3; i++) {
-            const stemGeometry = new THREE.CylinderGeometry(0.01, 0.01, 0.4);
-            const stemMaterial = new THREE.MeshPhongMaterial({ 
-                color: "#228B22", 
-                specular: "#333333", 
-                shininess: 20 
-            });
-            const stem = new THREE.Mesh(stemGeometry, stemMaterial);
-            const angle = (i / 3) * Math.PI * 2;
-            stem.position.set(
-                Math.cos(angle) * 0.05, 
-                0.45, 
-                Math.sin(angle) * 0.05
-            );
-            vaseWithFlowers.add(stem);
-
-            // Flower head (small sphere)
-            const flowerGeometry = new THREE.SphereGeometry(0.04, 8, 6);
-            const flowerMaterial = new THREE.MeshPhongMaterial({ 
-                color: ["#FF69B4", "#FFD700", "#FF6347"][i], 
-                specular: "#666666", 
-                shininess: 40 
-            });
-            const flower = new THREE.Mesh(flowerGeometry, flowerMaterial);
-            flower.position.set(
-                Math.cos(angle) * 0.05, 
-                0.65, 
-                Math.sin(angle) * 0.05
-            );
-            vaseWithFlowers.add(flower);
-        }
-
-        vaseWithFlowers.position.set(-1.2, 1.75, 0.5); // On the table
-        this.app.scene.add(vaseWithFlowers);
-        this.decorativeObjects.push(vaseWithFlowers);
+  /**
+   * updates the box mesh if required
+   * this method is called from the render method of the app
+   * updates are trigered by boxEnabled property changes
+   */
+  updateBoxIfRequired() {
+    if (this.boxEnabled !== this.lastBoxEnabled) {
+      this.lastBoxEnabled = this.boxEnabled
+      if (this.boxEnabled) {
+        this.app.scene.add(this.boxMesh)
+      }
+      else {
+        this.app.scene.remove(this.boxMesh)
+      }
     }
+  }
 
-    /**
-     * creates a computer
-     */
-    createComputer() {
-        const computer = new THREE.Object3D();
+  /**
+   * updates the contents
+   * this method is called from the render method of the app
+   * 
+   */
+  update() {
+    // check if all meshes need to be updated
+    this.updateBoxIfRequired()
 
-        const geometry = new THREE.BoxGeometry(0.8, 0.5, 0.05);
-
-        const material = new THREE.MeshPhongMaterial({
-            color: "#f5f5f581", 
-            specular: "#CCCCCC", 
-            shininess: 70,
-        })
-
-        const keyboard = new THREE.Mesh(geometry, material);
-        keyboard.rotateX(Math.PI/2);
-        computer.add(keyboard)
-
-        const screen = new THREE.Mesh(geometry, material);
-        screen.position.y = 0.25;
-        screen.position.z = -0.25;
-        computer.add(screen);
-
-        computer.position.z = 0.6;
-        computer.position.y = this.table.tableTop.position.y + (this.table.tableTopHeight / 2);
-
-        this.app.scene.add(computer);
-        this.decorativeObjects.push(computer);
+    // sets the box mesh position based on the displacement vector
+    if (this.boxMesh) {
+      this.boxMesh.position.x = this.boxDisplacement.x
+      this.boxMesh.position.y = this.boxDisplacement.y
+      this.boxMesh.position.z = this.boxDisplacement.z
     }
-
-    /**
-     * creates a wall clock
-     */
-    createWallClock() {
-        const wallClock = new THREE.Object3D();
-        
-        // Clock face (circle)
-        const faceGeometry = new THREE.CircleGeometry(0.5, 32);
-        const faceMaterial = new THREE.MeshPhongMaterial({ 
-            color: "#F5F5F5", 
-            specular: "#CCCCCC", 
-            shininess: 60,
-            side: THREE.DoubleSide 
-        });
-        const face = new THREE.Mesh(faceGeometry, faceMaterial);
-        wallClock.add(face);
-
-        // Clock frame (torus)
-        const frameGeometry = new THREE.TorusGeometry(0.52, 0.05, 8, 16);
-        const frameMaterial = new THREE.MeshPhongMaterial({ 
-            color: "#8B4513", 
-            specular: "#444444", 
-            shininess: 50 
-        });
-        const frame = new THREE.Mesh(frameGeometry, frameMaterial);
-        wallClock.add(frame);
-
-        // Hour hand (thin box)
-        const hourHandGeometry = new THREE.BoxGeometry(0.02, 0.25, 0.01);
-        const handMaterial = new THREE.MeshPhongMaterial({ 
-            color: "#000000", 
-            specular: "#333333", 
-            shininess: 80 
-        });
-        const hourHand = new THREE.Mesh(hourHandGeometry, handMaterial);
-        hourHand.position.y = 0.1;
-        wallClock.add(hourHand);
-
-        // Minute hand (thin box)
-        const minuteHandGeometry = new THREE.BoxGeometry(0.015, 0.35, 0.01);
-        const minuteHand = new THREE.Mesh(minuteHandGeometry, handMaterial);
-        minuteHand.rotation.z = Math.PI / 4; // Different angle
-        minuteHand.position.y = 0.15;
-        minuteHand.position.x = -0.15;
-        wallClock.add(minuteHand);
-
-        // Center dot (small sphere)
-        const centerGeometry = new THREE.SphereGeometry(0.03, 8, 6);
-        const centerMaterial = new THREE.MeshPhongMaterial({ 
-            color: "#000000", 
-            specular: "#666666", 
-            shininess: 100 
-        });
-        const center = new THREE.Mesh(centerGeometry, centerMaterial);
-        wallClock.add(center);
-
-        wallClock.position.set(0, 7, -4.9); // On the back wall
-        this.app.scene.add(wallClock);
-        this.decorativeObjects.push(wallClock);
-    }
-    
-    /**
-     * updates the diffuse plane color and the material
-     * @param {THREE.Color} value 
-     */
-    updateDiffusePlaneColor(value) {
-        this.diffusePlaneColor = value
-        this.planeMaterial.color.set(this.diffusePlaneColor)
-    }
-    /**
-     * updates the specular plane color and the material
-     * @param {THREE.Color} value 
-     */
-    updateSpecularPlaneColor(value) {
-        this.specularPlaneColor = value
-        this.planeMaterial.specular.set(this.specularPlaneColor)
-    }
-    /**
-     * updates the plane shininess and the material
-     * @param {number} value 
-     */
-    updatePlaneShininess(value) {
-        this.planeShininess = value
-        this.planeMaterial.shininess = this.planeShininess
-    }
-    
-    /**
-     * rebuilds the box mesh if required
-     * this method is called from the gui interface
-     */
-    rebuildBox() {
-        // remove boxMesh if exists
-        if (this.boxMesh !== undefined && this.boxMesh !== null) {  
-            this.app.scene.remove(this.boxMesh)
-        }
-        this.buildBox();
-        this.lastBoxEnabled = null
-    }
-    
-    /**
-     * updates the box mesh if required
-     * this method is called from the render method of the app
-     * updates are trigered by boxEnabled property changes
-     */
-    updateBoxIfRequired() {
-        if (this.boxEnabled !== this.lastBoxEnabled) {
-            this.lastBoxEnabled = this.boxEnabled
-            if (this.boxEnabled) {
-                this.app.scene.add(this.boxMesh)
-            }
-            else {
-                this.app.scene.remove(this.boxMesh)
-            }
-        }
-    }
-
-    /**
-     * updates the contents
-     * this method is called from the render method of the app
-     * 
-     */
-    update() {
-        // check if all meshes need to be updated
-        this.updateBoxIfRequired()
-
-        // sets the box mesh position based on the displacement vector
-        if (this.boxMesh) {
-            this.boxMesh.position.x = this.boxDisplacement.x
-            this.boxMesh.position.y = this.boxDisplacement.y
-            this.boxMesh.position.z = this.boxDisplacement.z
-        }
 
         // update scene objects
         if (this.table) {

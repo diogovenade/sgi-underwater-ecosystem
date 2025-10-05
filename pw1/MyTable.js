@@ -25,7 +25,7 @@ class MyTable extends THREE.Object3D {
         this.tableTopMaterial = new THREE.MeshPhongMaterial({ 
             color: "#8B4513", 
             specular: "#444444", 
-            shininess: 60 
+            shininess: 60,
         });
         
         this.legMaterial = new THREE.MeshPhongMaterial({ 
