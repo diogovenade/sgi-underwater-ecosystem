@@ -26,7 +26,7 @@ class MyContents {
         this.spotLight = null
         this.spotLightHelper = null
         this.spotLightColor = 0xF5F5DC
-        this.spotLightIntensity = 15
+        this.spotLightIntensity = 5
         this.spotLightDistance = 14
         this.spotLightAngle = Math.PI / 6
         this.spotLightAngleDegrees = THREE.MathUtils.radToDeg(this.spotLightAngle)
@@ -57,7 +57,7 @@ class MyContents {
 
     this.wallTex = new THREE.TextureLoader().load('textures/wall.png')
 
-    this.landscapeTex = new THREE.TextureLoader().load('textures/landscape.jpg')
+    this.landscapeTex = new THREE.TextureLoader().load('textures/landscape.png')
 
     // plane related attributes
     this.diffusePlaneColor = "#808080"
@@ -94,7 +94,7 @@ class MyContents {
       map: this.wallTex,
     })
 
-    this.landscapeMaterial = new THREE.MeshPhongMaterial({
+    this.landscapeMaterial = new THREE.MeshStandardMaterial({
       map: this.landscapeTex
     })
 
@@ -142,7 +142,7 @@ class MyContents {
         //this.app.scene.add( pointLightHelper );
 
         // add an ambient light
-        const ambientLight = new THREE.AmbientLight( 0x444444, 20 );
+        const ambientLight = new THREE.AmbientLight( 0x444444, 50 );
         this.app.scene.add( ambientLight );
 
         // add a directional light
@@ -151,7 +151,7 @@ class MyContents {
         //directionalLight.target.position.set( 1, 0, 1 );
 
         const directionalLightHelper = new THREE.DirectionalLightHelper( directionalLight );
-        this.app.scene.add( directionalLight, /*directionalLightHelper*/ );
+        //this.app.scene.add( directionalLight, /*directionalLightHelper*/ );
 
         // add a spot light
         this.spotLight = new THREE.SpotLight( this.spotLightColor, this.spotLightIntensity,
@@ -210,7 +210,7 @@ class MyContents {
     this.app.scene.add(this.planeMesh6);
 
     // Landscape plane
-    let landscapePlane = new THREE.PlaneGeometry(5, 4);
+    let landscapePlane = new THREE.PlaneGeometry(6, 4);
     this.landscapeMesh = new THREE.Mesh(landscapePlane, this.landscapeMaterial);
     this.landscapeMesh.rotation.y = Math.PI / 2;
     this.landscapeMesh.position.x = -9.9;
