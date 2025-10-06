@@ -54,9 +54,9 @@ class MyContents {
     this.windowTex.repeat.set(4, 2); 
     this.windowTex.offset.set(-1.5, -0.5);
 
-    this.windowTex2 = new THREE.TextureLoader().load('textures/window_border.jpg');
-    this.windowTex2.repeat.set(2, 2); 
-    this.windowTex2.offset.set(-0.5, -0.5);
+    this.wallTex = new THREE.TextureLoader().load('textures/wall.png')
+
+    this.landscapeTex = new THREE.TextureLoader().load('textures/landscape.jpg')
 
     // plane related attributes
     this.diffusePlaneColor = "#808080"
@@ -80,15 +80,17 @@ class MyContents {
     })
 
     this.windowMaterial = new THREE.MeshPhongMaterial({
-      // color: "#ffc18c",
       map: this.windowTex,
-      // shininess: 30
       side: THREE.DoubleSide
     })
 
-    this.windowMaterial2 = new THREE.MeshPhongMaterial({
-      // color: "#ffc18c",
-      map: this.windowTex2
+    this.wallMaterial = new THREE.MeshLambertMaterial({
+      map: this.wallTex,
+      side: THREE.DoubleSide
+    })
+
+    this.landscapeMaterial = new THREE.MeshPhongMaterial({
+      map: this.landscapeTex
     })
 
   }
@@ -139,7 +141,7 @@ class MyContents {
         this.app.scene.add( ambientLight );
 
         // add a directional light
-        const directionalLight = new THREE.DirectionalLight( 0xffffff, 15 );
+        const directionalLight = new THREE.DirectionalLight( 0xffffff, 3 );
         directionalLight.position.set( 5, 10, 2 );
         directionalLight.target.position.set( 1, 0, 1 );
 
@@ -170,14 +172,14 @@ class MyContents {
 
     // Room Planes
     let plane2 = new THREE.PlaneGeometry(10, 10);  // plane primitive
-    this.planeMesh2 = new THREE.Mesh(plane2, this.windowMaterial2);
+    this.planeMesh2 = new THREE.Mesh(plane2, this.wallMaterial);
     this.planeMesh2.rotation.y = Math.PI / 2;
     this.planeMesh2.position.y = 5;
     this.planeMesh2.position.x = -10;
     this.app.scene.add(this.planeMesh2);
 
     let plane3 = new THREE.PlaneGeometry(10, 10);  // plane primitive
-    this.planeMesh3 = new THREE.Mesh(plane3, this.planeMaterialDiffuse);
+    this.planeMesh3 = new THREE.Mesh(plane3, this.wallMaterial);
     this.planeMesh3.rotation.y = Math.PI / 2;
     this.planeMesh3.position.y = 5;
     this.planeMesh3.position.x = 10;
@@ -190,10 +192,18 @@ class MyContents {
     this.app.scene.add(this.planeMesh4);
 
     let plane5 = new THREE.PlaneGeometry(20, 10);  // plane primitive
-    this.planeMesh5 = new THREE.Mesh(plane5, this.planeMaterialDiffuse);
+    this.planeMesh5 = new THREE.Mesh(plane5, this.wallMaterial);
     this.planeMesh5.position.y = 5;
     this.planeMesh5.position.z = 5;
     this.app.scene.add(this.planeMesh5);
+
+    // Landscape plane
+    let landscapePlane = new THREE.PlaneGeometry(5, 4);
+    this.landscapeMesh = new THREE.Mesh(landscapePlane, this.landscapeMaterial);
+    this.landscapeMesh.rotation.y = Math.PI / 2;
+    this.landscapeMesh.position.x = -9.9;
+    this.landscapeMesh.position.y = 5;
+    this.app.scene.add(this.landscapeMesh);
 
     // Create and add the table (compound object)
     this.table = new MyTable(this);
