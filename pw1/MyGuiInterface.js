@@ -70,6 +70,12 @@ class MyGuiInterface {
                 this.contents.decorativeObjects.forEach(obj => obj.visible = !obj.visible); 
             } 
         }, 'Show Decorations').name("toggle decorations");
+        sceneFolder.add({ 
+            'Show Chandelier Light': () => { 
+                this.contents.spotLight.visible = !this.contents.spotLight.visible;
+                this.contents.pointLight.visible = !this.contents.pointLight.visible;
+            } 
+        }, 'Show Chandelier Light').name("toggle chandelier light");
         sceneFolder.open();
 
         // adds a folder to the gui interface for the spot light

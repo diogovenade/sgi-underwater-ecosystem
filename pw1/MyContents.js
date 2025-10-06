@@ -4,6 +4,7 @@ import { MyTable } from './MyTable.js';
 import { MyLamp } from './MyLamp.js';
 import { MyPainting } from './MyPainting.js';
 import { MyChair } from './MyChair.js';
+import { MyChandelier } from './MyChandelier.js';
 
 /**
  *  This class contains the contents of out application
@@ -28,14 +29,14 @@ class MyContents {
     // lights
     this.spotLight = null
     this.spotLightHelper = null
-    this.spotLightColor = 0xffffff
-    this.spotLightIntensity = 15
+    this.spotLightColor = 0xF5F5DC
+    this.spotLightIntensity = 5
     this.spotLightDistance = 14
-    this.spotLightAngle = Math.PI / 9
+    this.spotLightAngle = Math.PI / 6
     this.spotLightAngleDegrees = THREE.MathUtils.radToDeg(this.spotLightAngle)
     this.spotLightPenumbra = 0
     this.spotLightDecay = 0
-    this.spotLightPositionY = 10
+    this.spotLightPositionY = 8
     this.spotLightTargetY = 0
 
     // box related attributes
@@ -67,10 +68,11 @@ class MyContents {
     this.group1Tex = new THREE.TextureLoader().load('textures/grupo.png')
     this.group2Tex = new THREE.TextureLoader().load('textures/grupo2.jpeg')
 
+    this.wallTex = new THREE.TextureLoader().load('textures/wall.png')
 
-    this.windowTex2 = new THREE.TextureLoader().load('textures/window_border.jpg');
-    this.windowTex2.repeat.set(2, 2); 
-    this.windowTex2.offset.set(-0.5, -0.5);
+    this.landscapeTex = new THREE.TextureLoader().load('textures/landscape.png')
+
+    this.keyboardTex = new THREE.TextureLoader().load('textures/keyboard.jpg');
 
     // plane related attributes
     this.diffusePlaneColor = "#808080"
@@ -94,15 +96,21 @@ class MyContents {
     })
 
     this.windowMaterial = new THREE.MeshPhongMaterial({
-      // color: "#ffc18c",
       map: this.windowTex,
-      // shininess: 30
       side: THREE.DoubleSide
     })
 
-    this.windowMaterial2 = new THREE.MeshPhongMaterial({
-      // color: "#ffc18c",
-      map: this.windowTex2
+    this.wallMaterial = new THREE.MeshLambertMaterial({
+      map: this.wallTex,
+      side: THREE.DoubleSide
+    })
+
+    this.ceilingMaterial = new THREE.MeshLambertMaterial({
+      map: this.wallTex,
+    })
+
+    this.landscapeMaterial = new THREE.MeshStandardMaterial({
+      map: this.landscapeTex
     })
 
   }
@@ -139,35 +147,35 @@ class MyContents {
     }
 
     // add a point light on top of the model
-    const pointLight = new THREE.PointLight(0xffffff, 500, 0);
-    pointLight.position.set(0, -20, 0);
-    //this.app.scene.add( pointLight );
+    this.pointLight = new THREE.PointLight( 0xffffff, 20, 0 );
+    this.pointLight.position.set( 0, 7, 0 );
+    this.app.scene.add( this.pointLight );
 
     // add a point light helper for the previous point light
     const sphereSize = 0.5;
-    const pointLightHelper = new THREE.PointLightHelper(pointLight, sphereSize);
+    const pointLightHelper = new THREE.PointLightHelper( this.pointLight, sphereSize );
     //this.app.scene.add( pointLightHelper );
 
     // add an ambient light
-    const ambientLight = new THREE.AmbientLight(0x444444);
-    this.app.scene.add(ambientLight);
+    const ambientLight = new THREE.AmbientLight( 0x444444, 50 );
+    this.app.scene.add( ambientLight );
 
     // add a directional light
-    const directionalLight = new THREE.DirectionalLight(0xffffff, 15);
-    directionalLight.position.set(5, 10, 2);
-    directionalLight.target.position.set(1, 0, 1);
+    const directionalLight = new THREE.DirectionalLight( 0xffffff, 3 );
+    directionalLight.position.set( -10, 5, 2 );
+    //directionalLight.target.position.set( 1, 0, 1 );
 
-    const directionalLightHelper = new THREE.DirectionalLightHelper(directionalLight);
-    this.app.scene.add(directionalLight, directionalLightHelper);
+    const directionalLightHelper = new THREE.DirectionalLightHelper( directionalLight );
+    //this.app.scene.add( directionalLight, /*directionalLightHelper*/ );
 
     // add a spot light
-    this.spotLight = new THREE.SpotLight(this.spotLightColor, this.spotLightIntensity,
-      this.spotLightDistance, this.spotLightAngle, this.spotLightPenumbra, this.spotLightDecay);
-    this.spotLight.position.set(5, this.spotLightPositionY, 2);
-    this.spotLight.target.position.set(1, this.spotLightTargetY, 1);
+    this.spotLight = new THREE.SpotLight( this.spotLightColor, this.spotLightIntensity,
+          this.spotLightDistance, this.spotLightAngle, this.spotLightPenumbra, this.spotLightDecay );
+    this.spotLight.position.set( 0, this.spotLightPositionY, 0 );
+    //this.spotLight.target.position.set( 1, this.spotLightTargetY, 1 );
 
-    this.spotLightHelper = new THREE.SpotLightHelper(this.spotLight);
-    this.app.scene.add(this.spotLight, this.spotLight.target, this.spotLightHelper);
+    this.spotLightHelper = new THREE.SpotLightHelper( this.spotLight );
+    this.app.scene.add( this.spotLight, this.spotLight.target, /*this.spotLightHelper*/ );
 
 
     // build all geometries
@@ -184,14 +192,14 @@ class MyContents {
 
     // Room Planes
     let plane2 = new THREE.PlaneGeometry(10, 10);  // plane primitive
-    this.planeMesh2 = new THREE.Mesh(plane2, this.windowMaterial2);
+    this.planeMesh2 = new THREE.Mesh(plane2, this.wallMaterial);
     this.planeMesh2.rotation.y = Math.PI / 2;
     this.planeMesh2.position.y = 5;
     this.planeMesh2.position.x = -10;
     this.app.scene.add(this.planeMesh2);
 
     let plane3 = new THREE.PlaneGeometry(10, 10);  // plane primitive
-    this.planeMesh3 = new THREE.Mesh(plane3, this.planeMaterialDiffuse);
+    this.planeMesh3 = new THREE.Mesh(plane3, this.wallMaterial);
     this.planeMesh3.rotation.y = Math.PI / 2;
     this.planeMesh3.position.y = 5;
     this.planeMesh3.position.x = 10;
@@ -204,10 +212,25 @@ class MyContents {
     this.app.scene.add(this.planeMesh4);
 
     let plane5 = new THREE.PlaneGeometry(20, 10);  // plane primitive
-    this.planeMesh5 = new THREE.Mesh(plane5, this.planeMaterialDiffuse);
+    this.planeMesh5 = new THREE.Mesh(plane5, this.wallMaterial);
     this.planeMesh5.position.y = 5;
     this.planeMesh5.position.z = 5;
     this.app.scene.add(this.planeMesh5);
+
+    // Ceiling plane
+    let plane6 = new THREE.PlaneGeometry(20, 10);
+    this.planeMesh6 = new THREE.Mesh(plane6, this.ceilingMaterial);
+    this.planeMesh6.rotation.x = Math.PI / 2;
+    this.planeMesh6.position.y = 10;
+    this.app.scene.add(this.planeMesh6);
+
+    // Landscape plane
+    let landscapePlane = new THREE.PlaneGeometry(6, 4);
+    this.landscapeMesh = new THREE.Mesh(landscapePlane, this.landscapeMaterial);
+    this.landscapeMesh.rotation.y = Math.PI / 2;
+    this.landscapeMesh.position.x = -9.9;
+    this.landscapeMesh.position.y = 5;
+    this.app.scene.add(this.landscapeMesh);
 
     // Create and add the table (compound object)
     this.table = new MyTable(this);
@@ -229,6 +252,9 @@ class MyContents {
     this.chair2.position.set(-2.8, 0, 0); // Left side 
     this.chair2.rotation.y = Math.PI / 2; 
     this.app.scene.add(this.chair2);
+    // Create chandelier
+    this.chandelier = new MyChandelier(this);
+    this.app.scene.add(this.chandelier);
 
     // Create additional decorative objects
     this.createDecorativeObjects();
@@ -255,12 +281,11 @@ class MyContents {
     this.app.scene.add(this.painting1);
     this.app.scene.add(this.painting2);
 
-    // Optional: position it on a wall
     this.painting1.position.set(9.9, 4, 0);
     this.painting1.rotation.y = - Math.PI / 2
 
-    this.painting2.position.set(-9.9, 4, 0);
-    this.painting2.rotation.y = Math.PI / 2
+    this.painting2.position.set(0, 4, 4.9);
+    this.painting2.rotation.y = -Math.PI;
   }
 
   /**
@@ -418,17 +443,22 @@ class MyContents {
 
     const geometry = new THREE.BoxGeometry(0.8, 0.5, 0.05);
 
-    const material = new THREE.MeshPhongMaterial({
-      color: "#f5f5f581",
+    const screenMaterial = new THREE.MeshPhongMaterial({
+      color: "#000000",
       specular: "#CCCCCC",
       shininess: 70,
     })
 
-    const keyboard = new THREE.Mesh(geometry, material);
-    keyboard.rotateX(Math.PI / 2);
+    const keyboardMaterial = new THREE.MeshLambertMaterial({
+      map: this.keyboardTex
+    })
+
+    const keyboard = new THREE.Mesh(geometry, keyboardMaterial);
+    keyboard.rotateX(-Math.PI / 2);
+    keyboard.position.z = 0.03
     computer.add(keyboard)
 
-    const screen = new THREE.Mesh(geometry, material);
+    const screen = new THREE.Mesh(geometry, screenMaterial);
     screen.position.y = 0.25;
     screen.position.z = -0.25;
     computer.add(screen);
