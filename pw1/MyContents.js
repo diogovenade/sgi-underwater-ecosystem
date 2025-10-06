@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { MyAxis } from './MyAxis.js';
 import { MyTable } from './MyTable.js';
 import { MyLamp } from './MyLamp.js';
+import { MyPainting } from './MyPainting.js';
 
 /**
  *  This class contains the contents of out application
@@ -16,23 +17,23 @@ class MyContents {
     this.app = app
     this.axis = null
 
-        // scene objects
-        this.table = null
-        this.lamp = null
-        this.decorativeObjects = []
+    // scene objects
+    this.table = null
+    this.lamp = null
+    this.decorativeObjects = []
 
-        // lights
-        this.spotLight = null
-        this.spotLightHelper = null
-        this.spotLightColor = 0xffff00
-        this.spotLightIntensity = 15
-        this.spotLightDistance = 14
-        this.spotLightAngle = Math.PI / 9
-        this.spotLightAngleDegrees = THREE.MathUtils.radToDeg(this.spotLightAngle)
-        this.spotLightPenumbra = 0
-        this.spotLightDecay = 0
-        this.spotLightPositionY = 10
-        this.spotLightTargetY = 0
+    // lights
+    this.spotLight = null
+    this.spotLightHelper = null
+    this.spotLightColor = 0xffffff
+    this.spotLightIntensity = 15
+    this.spotLightDistance = 14
+    this.spotLightAngle = Math.PI / 9
+    this.spotLightAngleDegrees = THREE.MathUtils.radToDeg(this.spotLightAngle)
+    this.spotLightPenumbra = 0
+    this.spotLightDecay = 0
+    this.spotLightPositionY = 10
+    this.spotLightTargetY = 0
 
     // box related attributes
     this.boxMesh = null
@@ -51,8 +52,18 @@ class MyContents {
     this.windowTex.wrapS = THREE.ClampToEdgeWrapping
     this.windowTex.wrapT = THREE.ClampToEdgeWrapping
 
-    this.windowTex.repeat.set(4, 2); 
+    this.windowTex.repeat.set(4, 2);
     this.windowTex.offset.set(-1.5, -0.5);
+
+    this.tableTex = new THREE.TextureLoader().load('textures/100C.png')
+    this.tableTex.wrapS = THREE.MirroredRepeatWrapping
+    this.tableTex.wrapT = THREE.MirroredRepeatWrapping
+    this.tableTex.repeat.set(20, 10)
+
+
+    this.group1Tex = new THREE.TextureLoader().load('textures/grupo.png')
+    this.group2Tex = new THREE.TextureLoader().load('textures/grupo2.jpeg')
+
 
     this.windowTex2 = new THREE.TextureLoader().load('textures/window_border.jpg');
     this.windowTex2.repeat.set(2, 2); 
@@ -124,36 +135,36 @@ class MyContents {
       this.app.scene.add(this.axis)
     }
 
-        // add a point light on top of the model
-        const pointLight = new THREE.PointLight( 0xffffff, 500, 0 );
-        pointLight.position.set( 0, -20, 0 );
-        //this.app.scene.add( pointLight );
+    // add a point light on top of the model
+    const pointLight = new THREE.PointLight(0xffffff, 500, 0);
+    pointLight.position.set(0, -20, 0);
+    //this.app.scene.add( pointLight );
 
-        // add a point light helper for the previous point light
-        const sphereSize = 0.5;
-        const pointLightHelper = new THREE.PointLightHelper( pointLight, sphereSize );
-        //this.app.scene.add( pointLightHelper );
+    // add a point light helper for the previous point light
+    const sphereSize = 0.5;
+    const pointLightHelper = new THREE.PointLightHelper(pointLight, sphereSize);
+    //this.app.scene.add( pointLightHelper );
 
-        // add an ambient light
-        const ambientLight = new THREE.AmbientLight( 0x444444 );
-        this.app.scene.add( ambientLight );
+    // add an ambient light
+    const ambientLight = new THREE.AmbientLight(0x444444);
+    this.app.scene.add(ambientLight);
 
-        // add a directional light
-        const directionalLight = new THREE.DirectionalLight( 0xffffff, 15 );
-        directionalLight.position.set( 5, 10, 2 );
-        directionalLight.target.position.set( 1, 0, 1 );
+    // add a directional light
+    const directionalLight = new THREE.DirectionalLight(0xffffff, 15);
+    directionalLight.position.set(5, 10, 2);
+    directionalLight.target.position.set(1, 0, 1);
 
-        const directionalLightHelper = new THREE.DirectionalLightHelper( directionalLight );
-        this.app.scene.add( directionalLight, directionalLightHelper );
+    const directionalLightHelper = new THREE.DirectionalLightHelper(directionalLight);
+    this.app.scene.add(directionalLight, directionalLightHelper);
 
-        // add a spot light
-        this.spotLight = new THREE.SpotLight( this.spotLightColor, this.spotLightIntensity,
-             this.spotLightDistance, this.spotLightAngle, this.spotLightPenumbra, this.spotLightDecay );
-        this.spotLight.position.set( 5, this.spotLightPositionY, 2 );
-        this.spotLight.target.position.set( 1, this.spotLightTargetY, 1 );
+    // add a spot light
+    this.spotLight = new THREE.SpotLight(this.spotLightColor, this.spotLightIntensity,
+      this.spotLightDistance, this.spotLightAngle, this.spotLightPenumbra, this.spotLightDecay);
+    this.spotLight.position.set(5, this.spotLightPositionY, 2);
+    this.spotLight.target.position.set(1, this.spotLightTargetY, 1);
 
-        this.spotLightHelper = new THREE.SpotLightHelper( this.spotLight );
-        this.app.scene.add( this.spotLight, this.spotLight.target, this.spotLightHelper );
+    this.spotLightHelper = new THREE.SpotLightHelper(this.spotLight);
+    this.app.scene.add(this.spotLight, this.spotLight.target, this.spotLightHelper);
 
 
     // build all geometries
@@ -207,6 +218,35 @@ class MyContents {
 
     // Create additional decorative objects
     this.createDecorativeObjects();
+
+    this.createPaintings()
+  }
+
+  createPaintings() {
+    this.painting1 = new MyPainting(this.group1Tex, {
+      paintingWidth: 3,
+      paintingHeight: 2,
+      frameThickness: 0.15,
+      frameColor: "#8B4513",
+    });
+
+    this.painting2 = new MyPainting(this.group2Tex, {
+      paintingWidth: 2,
+      paintingHeight: 2,
+      frameThickness: 0.15,
+      frameColor: "#8B4513",
+    });
+
+
+    this.app.scene.add(this.painting1);
+    this.app.scene.add(this.painting2);
+
+    // Optional: position it on a wall
+    this.painting1.position.set(9.9, 4, 0);
+    this.painting1.rotation.y = - Math.PI / 2
+
+    this.painting2.position.set(-9.9, 4, 0);
+    this.painting2.rotation.y = Math.PI / 2
   }
 
   /**
@@ -227,6 +267,8 @@ class MyContents {
 
     // Create a computer (two boxes)
     this.createComputer();
+
+
   }
 
   /**
@@ -512,33 +554,33 @@ class MyContents {
       this.boxMesh.position.z = this.boxDisplacement.z
     }
 
-        // update scene objects
-        if (this.table) {
-            this.table.update();
-        }
-        if (this.lamp) {
-            this.lamp.update();
-        }
-        if (this.spotLight) {
-            this.spotLightHelper.update();
-        }
-        
-        // some gentle animations 
-        // this.decorativeObjects.forEach((obj, index) => {
-            // if (index === 0) { // fruit bowl
-            //     obj.rotation.y += 0.005;
-            // } 
-            // if (index === 3) { // wall clock hands
-            //     if (obj.children[3]) { // minute hand
-            //         obj.children[3].rotation.z += 0.01;
-            //     }
-            //     if (obj.children[2]) { // hour hand  
-            //         obj.children[2].rotation.z += 0.001;
-            //     }
-            // }
-        // });
-        
+    // update scene objects
+    if (this.table) {
+      this.table.update();
     }
+    if (this.lamp) {
+      this.lamp.update();
+    }
+    if (this.spotLight) {
+      this.spotLightHelper.update();
+    }
+
+    // some gentle animations 
+    // this.decorativeObjects.forEach((obj, index) => {
+    // if (index === 0) { // fruit bowl
+    //     obj.rotation.y += 0.005;
+    // } 
+    // if (index === 3) { // wall clock hands
+    //     if (obj.children[3]) { // minute hand
+    //         obj.children[3].rotation.z += 0.01;
+    //     }
+    //     if (obj.children[2]) { // hour hand  
+    //         obj.children[2].rotation.z += 0.001;
+    //     }
+    // }
+    // });
+
+  }
 
 }
 
