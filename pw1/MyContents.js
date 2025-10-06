@@ -59,6 +59,8 @@ class MyContents {
 
     this.landscapeTex = new THREE.TextureLoader().load('textures/landscape.png')
 
+    this.keyboardTex = new THREE.TextureLoader().load('textures/keyboard.jpg');
+
     // plane related attributes
     this.diffusePlaneColor = "#808080"
     this.specularPlaneColor = "#808080"
@@ -384,17 +386,22 @@ class MyContents {
 
     const geometry = new THREE.BoxGeometry(0.8, 0.5, 0.05);
 
-    const material = new THREE.MeshPhongMaterial({
-      color: "#f5f5f581",
+    const screenMaterial = new THREE.MeshPhongMaterial({
+      color: "#000000",
       specular: "#CCCCCC",
       shininess: 70,
     })
 
-    const keyboard = new THREE.Mesh(geometry, material);
-    keyboard.rotateX(Math.PI / 2);
+    const keyboardMaterial = new THREE.MeshLambertMaterial({
+      map: this.keyboardTex
+    })
+
+    const keyboard = new THREE.Mesh(geometry, keyboardMaterial);
+    keyboard.rotateX(-Math.PI / 2);
+    keyboard.position.z = 0.03
     computer.add(keyboard)
 
-    const screen = new THREE.Mesh(geometry, material);
+    const screen = new THREE.Mesh(geometry, screenMaterial);
     screen.position.y = 0.25;
     screen.position.z = -0.25;
     computer.add(screen);
