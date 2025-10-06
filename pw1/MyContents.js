@@ -3,6 +3,7 @@ import { MyAxis } from './MyAxis.js';
 import { MyTable } from './MyTable.js';
 import { MyLamp } from './MyLamp.js';
 import { MyPainting } from './MyPainting.js';
+import { MyChair } from './MyChair.js';
 
 /**
  *  This class contains the contents of out application
@@ -20,6 +21,8 @@ class MyContents {
     // scene objects
     this.table = null
     this.lamp = null
+    this.chair1 = null
+    this.chair2 = null
     this.decorativeObjects = []
 
     // lights
@@ -216,6 +219,17 @@ class MyContents {
     this.lamp.position.set(-1, 1.5, -0.5); // On the table surface
     this.app.scene.add(this.lamp);
 
+    // Chairs on both sides of the table
+    this.chair1 = new MyChair(this);
+    this.chair1.position.set(2.8, 0, 0); // Right side of table
+    this.chair1.rotation.y = -Math.PI / 2; // Face the table
+    this.app.scene.add(this.chair1);
+
+    this.chair2 = new MyChair(this);
+    this.chair2.position.set(-2.8, 0, 0); // Left side 
+    this.chair2.rotation.y = Math.PI / 2; 
+    this.app.scene.add(this.chair2);
+
     // Create additional decorative objects
     this.createDecorativeObjects();
 
@@ -277,14 +291,15 @@ class MyContents {
   createFruitBowl() {
     const fruitBowl = new THREE.Object3D();
 
-    // Bowl (partial sphere)
+    // Bowl (half sphere rendered on both sides)
     const bowlGeometry = new THREE.SphereGeometry(
-      0.4, 16, 8, 0, Math.PI * 2, Math.PI * 0.4, Math.PI * 0.6
+      0.4, 16, 8, 0, Math.PI * 2, Math.PI * 0.5, Math.PI * 0.5
     );
     const bowlMaterial = new THREE.MeshPhongMaterial({
       color: "#FFFFFF",
       specular: "#CCCCCC",
-      shininess: 80
+      shininess: 80,
+      side: THREE.DoubleSide  // Render both sides to fix transparency
     });
     const bowl = new THREE.Mesh(bowlGeometry, bowlMaterial);
     fruitBowl.add(bowl);
@@ -299,16 +314,19 @@ class MyContents {
         shininess: 60
       });
       const fruit = new THREE.Mesh(fruitGeometry, fruitMaterial);
-      const angle = (i / 4) * Math.PI * 2;
+      
+      // Random position within the bowl 
+      const randomAngle = Math.random() * Math.PI * 2;
+      const randomRadius = 0.05 + Math.random() * 0.3;
       fruit.position.set(
-        Math.cos(angle) * 0.15,
-        0.1,
-        Math.sin(angle) * 0.15
+        Math.cos(randomAngle) * randomRadius,
+        Math.random() * 0.01, // Small random height variation
+        Math.sin(randomAngle) * randomRadius
       );
       fruitBowl.add(fruit);
     }
 
-    fruitBowl.position.set(1.3, 1.7, 0.5); // On the table
+    fruitBowl.position.set(1.3, 0.4 + this.table.tableHeight, 0.5); // On the table
     this.app.scene.add(fruitBowl);
     this.decorativeObjects.push(fruitBowl);
   }
