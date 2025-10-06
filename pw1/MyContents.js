@@ -3,6 +3,7 @@ import { MyAxis } from './MyAxis.js';
 import { MyTable } from './MyTable.js';
 import { MyLamp } from './MyLamp.js';
 import { MyPainting } from './MyPainting.js';
+import { MyChair } from './MyChair.js';
 
 /**
  *  This class contains the contents of out application
@@ -20,6 +21,8 @@ class MyContents {
     // scene objects
     this.table = null
     this.lamp = null
+    this.chair1 = null
+    this.chair2 = null
     this.decorativeObjects = []
 
     // lights
@@ -215,6 +218,17 @@ class MyContents {
     this.lamp = new MyLamp(this);
     this.lamp.position.set(-1, 1.5, -0.5); // On the table surface
     this.app.scene.add(this.lamp);
+
+    // Chairs on both sides of the table
+    this.chair1 = new MyChair(this);
+    this.chair1.position.set(2.8, 0, 0); // Right side of table
+    this.chair1.rotation.y = -Math.PI / 2; // Face the table
+    this.app.scene.add(this.chair1);
+
+    this.chair2 = new MyChair(this);
+    this.chair2.position.set(-2.8, 0, 0); // Left side 
+    this.chair2.rotation.y = Math.PI / 2; 
+    this.app.scene.add(this.chair2);
 
     // Create additional decorative objects
     this.createDecorativeObjects();
