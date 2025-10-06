@@ -26,6 +26,19 @@ class MyChandelier extends THREE.Object3D {
         this.wire.position.y = 8.9;
 
         this.add(this.wire);
+
+        const baseRadius = 1;
+        const baseHeight = 1;
+
+        this.baseGeometry = new THREE.ConeGeometry(baseRadius, baseHeight);
+        this.baseMaterial = new THREE.MeshPhongMaterial({color: "#F5DEB3"});
+
+        this.base = new THREE.Mesh(this.baseGeometry, this.baseMaterial);
+
+        this.base.position.y = 7.9;
+
+        this.add(this.base);
+
     }
 }
 

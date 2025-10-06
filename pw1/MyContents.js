@@ -25,14 +25,14 @@ class MyContents {
         // lights
         this.spotLight = null
         this.spotLightHelper = null
-        this.spotLightColor = 0xffff00
+        this.spotLightColor = 0xF5F5DC
         this.spotLightIntensity = 15
         this.spotLightDistance = 14
-        this.spotLightAngle = Math.PI / 9
+        this.spotLightAngle = Math.PI / 6
         this.spotLightAngleDegrees = THREE.MathUtils.radToDeg(this.spotLightAngle)
         this.spotLightPenumbra = 0
         this.spotLightDecay = 0
-        this.spotLightPositionY = 10
+        this.spotLightPositionY = 8
         this.spotLightTargetY = 0
 
     // box related attributes
@@ -156,11 +156,11 @@ class MyContents {
         // add a spot light
         this.spotLight = new THREE.SpotLight( this.spotLightColor, this.spotLightIntensity,
              this.spotLightDistance, this.spotLightAngle, this.spotLightPenumbra, this.spotLightDecay );
-        this.spotLight.position.set( 5, this.spotLightPositionY, 2 );
-        this.spotLight.target.position.set( 1, this.spotLightTargetY, 1 );
+        this.spotLight.position.set( 0, this.spotLightPositionY, 0 );
+        //this.spotLight.target.position.set( 1, this.spotLightTargetY, 1 );
 
         this.spotLightHelper = new THREE.SpotLightHelper( this.spotLight );
-        this.app.scene.add( this.spotLight, this.spotLight.target, this.spotLightHelper );
+        this.app.scene.add( this.spotLight, this.spotLight.target, /*this.spotLightHelper*/ );
 
 
     // build all geometries
