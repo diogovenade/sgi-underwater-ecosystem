@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { MyAxis } from './MyAxis.js';
 import { MyTable } from './MyTable.js';
 import { MyLamp } from './MyLamp.js';
+import { MyChandelier } from './MyChandelier.js';
 
 /**
  *  This class contains the contents of out application
@@ -87,6 +88,10 @@ class MyContents {
     this.wallMaterial = new THREE.MeshLambertMaterial({
       map: this.wallTex,
       side: THREE.DoubleSide
+    })
+
+    this.ceilingMaterial = new THREE.MeshLambertMaterial({
+      map: this.wallTex,
     })
 
     this.landscapeMaterial = new THREE.MeshPhongMaterial({
@@ -197,6 +202,13 @@ class MyContents {
     this.planeMesh5.position.z = 5;
     this.app.scene.add(this.planeMesh5);
 
+    // Ceiling plane
+    let plane6 = new THREE.PlaneGeometry(20, 10);
+    this.planeMesh6 = new THREE.Mesh(plane6, this.ceilingMaterial);
+    this.planeMesh6.rotation.x = Math.PI / 2;
+    this.planeMesh6.position.y = 10;
+    this.app.scene.add(this.planeMesh6);
+
     // Landscape plane
     let landscapePlane = new THREE.PlaneGeometry(5, 4);
     this.landscapeMesh = new THREE.Mesh(landscapePlane, this.landscapeMaterial);
@@ -214,6 +226,10 @@ class MyContents {
     this.lamp = new MyLamp(this);
     this.lamp.position.set(-1, 1.5, -0.5); // On the table surface
     this.app.scene.add(this.lamp);
+
+    // Create chandelier
+    this.chandelier = new MyChandelier(this);
+    this.app.scene.add(this.chandelier);
 
     // Create additional decorative objects
     this.createDecorativeObjects();
