@@ -132,26 +132,26 @@ class MyContents {
     }
 
         // add a point light on top of the model
-        const pointLight = new THREE.PointLight( 0xffffff, 500, 0 );
-        pointLight.position.set( 0, -20, 0 );
-        //this.app.scene.add( pointLight );
+        this.pointLight = new THREE.PointLight( 0xffffff, 20, 0 );
+        this.pointLight.position.set( 0, 7, 0 );
+        this.app.scene.add( this.pointLight );
 
         // add a point light helper for the previous point light
         const sphereSize = 0.5;
-        const pointLightHelper = new THREE.PointLightHelper( pointLight, sphereSize );
+        const pointLightHelper = new THREE.PointLightHelper( this.pointLight, sphereSize );
         //this.app.scene.add( pointLightHelper );
 
         // add an ambient light
-        const ambientLight = new THREE.AmbientLight( 0x444444 );
+        const ambientLight = new THREE.AmbientLight( 0x444444, 20 );
         this.app.scene.add( ambientLight );
 
         // add a directional light
         const directionalLight = new THREE.DirectionalLight( 0xffffff, 3 );
-        directionalLight.position.set( 5, 10, 2 );
-        directionalLight.target.position.set( 1, 0, 1 );
+        directionalLight.position.set( -10, 5, 2 );
+        //directionalLight.target.position.set( 1, 0, 1 );
 
         const directionalLightHelper = new THREE.DirectionalLightHelper( directionalLight );
-        this.app.scene.add( directionalLight, directionalLightHelper );
+        this.app.scene.add( directionalLight, /*directionalLightHelper*/ );
 
         // add a spot light
         this.spotLight = new THREE.SpotLight( this.spotLightColor, this.spotLightIntensity,
