@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { MyAxis } from './MyAxis.js';
 import { MyTable } from './MyTable.js';
 import { MyLamp } from './MyLamp.js';
+import { MyPainting } from './MyPainting.js';
 
 /**
  *  This class contains the contents of out application
@@ -59,6 +60,9 @@ class MyContents {
     this.tableTex.wrapT = THREE.MirroredRepeatWrapping
     this.tableTex.repeat.set(20, 10)
 
+
+    this.group1Tex = new THREE.TextureLoader().load('textures/grupo.png')
+    this.group2Tex = new THREE.TextureLoader().load('textures/grupo2.jpeg')
 
 
     // plane related attributes
@@ -198,6 +202,35 @@ class MyContents {
 
     // Create additional decorative objects
     this.createDecorativeObjects();
+
+    this.createPaintings()
+  }
+
+  createPaintings() {
+    this.painting1 = new MyPainting(this.group1Tex, {
+      paintingWidth: 3,
+      paintingHeight: 2,
+      frameThickness: 0.15,
+      frameColor: "#8B4513",
+    });
+
+    this.painting2 = new MyPainting(this.group2Tex, {
+      paintingWidth: 2,
+      paintingHeight: 2,
+      frameThickness: 0.15,
+      frameColor: "#8B4513",
+    });
+
+
+    this.app.scene.add(this.painting1);
+    this.app.scene.add(this.painting2);
+
+    // Optional: position it on a wall
+    this.painting1.position.set(9.9, 4, 0);
+    this.painting1.rotation.y = - Math.PI / 2
+
+    this.painting2.position.set(-9.9, 4, 0);
+    this.painting2.rotation.y = Math.PI / 2
   }
 
   /**
@@ -218,6 +251,8 @@ class MyContents {
 
     // Create a computer (two boxes)
     this.createComputer();
+
+
   }
 
   /**
