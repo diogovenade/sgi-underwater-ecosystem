@@ -1,10 +1,15 @@
 import * as THREE from 'three';
 import { MyAxis } from './MyAxis.js';
-import { MyTable } from './MyTable.js';
-import { MyLamp } from './MyLamp.js';
-import { MyPainting } from './MyPainting.js';
-import { MyChair } from './MyChair.js';
-import { MyChandelier } from './MyChandelier.js';
+import { MyTable } from './objects/MyTable.js';
+import { MyLamp } from './objects/MyLamp.js';
+import { MyPainting } from './objects/MyPainting.js';
+import { MyChair } from './objects/MyChair.js';
+import { MyChandelier } from './objects/MyChandelier.js';
+import {MyFruitBowl} from './objects/MyFruitBowl.js'
+import { MyBookStack } from './objects/MyBookStack.js';
+import { MyVaseWithFlowers } from './objects/MyVaseWithFlowers.js';
+import { MyComputer } from './objects/MyComputer.js';
+import { MyWallClock } from './objects/MyWallClock.js';
 
 /**
  *  This class contains the contents of out application
@@ -64,17 +69,12 @@ class MyContents {
     this.tableTex.wrapT = THREE.MirroredRepeatWrapping
     this.tableTex.repeat.set(20, 10)
 
-    this.screenTex = new THREE.TextureLoader().load('textures/cs_go.jpg')
-
-
     this.group1Tex = new THREE.TextureLoader().load('textures/grupo.png')
     this.group2Tex = new THREE.TextureLoader().load('textures/grupo2.jpeg')
 
     this.wallTex = new THREE.TextureLoader().load('textures/wall.png')
 
     this.landscapeTex = new THREE.TextureLoader().load('textures/landscape.png')
-
-    this.keyboardTex = new THREE.TextureLoader().load('textures/keyboard.jpg');
 
     // plane related attributes
     this.diffusePlaneColor = "#808080"
@@ -234,32 +234,8 @@ class MyContents {
     this.landscapeMesh.position.y = 5;
     this.app.scene.add(this.landscapeMesh);
 
-    // Create and add the table (compound object)
-    this.table = new MyTable(this);
-    this.table.position.set(0, 0, 0); // Center of the room
-    this.app.scene.add(this.table);
-
-    // Create and add the lamp on the table
-    this.lamp = new MyLamp(this);
-    this.lamp.position.set(-1, 1.5, -0.5); // On the table surface
-    this.app.scene.add(this.lamp);
-
-    // Chairs on both sides of the table
-    this.chair1 = new MyChair(this);
-    this.chair1.position.set(2.8, 0, 0); // Right side of table
-    this.chair1.rotation.y = -Math.PI / 2; // Face the table
-    this.app.scene.add(this.chair1);
-
-    this.chair2 = new MyChair(this);
-    this.chair2.position.set(-2.8, 0, 0); // Left side 
-    this.chair2.rotation.y = Math.PI / 2; 
-    this.app.scene.add(this.chair2);
-    // Create chandelier
-    this.chandelier = new MyChandelier(this);
-    this.app.scene.add(this.chandelier);
-
     // Create additional decorative objects
-    this.createDecorativeObjects();
+    this.createObjects();
 
     this.createPaintings()
   }
@@ -293,255 +269,46 @@ class MyContents {
   /**
    * creates additional decorative objects using various primitives
    */
-  createDecorativeObjects() {
-    // Create a fruit bowl (compound object: bowl + fruits)
-    this.createFruitBowl();
+  createObjects() {
 
-    // Create some books (stack of boxes)
-    this.createBookStack();
+    // Create and add the table (compound object)
+    this.table = new MyTable(this);
+    this.table.position.set(0, 0, 0); // Center of the room
+    this.app.scene.add(this.table);
 
-    // Create a vase with flowers (cylinder + spheres)
-    this.createVaseWithFlowers();
+    // Create and add the lamp on the table
+    this.lamp = new MyLamp(this);
+    this.lamp.position.set(-1, 1.5, -0.5); // On the table surface
+    this.app.scene.add(this.lamp);
 
-    // Create a wall clock (circle + cylinders for hands)
-    this.createWallClock();
+    // Chairs on both sides of the table
+    this.chair1 = new MyChair(this);
+    this.chair1.position.set(2.8, 0, 0); // Right side of table
+    this.chair1.rotation.y = -Math.PI / 2; // Face the table
+    this.app.scene.add(this.chair1);
 
-    // Create a computer (two boxes)
-    this.createComputer();
+    this.chair2 = new MyChair(this);
+    this.chair2.position.set(-2.8, 0, 0); // Left side 
+    this.chair2.rotation.y = Math.PI / 2; 
+    this.app.scene.add(this.chair2);
+    // Create chandelier
+    this.chandelier = new MyChandelier(this);
+    this.app.scene.add(this.chandelier);
 
+    this.fruitBowl = new MyFruitBowl(this, this.table.tableHeight);
+    this.app.scene.add(this.fruitBowl);
 
-  }
+    this.bookStack = new MyBookStack(this);
+    this.app.scene.add(this.bookStack);
 
-  /**
-   * creates a fruit bowl with fruits on the table
-   */
-  createFruitBowl() {
-    const fruitBowl = new THREE.Object3D();
+    this.vaseWithFlowers = new MyVaseWithFlowers(this);
+    this.app.scene.add(this.vaseWithFlowers);
 
-    // Bowl (half sphere rendered on both sides)
-    const bowlGeometry = new THREE.SphereGeometry(
-      0.4, 16, 8, 0, Math.PI * 2, Math.PI * 0.5, Math.PI * 0.5
-    );
-    const bowlMaterial = new THREE.MeshPhongMaterial({
-      color: "#FFFFFF",
-      specular: "#CCCCCC",
-      shininess: 80,
-      side: THREE.DoubleSide  // Render both sides to fix transparency
-    });
-    const bowl = new THREE.Mesh(bowlGeometry, bowlMaterial);
-    fruitBowl.add(bowl);
+    this.computer = new MyComputer(this, this.table.tableTop.position.y, this.table.tableTopHeight);
+    this.app.scene.add(this.computer);
 
-    // Fruits (spheres)
-    const fruitColors = ["#FF6B6B", "#4ECDC4", "#45B7D1", "#96CEB4"];
-    for (let i = 0; i < 4; i++) {
-      const fruitGeometry = new THREE.SphereGeometry(0.08, 8, 6);
-      const fruitMaterial = new THREE.MeshPhongMaterial({
-        color: fruitColors[i],
-        specular: "#444444",
-        shininess: 60
-      });
-      const fruit = new THREE.Mesh(fruitGeometry, fruitMaterial);
-      
-      // Random position within the bowl 
-      const randomAngle = Math.random() * Math.PI * 2;
-      const randomRadius = 0.05 + Math.random() * 0.3;
-      fruit.position.set(
-        Math.cos(randomAngle) * randomRadius,
-        Math.random() * 0.01, // Small random height variation
-        Math.sin(randomAngle) * randomRadius
-      );
-      fruitBowl.add(fruit);
-    }
-
-    fruitBowl.position.set(1.3, 0.4 + this.table.tableHeight, 0.5); // On the table
-    this.app.scene.add(fruitBowl);
-    this.decorativeObjects.push(fruitBowl);
-  }
-
-  /**
-   * creates a stack of books on the table
-   */
-  createBookStack() {
-    const bookStack = new THREE.Object3D();
-
-    const bookColors = ["#8B0000", "#006400", "#4B0082", "#FF8C00"];
-    for (let i = 0; i < 4; i++) {
-      const bookGeometry = new THREE.BoxGeometry(0.6, 0.08, 0.4);
-      const bookMaterial = new THREE.MeshPhongMaterial({
-        color: bookColors[i],
-        specular: "#222222",
-        shininess: 30
-      });
-      const book = new THREE.Mesh(bookGeometry, bookMaterial);
-      book.position.set(0, i * 0.08, 0);
-      book.rotation.y = (i % 2) * 0.1; // Slight rotation for realism
-      bookStack.add(book);
-    }
-
-    bookStack.position.set(1.2, 1.5, -0.8); // On the table
-    this.app.scene.add(bookStack);
-    this.decorativeObjects.push(bookStack);
-  }
-
-  /**
-   * creates a vase with flowers
-   */
-  createVaseWithFlowers() {
-    const vaseWithFlowers = new THREE.Object3D();
-
-    // Vase (cylinder)
-    const vaseGeometry = new THREE.CylinderGeometry(0.15, 0.2, 0.5, 12);
-    const vaseMaterial = new THREE.MeshPhongMaterial({
-      color: "#4A4A4A",
-      specular: "#888888",
-      shininess: 70
-    });
-    const vase = new THREE.Mesh(vaseGeometry, vaseMaterial);
-    vaseWithFlowers.add(vase);
-
-    // Flower stems (thin cylinders)
-    for (let i = 0; i < 3; i++) {
-      const stemGeometry = new THREE.CylinderGeometry(0.01, 0.01, 0.4);
-      const stemMaterial = new THREE.MeshPhongMaterial({
-        color: "#228B22",
-        specular: "#333333",
-        shininess: 20
-      });
-      const stem = new THREE.Mesh(stemGeometry, stemMaterial);
-      const angle = (i / 3) * Math.PI * 2;
-      stem.position.set(
-        Math.cos(angle) * 0.05,
-        0.45,
-        Math.sin(angle) * 0.05
-      );
-      vaseWithFlowers.add(stem);
-
-      // Flower head (small sphere)
-      const flowerGeometry = new THREE.SphereGeometry(0.04, 8, 6);
-      const flowerMaterial = new THREE.MeshPhongMaterial({
-        color: ["#FF69B4", "#FFD700", "#FF6347"][i],
-        specular: "#666666",
-        shininess: 40
-      });
-      const flower = new THREE.Mesh(flowerGeometry, flowerMaterial);
-      flower.position.set(
-        Math.cos(angle) * 0.05,
-        0.65,
-        Math.sin(angle) * 0.05
-      );
-      vaseWithFlowers.add(flower);
-    }
-
-    vaseWithFlowers.position.set(-1.2, 1.75, 0.5); // On the table
-    this.app.scene.add(vaseWithFlowers);
-    this.decorativeObjects.push(vaseWithFlowers);
-  }
-
-  /**
-   * creates a computer
-   */
-  createComputer() {
-    const computer = new THREE.Object3D();
-
-    const geometry = new THREE.BoxGeometry(0.8, 0.5, 0.05);
-
-    const plane = new THREE.PlaneGeometry(0.75, 0.45);
-
-    const screenMaterial = new THREE.MeshPhongMaterial({
-      color: "#000000",
-      specular: "#CCCCCC",
-      shininess: 70,
-    })
-
-    const screenPlaneMaterial = new THREE.MeshPhongMaterial({
-      map: this.screenTex
-    })
-
-    const keyboardMaterial = new THREE.MeshLambertMaterial({
-      map: this.keyboardTex
-    })
-
-    const keyboard = new THREE.Mesh(geometry, keyboardMaterial);
-    keyboard.rotateX(-Math.PI / 2);
-    keyboard.position.z = 0.03
-    computer.add(keyboard)
-
-    const screen = new THREE.Mesh(geometry, screenMaterial);
-    screen.position.y = 0.25;
-    screen.position.z = -0.25;
-    computer.add(screen);
-
-    const screenPlane = new THREE.Mesh(plane, screenPlaneMaterial);
-    screenPlane.position.y = 0.25;
-    screenPlane.position.z = -0.215;
-    computer.add(screenPlane);
-
-    computer.position.z = 0.6;
-    computer.position.y = this.table.tableTop.position.y + (this.table.tableTopHeight / 2);
-
-    this.app.scene.add(computer);
-    this.decorativeObjects.push(computer);
-  }
-
-  /**
-   * creates a wall clock
-   */
-  createWallClock() {
-    const wallClock = new THREE.Object3D();
-
-    // Clock face (circle)
-    const faceGeometry = new THREE.CircleGeometry(0.5, 32);
-    const faceMaterial = new THREE.MeshPhongMaterial({
-      color: "#F5F5F5",
-      specular: "#CCCCCC",
-      shininess: 60,
-      side: THREE.DoubleSide
-    });
-    const face = new THREE.Mesh(faceGeometry, faceMaterial);
-    wallClock.add(face);
-
-    // Clock frame (torus)
-    const frameGeometry = new THREE.TorusGeometry(0.52, 0.05, 8, 16);
-    const frameMaterial = new THREE.MeshPhongMaterial({
-      color: "#8B4513",
-      specular: "#444444",
-      shininess: 50
-    });
-    const frame = new THREE.Mesh(frameGeometry, frameMaterial);
-    wallClock.add(frame);
-
-    // Hour hand (thin box)
-    const hourHandGeometry = new THREE.BoxGeometry(0.02, 0.25, 0.01);
-    const handMaterial = new THREE.MeshPhongMaterial({
-      color: "#000000",
-      specular: "#333333",
-      shininess: 80
-    });
-    const hourHand = new THREE.Mesh(hourHandGeometry, handMaterial);
-    hourHand.position.y = 0.1;
-    wallClock.add(hourHand);
-
-    // Minute hand (thin box)
-    const minuteHandGeometry = new THREE.BoxGeometry(0.015, 0.35, 0.01);
-    const minuteHand = new THREE.Mesh(minuteHandGeometry, handMaterial);
-    minuteHand.rotation.z = Math.PI / 4; // Different angle
-    minuteHand.position.y = 0.15;
-    minuteHand.position.x = -0.15;
-    wallClock.add(minuteHand);
-
-    // Center dot (small sphere)
-    const centerGeometry = new THREE.SphereGeometry(0.03, 8, 6);
-    const centerMaterial = new THREE.MeshPhongMaterial({
-      color: "#000000",
-      specular: "#666666",
-      shininess: 100
-    });
-    const center = new THREE.Mesh(centerGeometry, centerMaterial);
-    wallClock.add(center);
-
-    wallClock.position.set(0, 8.5, -9.9); // On the back wall
-    this.app.scene.add(wallClock);
-    this.decorativeObjects.push(wallClock);
+    this.wallClock = new MyWallClock(this);
+    this.app.scene.add(this.wallClock);
   }
 
   /**
