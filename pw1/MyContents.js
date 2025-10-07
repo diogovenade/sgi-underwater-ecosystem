@@ -152,6 +152,7 @@ class MyContents {
     this.pointLight = new THREE.PointLight( 0xffffff, 20, 0 );
     this.pointLight.position.set( 0, 7, 0 );
     this.app.scene.add( this.pointLight );
+    
 
     // add a point light helper for the previous point light
     const sphereSize = 0.5;
@@ -238,6 +239,10 @@ class MyContents {
     this.table = new MyTable(this);
     this.table.position.set(0, 0, 0); // Center of the room
     this.app.scene.add(this.table);
+
+    this.tableLampLight = new THREE.PointLight(0xffffff, 50);
+    this.tableLampLight.position.set(-1, 2.5, -0.5);
+    this.app.scene.add(this.tableLampLight);
 
     // Create and add the lamp on the table
     this.lamp = new MyLamp(this);

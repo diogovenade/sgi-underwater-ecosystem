@@ -76,6 +76,11 @@ class MyGuiInterface {
                 this.contents.pointLight.visible = !this.contents.pointLight.visible;
             } 
         }, 'Show Chandelier Light').name("toggle chandelier light");
+        sceneFolder.add({
+            'Show Table Lamp Light': () => {
+              this.contents.tableLampLight.visible = !this.contents.tableLampLight.visible;
+            }
+        }, 'Show Table Lamp Light').name("toggle table lamp light");
         sceneFolder.open();
 
         // adds a folder to the gui interface for the spot light
