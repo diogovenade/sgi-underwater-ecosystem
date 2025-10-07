@@ -10,6 +10,7 @@ import { MyBookStack } from './objects/MyBookStack.js';
 import { MyVaseWithFlowers } from './objects/MyVaseWithFlowers.js';
 import { MyComputer } from './objects/MyComputer.js';
 import { MyWallClock } from './objects/MyWallClock.js';
+import { MyFrame } from './objects/MyFrame.js';
 
 /**
  *  This class contains the contents of out application
@@ -37,10 +38,10 @@ class MyContents {
     this.spotLightColor = 0xF5F5DC
     this.spotLightIntensity = 5
     this.spotLightDistance = 14
-    this.spotLightAngle = Math.PI / 6
+    this.spotLightAngle = Math.PI / 4
     this.spotLightAngleDegrees = THREE.MathUtils.radToDeg(this.spotLightAngle)
-    this.spotLightPenumbra = 0
-    this.spotLightDecay = 0
+    this.spotLightPenumbra = 0.2
+    this.spotLightDecay = 0.2
     this.spotLightPositionY = 8
     this.spotLightTargetY = 0
 
@@ -74,7 +75,7 @@ class MyContents {
 
     this.wallTex = new THREE.TextureLoader().load('textures/wall.png')
 
-    this.landscapeTex = new THREE.TextureLoader().load('textures/landscape.png')
+    this.landscapeTex = new THREE.TextureLoader().load('textures/landscape2.jpg')
 
     // plane related attributes
     this.diffusePlaneColor = "#808080"
@@ -102,7 +103,7 @@ class MyContents {
       side: THREE.DoubleSide
     })
 
-    this.wallMaterial = new THREE.MeshLambertMaterial({
+    this.wallMaterial = new THREE.MeshStandardMaterial({
       map: this.wallTex,
       side: THREE.DoubleSide
     })
@@ -111,7 +112,7 @@ class MyContents {
       map: this.wallTex,
     })
 
-    this.landscapeMaterial = new THREE.MeshStandardMaterial({
+    this.landscapeMaterial = new THREE.MeshBasicMaterial({
       map: this.landscapeTex
     })
 
@@ -159,7 +160,7 @@ class MyContents {
     //this.app.scene.add( pointLightHelper );
 
     // add an ambient light
-    const ambientLight = new THREE.AmbientLight( 0x444444, 50 );
+    const ambientLight = new THREE.AmbientLight( 0x444444, 20 );
     this.app.scene.add( ambientLight );
 
     // add a directional light
@@ -193,11 +194,33 @@ class MyContents {
     this.app.scene.add(this.planeMesh);
 
     // Room Planes
-    let plane2 = new THREE.PlaneGeometry(20, 10);  // plane primitive
-    this.planeMesh2 = new THREE.Mesh(plane2, this.wallMaterial);
+    let plane_part1 = new THREE.PlaneGeometry(20, 2.5);  // plane primitive
+    this.planeMesh2 = new THREE.Mesh(plane_part1, this.wallMaterial);
     this.planeMesh2.rotation.y = Math.PI / 2;
+    this.planeMesh2.position.y = 1.25;
+    this.planeMesh2.position.x = -10;
+    this.app.scene.add(this.planeMesh2);
+    let plane_part2 = new THREE.PlaneGeometry(20, 2.5); 
+    this.planeMesh2 = new THREE.Mesh(plane_part2, this.wallMaterial);
+    this.planeMesh2.rotation.y = Math.PI / 2;
+    this.planeMesh2.position.y = 8.75;
+    this.planeMesh2.position.x = -10;
+    this.app.scene.add(this.planeMesh2);
+    let plane_part3 = new THREE.PlaneGeometry(5, 4);  
+    this.planeMesh2 = new THREE.Mesh(plane_part3, this.wallMaterial);
+    this.planeMesh2.rotation.y = Math.PI / 2;
+    this.planeMesh2.rotation.x = Math.PI / 2;
     this.planeMesh2.position.y = 5;
     this.planeMesh2.position.x = -10;
+    this.planeMesh2.position.z = 8;  
+    this.app.scene.add(this.planeMesh2);
+    let plane_part4 = new THREE.PlaneGeometry(5, 4);  
+    this.planeMesh2 = new THREE.Mesh(plane_part4, this.wallMaterial);
+    this.planeMesh2.rotation.y = Math.PI / 2;
+    this.planeMesh2.rotation.x = Math.PI / 2;
+    this.planeMesh2.position.y = 5;
+    this.planeMesh2.position.x = -10;
+    this.planeMesh2.position.z = -8;  
     this.app.scene.add(this.planeMesh2);
 
     let plane3 = new THREE.PlaneGeometry(20, 10);  // plane primitive
@@ -227,10 +250,10 @@ class MyContents {
     this.app.scene.add(this.planeMesh6);
 
     // Landscape plane
-    let landscapePlane = new THREE.PlaneGeometry(6, 4);
+    let landscapePlane = new THREE.PlaneGeometry(15, 8);
     this.landscapeMesh = new THREE.Mesh(landscapePlane, this.landscapeMaterial);
     this.landscapeMesh.rotation.y = Math.PI / 2;
-    this.landscapeMesh.position.x = -9.9;
+    this.landscapeMesh.position.x = -12;
     this.landscapeMesh.position.y = 5;
     this.app.scene.add(this.landscapeMesh);
 
@@ -270,6 +293,11 @@ class MyContents {
    * creates additional decorative objects using various primitives
    */
   createObjects() {
+
+    this.frame = new MyFrame(this, [12, 5]);
+    this.frame.rotation.set(Math.PI / 2, 0, Math.PI / 2);
+    this.frame.position.set(-10, 5, 0);
+    this.app.scene.add(this.frame);
 
     // Create and add the table (compound object)
     this.table = new MyTable(this);
