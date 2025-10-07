@@ -64,6 +64,8 @@ class MyContents {
     this.tableTex.wrapT = THREE.MirroredRepeatWrapping
     this.tableTex.repeat.set(20, 10)
 
+    this.screenTex = new THREE.TextureLoader().load('textures/cs_go.jpg')
+
 
     this.group1Tex = new THREE.TextureLoader().load('textures/grupo.png')
     this.group2Tex = new THREE.TextureLoader().load('textures/grupo2.jpeg')
@@ -443,10 +445,16 @@ class MyContents {
 
     const geometry = new THREE.BoxGeometry(0.8, 0.5, 0.05);
 
+    const plane = new THREE.PlaneGeometry(0.75, 0.45);
+
     const screenMaterial = new THREE.MeshPhongMaterial({
       color: "#000000",
       specular: "#CCCCCC",
       shininess: 70,
+    })
+
+    const screenPlaneMaterial = new THREE.MeshPhongMaterial({
+      map: this.screenTex
     })
 
     const keyboardMaterial = new THREE.MeshLambertMaterial({
@@ -462,6 +470,11 @@ class MyContents {
     screen.position.y = 0.25;
     screen.position.z = -0.25;
     computer.add(screen);
+
+    const screenPlane = new THREE.Mesh(plane, screenPlaneMaterial);
+    screenPlane.position.y = 0.25;
+    screenPlane.position.z = -0.215;
+    computer.add(screenPlane);
 
     computer.position.z = 0.6;
     computer.position.y = this.table.tableTop.position.y + (this.table.tableTopHeight / 2);
