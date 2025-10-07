@@ -11,7 +11,8 @@ class MyFrame extends THREE.Object3D {
     }
 
     createFrame(dimensions, position) {
-        const geometry = new THREE.BoxGeometry(dimensions[0], 0.2, 0.2);
+        let squareSide = 0.2;
+        const geometry = new THREE.BoxGeometry(dimensions[0], squareSide, squareSide);
         this.woodTex = new THREE.TextureLoader().load('textures/wood.jpeg')
         const material = new THREE.MeshBasicMaterial( {
             color: 0x964B00,
@@ -23,7 +24,7 @@ class MyFrame extends THREE.Object3D {
         stick1.position.z = dimensions[1] / 2;
         stick2.position.z = -dimensions[1] / 2;
 
-        const geometry2 = new THREE.BoxGeometry(dimensions[1], 0.2, 0.2);
+        const geometry2 = new THREE.BoxGeometry(dimensions[1] + squareSide, squareSide, squareSide);
         const stick3 = new THREE.Mesh( geometry2, material ); 
         const stick4 = new THREE.Mesh( geometry2, material ); 
         stick3.position.x = dimensions[0] / 2;
