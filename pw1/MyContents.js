@@ -6,7 +6,6 @@ import { MyPainting } from './objects/MyPainting.js';
 import { MyChair } from './objects/MyChair.js';
 import { MyChandelier } from './objects/MyChandelier.js';
 import { MyFruitBowl } from './objects/MyFruitBowl.js'
-import { MyFruitBowl } from './objects/MyFruitBowl.js'
 import { MyBookStack } from './objects/MyBookStack.js';
 import { MyVaseWithFlowers } from './objects/MyVaseWithFlowers.js';
 import { MyComputer } from './objects/MyComputer.js';
@@ -352,7 +351,6 @@ class MyContents {
 
     this.wallClock = new MyWallClock(this);
     this.app.scene.add(this.wallClock);
-
     this.door = new MyDoor(this);
     this.door.position.set(-7, 6.5/2, 9.9);
     this.door.rotation.y = Math.PI;
