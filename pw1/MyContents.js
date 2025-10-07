@@ -307,7 +307,7 @@ class MyContents {
     this.table.position.set(0, 0, 0); // Center of the room
     this.app.scene.add(this.table);
 
-    this.tableLampLight = new THREE.PointLight(0xffffff, 50);
+    this.tableLampLight = new THREE.PointLight(0xffffff, 30);
     this.tableLampLight.position.set(-1, 2.5, -0.5);
     this.app.scene.add(this.tableLampLight);
 
@@ -345,14 +345,15 @@ class MyContents {
     this.wallClock = new MyWallClock(this);
     this.app.scene.add(this.wallClock);
 
-    this.shelves = new MyShelves(this);
-    this.shelves.position.set(9, 0, -7);
-    this.app.scene.add(this.shelves);
-
     this.door = new MyDoor(this);
     this.door.position.set(-7, 6.5/2, 9.9);
     this.door.rotation.y = Math.PI;
     this.app.scene.add(this.door);
+
+    this.shelves = new MyShelves(this);
+    this.shelves.position.set(9.2, 0, -6);
+    this.shelves.rotation.y = -Math.PI / 2;
+    this.app.scene.add(this.shelves);
   }
 
   /**
