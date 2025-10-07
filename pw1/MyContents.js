@@ -5,7 +5,7 @@ import { MyLamp } from './objects/MyLamp.js';
 import { MyPainting } from './objects/MyPainting.js';
 import { MyChair } from './objects/MyChair.js';
 import { MyChandelier } from './objects/MyChandelier.js';
-import {MyFruitBowl} from './objects/MyFruitBowl.js'
+import { MyFruitBowl } from './objects/MyFruitBowl.js'
 import { MyBookStack } from './objects/MyBookStack.js';
 import { MyVaseWithFlowers } from './objects/MyVaseWithFlowers.js';
 import { MyComputer } from './objects/MyComputer.js';
@@ -86,9 +86,9 @@ class MyContents {
     })
 
     this.planeMaterialDiffuse = new THREE.MeshLambertMaterial({
-        color: this.diffusePlaneColor,
-        emissive: this.diffusePlaneColor,
-        side: THREE.DoubleSide
+      color: this.diffusePlaneColor,
+      emissive: this.diffusePlaneColor,
+      side: THREE.DoubleSide
     });
 
     this.floorMaterial = new THREE.MeshPhongMaterial({
@@ -149,35 +149,35 @@ class MyContents {
     }
 
     // add a point light on top of the model
-    this.pointLight = new THREE.PointLight( 0xffffff, 20, 0 );
-    this.pointLight.position.set( 0, 7, 0 );
-    this.app.scene.add( this.pointLight );
+    this.pointLight = new THREE.PointLight(0xffffff, 20, 0);
+    this.pointLight.position.set(0, 7, 0);
+    this.app.scene.add(this.pointLight);
 
     // add a point light helper for the previous point light
     const sphereSize = 0.5;
-    const pointLightHelper = new THREE.PointLightHelper( this.pointLight, sphereSize );
+    const pointLightHelper = new THREE.PointLightHelper(this.pointLight, sphereSize);
     //this.app.scene.add( pointLightHelper );
 
     // add an ambient light
-    const ambientLight = new THREE.AmbientLight( 0x444444, 50 );
-    this.app.scene.add( ambientLight );
+    const ambientLight = new THREE.AmbientLight(0x444444, 50);
+    this.app.scene.add(ambientLight);
 
     // add a directional light
-    const directionalLight = new THREE.DirectionalLight( 0xffffff, 3 );
-    directionalLight.position.set( -10, 5, 2 );
+    const directionalLight = new THREE.DirectionalLight(0xffffff, 3);
+    directionalLight.position.set(-10, 5, 2);
     //directionalLight.target.position.set( 1, 0, 1 );
 
-    const directionalLightHelper = new THREE.DirectionalLightHelper( directionalLight );
+    const directionalLightHelper = new THREE.DirectionalLightHelper(directionalLight);
     //this.app.scene.add( directionalLight, /*directionalLightHelper*/ );
 
     // add a spot light
-    this.spotLight = new THREE.SpotLight( this.spotLightColor, this.spotLightIntensity,
-          this.spotLightDistance, this.spotLightAngle, this.spotLightPenumbra, this.spotLightDecay );
-    this.spotLight.position.set( 0, this.spotLightPositionY, 0 );
+    this.spotLight = new THREE.SpotLight(this.spotLightColor, this.spotLightIntensity,
+      this.spotLightDistance, this.spotLightAngle, this.spotLightPenumbra, this.spotLightDecay);
+    this.spotLight.position.set(0, this.spotLightPositionY, 0);
     //this.spotLight.target.position.set( 1, this.spotLightTargetY, 1 );
 
-    this.spotLightHelper = new THREE.SpotLightHelper( this.spotLight );
-    this.app.scene.add( this.spotLight, this.spotLight.target, /*this.spotLightHelper*/ );
+    this.spotLightHelper = new THREE.SpotLightHelper(this.spotLight);
+    this.app.scene.add(this.spotLight, this.spotLight.target, /*this.spotLightHelper*/);
 
 
     // build all geometries
@@ -233,6 +233,13 @@ class MyContents {
     this.landscapeMesh.position.x = -9.9;
     this.landscapeMesh.position.y = 5;
     this.app.scene.add(this.landscapeMesh);
+
+
+    let windowPlane = new THREE.PlaneGeometry(20, 10);
+    this.windowPlaneMesh = new THREE.Mesh(windowPlane, this.wallMaterial);
+    this.windowPlaneMesh.position.y = 5;
+    this.windowPlaneMesh.position.z = -10;
+
 
     // Create additional decorative objects
     this.createObjects();
@@ -293,7 +300,7 @@ class MyContents {
 
     this.chair2 = new MyChair(this);
     this.chair2.position.set(-2.8, 0, 0); // Left side 
-    this.chair2.rotation.y = Math.PI / 2; 
+    this.chair2.rotation.y = Math.PI / 2;
     this.app.scene.add(this.chair2);
     // Create chandelier
     this.chandelier = new MyChandelier(this);
@@ -313,6 +320,16 @@ class MyContents {
 
     this.wallClock = new MyWallClock(this);
     this.app.scene.add(this.wallClock);
+  }
+
+  pretifyWindow(s) {
+    if (s) {
+      this.app.scene.add(this.windowPlaneMesh);
+      this.app.scene.remove(this.plane4);
+    } else {
+      this.app.scene.add(this.plane4);
+      this.app.scene.remove(this.windowPlaneMesh);
+    }
   }
 
   /**
