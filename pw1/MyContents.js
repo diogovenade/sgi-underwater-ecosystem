@@ -64,6 +64,8 @@ class MyContents {
     this.tableTex.wrapT = THREE.MirroredRepeatWrapping
     this.tableTex.repeat.set(20, 10)
 
+    this.screenTex = new THREE.TextureLoader().load('textures/cs_go.jpg')
+
 
     this.group1Tex = new THREE.TextureLoader().load('textures/grupo.png')
     this.group2Tex = new THREE.TextureLoader().load('textures/grupo2.jpeg')
@@ -184,21 +186,21 @@ class MyContents {
     // Create a Plane Mesh with basic material
 
     // Floor Plane
-    let plane = new THREE.PlaneGeometry(20, 10);  // plane primitive
+    let plane = new THREE.PlaneGeometry(20, 20);  // plane primitive
     this.planeMesh = new THREE.Mesh(plane, this.floorMaterial);
     this.planeMesh.rotation.x = -Math.PI / 2;
     this.planeMesh.position.y = -0;
     this.app.scene.add(this.planeMesh);
 
     // Room Planes
-    let plane2 = new THREE.PlaneGeometry(10, 10);  // plane primitive
+    let plane2 = new THREE.PlaneGeometry(20, 10);  // plane primitive
     this.planeMesh2 = new THREE.Mesh(plane2, this.wallMaterial);
     this.planeMesh2.rotation.y = Math.PI / 2;
     this.planeMesh2.position.y = 5;
     this.planeMesh2.position.x = -10;
     this.app.scene.add(this.planeMesh2);
 
-    let plane3 = new THREE.PlaneGeometry(10, 10);  // plane primitive
+    let plane3 = new THREE.PlaneGeometry(20, 10);  // plane primitive
     this.planeMesh3 = new THREE.Mesh(plane3, this.wallMaterial);
     this.planeMesh3.rotation.y = Math.PI / 2;
     this.planeMesh3.position.y = 5;
@@ -208,17 +210,17 @@ class MyContents {
     let plane4 = new THREE.PlaneGeometry(20, 10);  // plane primitive
     this.planeMesh4 = new THREE.Mesh(plane4, this.windowMaterial);
     this.planeMesh4.position.y = 5;
-    this.planeMesh4.position.z = -5;
+    this.planeMesh4.position.z = -10;
     this.app.scene.add(this.planeMesh4);
 
     let plane5 = new THREE.PlaneGeometry(20, 10);  // plane primitive
     this.planeMesh5 = new THREE.Mesh(plane5, this.wallMaterial);
     this.planeMesh5.position.y = 5;
-    this.planeMesh5.position.z = 5;
+    this.planeMesh5.position.z = 10;
     this.app.scene.add(this.planeMesh5);
 
     // Ceiling plane
-    let plane6 = new THREE.PlaneGeometry(20, 10);
+    let plane6 = new THREE.PlaneGeometry(20, 20);
     this.planeMesh6 = new THREE.Mesh(plane6, this.ceilingMaterial);
     this.planeMesh6.rotation.x = Math.PI / 2;
     this.planeMesh6.position.y = 10;
@@ -284,7 +286,7 @@ class MyContents {
     this.painting1.position.set(9.9, 4, 0);
     this.painting1.rotation.y = - Math.PI / 2
 
-    this.painting2.position.set(0, 4, 4.9);
+    this.painting2.position.set(0, 4, 9.9);
     this.painting2.rotation.y = -Math.PI;
   }
 
@@ -443,10 +445,16 @@ class MyContents {
 
     const geometry = new THREE.BoxGeometry(0.8, 0.5, 0.05);
 
+    const plane = new THREE.PlaneGeometry(0.75, 0.45);
+
     const screenMaterial = new THREE.MeshPhongMaterial({
       color: "#000000",
       specular: "#CCCCCC",
       shininess: 70,
+    })
+
+    const screenPlaneMaterial = new THREE.MeshPhongMaterial({
+      map: this.screenTex
     })
 
     const keyboardMaterial = new THREE.MeshLambertMaterial({
@@ -462,6 +470,11 @@ class MyContents {
     screen.position.y = 0.25;
     screen.position.z = -0.25;
     computer.add(screen);
+
+    const screenPlane = new THREE.Mesh(plane, screenPlaneMaterial);
+    screenPlane.position.y = 0.25;
+    screenPlane.position.z = -0.215;
+    computer.add(screenPlane);
 
     computer.position.z = 0.6;
     computer.position.y = this.table.tableTop.position.y + (this.table.tableTopHeight / 2);
@@ -526,7 +539,7 @@ class MyContents {
     const center = new THREE.Mesh(centerGeometry, centerMaterial);
     wallClock.add(center);
 
-    wallClock.position.set(0, 8.5, -4.9); // On the back wall
+    wallClock.position.set(0, 8.5, -9.9); // On the back wall
     this.app.scene.add(wallClock);
     this.decorativeObjects.push(wallClock);
   }
