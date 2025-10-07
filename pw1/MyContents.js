@@ -11,6 +11,9 @@ import { MyVaseWithFlowers } from './objects/MyVaseWithFlowers.js';
 import { MyComputer } from './objects/MyComputer.js';
 import { MyWallClock } from './objects/MyWallClock.js';
 import { MyFrame } from './objects/MyFrame.js';
+import { MyShelves } from './objects/MyShelves.js';
+import { MyDoor } from './objects/MyDoor.js';
+
 
 /**
  *  This class contains the contents of out application
@@ -341,6 +344,15 @@ class MyContents {
 
     this.wallClock = new MyWallClock(this);
     this.app.scene.add(this.wallClock);
+
+    this.shelves = new MyShelves(this);
+    this.shelves.position.set(9, 0, -7);
+    this.app.scene.add(this.shelves);
+
+    this.door = new MyDoor(this);
+    this.door.position.set(-7, 6.5/2, 9.9);
+    this.door.rotation.y = Math.PI;
+    this.app.scene.add(this.door);
   }
 
   /**
