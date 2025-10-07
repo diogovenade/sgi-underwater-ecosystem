@@ -5,7 +5,7 @@ import { MyLamp } from './objects/MyLamp.js';
 import { MyPainting } from './objects/MyPainting.js';
 import { MyChair } from './objects/MyChair.js';
 import { MyChandelier } from './objects/MyChandelier.js';
-import {MyFruitBowl} from './objects/MyFruitBowl.js'
+import { MyFruitBowl } from './objects/MyFruitBowl.js'
 import { MyBookStack } from './objects/MyBookStack.js';
 import { MyVaseWithFlowers } from './objects/MyVaseWithFlowers.js';
 import { MyComputer } from './objects/MyComputer.js';

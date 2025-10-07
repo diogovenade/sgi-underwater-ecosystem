@@ -12,7 +12,7 @@ class MyFrame extends THREE.Object3D {
 
     createFrame(dimensions, position) {
         let squareSide = 0.2;
-        const geometry = new THREE.BoxGeometry(dimensions[0], squareSide, squareSide);
+        const geometry = new THREE.BoxGeometry(dimensions[0] - squareSide / 2, squareSide, squareSide);
         this.woodTex = new THREE.TextureLoader().load('textures/wood.jpeg')
         const material = new THREE.MeshBasicMaterial( {
             color: 0x964B00,
