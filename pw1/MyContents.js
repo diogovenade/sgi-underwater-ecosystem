@@ -276,6 +276,10 @@ class MyContents {
     this.table.position.set(0, 0, 0); // Center of the room
     this.app.scene.add(this.table);
 
+    this.tableLampLight = new THREE.PointLight(0xffffff, 50);
+    this.tableLampLight.position.set(-1, 2.5, -0.5);
+    this.app.scene.add(this.tableLampLight);
+
     // Create and add the lamp on the table
     this.lamp = new MyLamp(this);
     this.lamp.position.set(-1, 1.5, -0.5); // On the table surface

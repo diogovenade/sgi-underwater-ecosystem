@@ -26,7 +26,7 @@ class MyLamp extends THREE.Object3D {
         this.baseMaterial = new THREE.MeshPhongMaterial({ 
             color: "#2C2C2C", 
             specular: "#666666", 
-            shininess: 80 
+            shininess: 80,
         });
         
         this.stemMaterial = new THREE.MeshPhongMaterial({ 
@@ -38,7 +38,8 @@ class MyLamp extends THREE.Object3D {
         this.shadeMaterial = new THREE.MeshPhongMaterial({ 
             color: "#F5DEB3", 
             specular: "#CCCCCC", 
-            shininess: 40 
+            shininess: 40,
+            side: THREE.DoubleSide
         });
 
         this.buildLamp();
