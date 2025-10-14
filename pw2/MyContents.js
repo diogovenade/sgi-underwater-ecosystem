@@ -14,13 +14,6 @@ class MyContents  {
         this.app = app
         this.axis = null
 
-        // box related attributes
-        this.boxMesh = null
-        this.boxMeshSize = 1.0
-        this.boxEnabled = true
-        this.lastBoxEnabled = null
-        this.boxDisplacement = new THREE.Vector3(0,2,0)
-
         // plane related attributes
         this.diffusePlaneColor = "#00ffff"
         this.specularPlaneColor = "#777777"
@@ -66,30 +59,6 @@ class MyContents  {
         // add an ambient light
         const ambientLight = new THREE.AmbientLight( 0x555555 );
         this.app.scene.add( ambientLight );
-
-        // criação de um "grafo" em jeito de exemplo de dois nós ascendentes para o mesmo nó descendente.
-        this.boxMaterial = new THREE.MeshPhongMaterial({ color: "#ff0000"})
-        this.box1 = new THREE.Mesh(new THREE.BoxGeometry(1,1,1), this.boxMaterial );
-
-        this.group1 = new THREE.Group();
-        this.group1.add(this.box1);
-
-        this.group2 = new THREE.Group();
-        this.group2.scale.set(1.5, 1.5, 1.5);
-        this.group2.position.set(5.0,0.0,0.0)
-        this.group2.add(this.group1)
-
-        let cloned = this.group1.clone()
-        cloned.children[0].material = new THREE.MeshPhongMaterial({ color: "#00ff00"})
-        cloned.children[0].material.needsUpdate = true
-
-        this.group3 = new THREE.Group();
-        this.group3.scale.set(0.5, 0.5, 0.5);
-        this.group3.position.set(-5.0,0.0,0.0)
-        this.group3.add(cloned)
-
-        this.app.scene.add(this.group2)
-        this.app.scene.add(this.group3)
 
         // Create aquarium environment
         this.createAquarium();
@@ -142,7 +111,7 @@ class MyContents  {
             side: THREE.DoubleSide
         });
         this.aquariumContainer = new THREE.Mesh(aquariumGeometry, aquariumMaterial);
-        this.aquariumContainer.position.set(0, -8, 0);
+        this.aquariumContainer.position.set(0, 0, 0);
         this.app.scene.add(this.aquariumContainer);
 
         // Create water fog effect
@@ -156,7 +125,7 @@ class MyContents  {
         });
         const floor = new THREE.Mesh(floorGeometry, floorMaterial);
         floor.rotation.x = -Math.PI / 2;
-        floor.position.set(0, -14, 0);
+        floor.position.set(0, -5.9, 0);
         this.app.scene.add(floor);
 
         // Create coral and rocks
@@ -170,12 +139,12 @@ class MyContents  {
 
         // Add underwater lighting
         const underwaterLight = new THREE.PointLight(0x4169E1, 200, 0);
-        underwaterLight.position.set(0, -8, 0);
+        underwaterLight.position.set(0, 0, 0);
         this.app.scene.add(underwaterLight);
 
         // Add surface light effect
         const surfaceLight = new THREE.DirectionalLight(0x87CEEB, 0.5);
-        surfaceLight.position.set(0, 10, 0);
+        surfaceLight.position.set(0, 8, 0);
         this.app.scene.add(surfaceLight);
     }
 
@@ -191,7 +160,7 @@ class MyContents  {
             const coral = new THREE.Mesh(coralGeometry, coralMaterial);
             coral.position.set(
                 (Math.random() - 0.5) * 16,
-                -13 + Math.random() * 2,
+                -5 + Math.random() * 2,
                 (Math.random() - 0.5) * 16
             );
             coral.scale.y = 1 + Math.random();
@@ -226,7 +195,7 @@ class MyContents  {
             // Set random position and movement properties
             fishGroup.position.set(
                 (Math.random() - 0.5) * 18,
-                -12 + Math.random() * 8,
+                -4 + Math.random() * 8,
                 (Math.random() - 0.5) * 18
             );
             
@@ -261,7 +230,7 @@ class MyContents  {
             
             seaweedGroup.position.set(
                 (Math.random() - 0.5) * 16,
-                -14,
+                -6,
                 (Math.random() - 0.5) * 16
             );
             
@@ -296,14 +265,6 @@ class MyContents  {
     update() {
         this.count += 1
         this.animationTime += 0.016; // ~60fps
-
-        // depois de 2 segundos
-	    if (this.count === 120) { // aprox 2 segundos (60fps)
-	        // troca a propriedade cor do material da box.
-            // isto troca o aspeto de todos os objetos a quem foi atribuído
-            // este material (no exemplo, apenas 1 objeto)
-            this.boxMaterial.color.setRGB( 0 ,1, 1 )
-        }
 
         // Animate fish
         this.fishArray.forEach(fish => {

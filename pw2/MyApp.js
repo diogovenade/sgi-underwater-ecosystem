@@ -119,19 +119,19 @@ class MyApp  {
 
         // create a submarine/swim view camera
         const submarineCamera = new THREE.PerspectiveCamera( 90, aspect, 0.1, 100 );
-        submarineCamera.position.set(0, -8, 0);
-        submarineCamera.lookAt(0, -5, 0);
+        submarineCamera.position.set(0, 0, 0);
+        submarineCamera.lookAt(0, 3, 0);
         this.cameras['Submarine'] = submarineCamera;
 
         // create fixed aquarium view cameras
         const aquariumFront = new THREE.PerspectiveCamera( 60, aspect, 0.1, 100 );
-        aquariumFront.position.set(0, -5, 15);
-        aquariumFront.lookAt(0, -5, 0);
+        aquariumFront.position.set(0, 3, 15);
+        aquariumFront.lookAt(0, 0, 0);
         this.cameras['Aquarium Front'] = aquariumFront;
 
         const aquariumSide = new THREE.PerspectiveCamera( 60, aspect, 0.1, 100 );
-        aquariumSide.position.set(15, -5, 0);
-        aquariumSide.lookAt(0, -5, 0);
+        aquariumSide.position.set(15, 3, 0);
+        aquariumSide.lookAt(0, 0, 0);
         this.cameras['Aquarium Side'] = aquariumSide;
     }
 
@@ -263,8 +263,12 @@ class MyApp  {
 
             // For submarine mode, limit movement to underwater area
             if (this.activeCameraName === 'Submarine') {
-                camera.position.y = Math.min(camera.position.y, -1); // Keep underwater
-                camera.position.y = Math.max(camera.position.y, -15); // Don't go too deep
+                camera.position.y = Math.min(camera.position.y, 5); // Keep below water surface
+                camera.position.y = Math.max(camera.position.y, -7); // Don't go too deep (stay within aquarium)
+                
+                // Also limit X and Z movement to stay within aquarium bounds
+                camera.position.x = Math.max(-9, Math.min(9, camera.position.x));
+                camera.position.z = Math.max(-9, Math.min(9, camera.position.z));
             }
         }
     }
