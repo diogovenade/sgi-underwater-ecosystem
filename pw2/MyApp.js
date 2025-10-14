@@ -64,6 +64,10 @@ class MyApp  {
 
         // Append Renderer to DOM
         document.getElementById("canvas").appendChild( this.renderer.domElement );
+        
+        // Make canvas focusable and set up focus handling
+        this.renderer.domElement.tabIndex = 0;
+        this.renderer.domElement.style.outline = 'none';
 
         // Set up event listeners for camera controls
         this.setupEventListeners();
@@ -148,18 +152,23 @@ class MyApp  {
      * Sets up event listeners for camera controls
      */
     setupEventListeners() {
-        // Keyboard events
-        document.addEventListener('keydown', (event) => {
+        // Keyboard events - listen on both document and canvas
+        const keydownHandler = (event) => {
             this.keys[event.code] = true;
             // Prevent default behavior for space and arrow keys to avoid page scrolling
             if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(event.code)) {
                 event.preventDefault();
             }
-        });
+        };
 
-        document.addEventListener('keyup', (event) => {
+        const keyupHandler = (event) => {
             this.keys[event.code] = false;
-        });
+        };
+
+        document.addEventListener('keydown', keydownHandler);
+        document.addEventListener('keyup', keyupHandler);
+        this.renderer.domElement.addEventListener('keydown', keydownHandler);
+        this.renderer.domElement.addEventListener('keyup', keyupHandler);
 
         // Mouse events for first-person camera control
         document.addEventListener('mousemove', (event) => {
@@ -170,20 +179,39 @@ class MyApp  {
         });
 
         // Pointer lock for free-fly and submarine modes
-        document.addEventListener('click', () => {
+        const requestPointerLock = () => {
             if (this.isFirstPersonMode()) {
                 document.body.requestPointerLock();
             }
-        });
+        };
+
+        document.addEventListener('click', requestPointerLock);
+        this.renderer.domElement.addEventListener('click', requestPointerLock);
 
         // Handle pointer lock changes
         document.addEventListener('pointerlockchange', () => {
+            const lockStatus = document.getElementById('lock-status');
+            
             // Update cursor style based on pointer lock state
             if (document.pointerLockElement === document.body) {
                 document.body.style.cursor = 'none';
+                if (lockStatus) lockStatus.textContent = 'Controls active - ESC to release';
+                console.log('Pointer lock activated');
             } else {
                 document.body.style.cursor = 'default';
+                if (lockStatus) lockStatus.textContent = 'Click to activate controls';
+                console.log('Pointer lock released');
             }
+        });
+
+        // Handle pointer lock errors
+        document.addEventListener('pointerlockerror', () => {
+            console.log('Pointer lock failed');
+        });
+
+        // Focus the canvas when clicked
+        this.renderer.domElement.addEventListener('mousedown', () => {
+            this.renderer.domElement.focus();
         });
     }
 
@@ -316,7 +344,25 @@ class MyApp  {
                 this.mouseMovement.x = 0;
                 this.mouseMovement.y = 0;
                 
-                console.log('First-person mode activated');
+                // Focus on the canvas and automatically request pointer lock
+                const canvas = this.renderer.domElement;
+                if (canvas) {
+                    canvas.focus();
+                    // Small delay to ensure the canvas has focus before requesting pointer lock
+                    setTimeout(() => {
+                        if (this.isFirstPersonMode()) { // Double-check we're still in first-person mode
+                            document.body.requestPointerLock();
+                        }
+                    }, 100);
+                }
+                
+                // Update status indicator
+                const lockStatus = document.getElementById('lock-status');
+                if (lockStatus) {
+                    lockStatus.textContent = 'Click anywhere to activate controls';
+                }
+                
+                console.log('First-person mode activated - requesting pointer lock');
             } else {
                 // Hide crosshair and controls for orbit modes
                 if (crosshair) crosshair.style.display = 'none';
