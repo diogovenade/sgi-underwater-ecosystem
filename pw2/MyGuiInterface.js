@@ -53,10 +53,41 @@ class MyGuiInterface  {
 
         // adds a folder to the gui interface for the camera
         const cameraFolder = this.datgui.addFolder('Camera')
-        cameraFolder.add(this.app, 'activeCameraName', [ 'Perspective', 'Left', 'Top', 'Front' ] ).name("active camera");
+        cameraFolder.add(this.app, 'activeCameraName', [ 
+            'Perspective', 'Left', 'Top', 'Front', 
+            'Free-Fly', 'Submarine', 'Aquarium Front', 'Aquarium Side' 
+        ] ).name("active camera");
+        
+        // Camera movement settings
+        cameraFolder.add(this.app, 'cameraSpeed', 0.01, 0.5).name("movement speed");
+        cameraFolder.add(this.app, 'mouseSensitivity', 0.001, 0.01).name("mouse sensitivity");
+        
         // note that we are using a property from the app 
-        cameraFolder.add(this.app.activeCamera.position, 'x', 0, 10).name("x coord")
+        cameraFolder.add(this.app.activeCamera.position, 'x', -20, 20).name("x coord")
+        cameraFolder.add(this.app.activeCamera.position, 'y', -20, 20).name("y coord")
+        cameraFolder.add(this.app.activeCamera.position, 'z', -20, 20).name("z coord")
         cameraFolder.open()
+
+        // Aquarium controls
+        const aquariumFolder = this.datgui.addFolder('Aquarium')
+        aquariumFolder.add(this.contents, 'aquariumEnabled').name("show aquarium").onChange(() => {
+            this.contents.toggleAquarium();
+        });
+        aquariumFolder.open()
+
+        // Add instructions panel
+        const instructionsFolder = this.datgui.addFolder('Controls Info')
+        const instructions = {
+            'Free-Fly & Submarine': 'WASD: Move, Space: Up, Shift: Down, Mouse: Look around',
+            'Click to lock cursor': 'In Free-Fly/Submarine modes'
+        };
+        
+        for (const [key, value] of Object.entries(instructions)) {
+            const dummy = {};
+            dummy[key] = value;
+            instructionsFolder.add(dummy, key).name('').listen();
+        }
+        instructionsFolder.open()
     }
 }
 

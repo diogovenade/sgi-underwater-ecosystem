@@ -23,6 +23,14 @@ class MyApp  {
         this.cameras = []
         this.frustumSize = 20
 
+        // camera movement attributes for free-fly and submarine modes
+        this.cameraVelocity = new THREE.Vector3()
+        this.cameraDirection = new THREE.Vector3()
+        this.keys = {}
+        this.mouseMovement = { x: 0, y: 0 }
+        this.cameraSpeed = 0.1
+        this.mouseSensitivity = 0.002
+
         // other attributes
         this.renderer = null
         this.controls = null
@@ -56,6 +64,9 @@ class MyApp  {
 
         // Append Renderer to DOM
         document.getElementById("canvas").appendChild( this.renderer.domElement );
+
+        // Set up event listeners for camera controls
+        this.setupEventListeners();
 
         // manage window resizes
         window.addEventListener('resize', this.onResize.bind(this), false );
@@ -100,6 +111,28 @@ class MyApp  {
         orthoFront.position.set(0,0, this.frustumSize /4) 
         orthoFront.lookAt( new THREE.Vector3(0,0,0) );
         this.cameras['Front'] = orthoFront
+
+        // create a free-fly perspective camera
+        const freeFlyCamera = new THREE.PerspectiveCamera( 75, aspect, 0.1, 1000 );
+        freeFlyCamera.position.set(5, 5, 5);
+        this.cameras['Free-Fly'] = freeFlyCamera;
+
+        // create a submarine/swim view camera
+        const submarineCamera = new THREE.PerspectiveCamera( 90, aspect, 0.1, 100 );
+        submarineCamera.position.set(0, -8, 0);
+        submarineCamera.lookAt(0, -5, 0);
+        this.cameras['Submarine'] = submarineCamera;
+
+        // create fixed aquarium view cameras
+        const aquariumFront = new THREE.PerspectiveCamera( 60, aspect, 0.1, 100 );
+        aquariumFront.position.set(0, -5, 15);
+        aquariumFront.lookAt(0, -5, 0);
+        this.cameras['Aquarium Front'] = aquariumFront;
+
+        const aquariumSide = new THREE.PerspectiveCamera( 60, aspect, 0.1, 100 );
+        aquariumSide.position.set(15, -5, 0);
+        aquariumSide.lookAt(0, -5, 0);
+        this.cameras['Aquarium Side'] = aquariumSide;
     }
 
     /**
@@ -109,6 +142,131 @@ class MyApp  {
     setActiveCamera(cameraName) {   
         this.activeCameraName = cameraName
         this.activeCamera = this.cameras[this.activeCameraName]
+    }
+
+    /**
+     * Sets up event listeners for camera controls
+     */
+    setupEventListeners() {
+        // Keyboard events
+        document.addEventListener('keydown', (event) => {
+            this.keys[event.code] = true;
+            // Prevent default behavior for space and arrow keys to avoid page scrolling
+            if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(event.code)) {
+                event.preventDefault();
+            }
+        });
+
+        document.addEventListener('keyup', (event) => {
+            this.keys[event.code] = false;
+        });
+
+        // Mouse events for first-person camera control
+        document.addEventListener('mousemove', (event) => {
+            if (this.isFirstPersonMode() && document.pointerLockElement === document.body) {
+                this.mouseMovement.x = event.movementX || event.mozMovementX || 0;
+                this.mouseMovement.y = event.movementY || event.mozMovementY || 0;
+            }
+        });
+
+        // Pointer lock for free-fly and submarine modes
+        document.addEventListener('click', () => {
+            if (this.isFirstPersonMode()) {
+                document.body.requestPointerLock();
+            }
+        });
+
+        // Handle pointer lock changes
+        document.addEventListener('pointerlockchange', () => {
+            // Update cursor style based on pointer lock state
+            if (document.pointerLockElement === document.body) {
+                document.body.style.cursor = 'none';
+            } else {
+                document.body.style.cursor = 'default';
+            }
+        });
+    }
+
+    /**
+     * Checks if current camera mode requires first-person controls
+     */
+    isFirstPersonMode() {
+        return this.activeCameraName === 'Free-Fly' || this.activeCameraName === 'Submarine';
+    }
+
+    /**
+     * Updates camera movement for first-person modes
+     */
+    updateCameraMovement() {
+        if (!this.isFirstPersonMode()) return;
+
+        const camera = this.activeCamera;
+        
+        // Debug: Show which keys are pressed
+        const pressedKeys = Object.keys(this.keys).filter(key => this.keys[key]);
+        const keysElement = document.getElementById('keys-pressed');
+        if (keysElement) {
+            keysElement.textContent = pressedKeys.length > 0 ? pressedKeys.join(', ') : 'none';
+        }
+        
+        // Mouse look
+        if (this.mouseMovement.x !== 0 || this.mouseMovement.y !== 0) {
+            const euler = new THREE.Euler(0, 0, 0, 'YXZ');
+            euler.setFromQuaternion(camera.quaternion);
+
+            euler.y -= this.mouseMovement.x * this.mouseSensitivity;
+            euler.x -= this.mouseMovement.y * this.mouseSensitivity;
+
+            // Limit vertical rotation
+            euler.x = Math.max(-Math.PI / 2, Math.min(Math.PI / 2, euler.x));
+
+            camera.quaternion.setFromEuler(euler);
+            
+            this.mouseMovement.x = 0;
+            this.mouseMovement.y = 0;
+        }
+
+        // Keyboard movement
+        this.cameraVelocity.set(0, 0, 0);
+        let hasMovement = false;
+
+        if (this.keys['KeyW']) {
+            this.cameraVelocity.z -= this.cameraSpeed;
+            hasMovement = true;
+        }
+        if (this.keys['KeyS']) {
+            this.cameraVelocity.z += this.cameraSpeed;
+            hasMovement = true;
+        }
+        if (this.keys['KeyA']) {
+            this.cameraVelocity.x -= this.cameraSpeed;
+            hasMovement = true;
+        }
+        if (this.keys['KeyD']) {
+            this.cameraVelocity.x += this.cameraSpeed;
+            hasMovement = true;
+        }
+        if (this.keys['Space']) {
+            this.cameraVelocity.y += this.cameraSpeed;
+            hasMovement = true;
+        }
+        if (this.keys['ShiftLeft'] || this.keys['ShiftRight']) {
+            this.cameraVelocity.y -= this.cameraSpeed;
+            hasMovement = true;
+        }
+
+        // Apply movement relative to camera orientation
+        if (hasMovement && this.cameraVelocity.length() > 0) {
+            const direction = this.cameraVelocity.clone();
+            direction.applyQuaternion(camera.quaternion);
+            camera.position.add(direction);
+
+            // For submarine mode, limit movement to underwater area
+            if (this.activeCameraName === 'Submarine') {
+                camera.position.y = Math.min(camera.position.y, -1); // Keep underwater
+                camera.position.y = Math.max(camera.position.y, -15); // Don't go too deep
+            }
+        }
     }
 
     /**
@@ -123,21 +281,60 @@ class MyApp  {
         if (this.lastCameraName !== this.activeCameraName) {
             this.lastCameraName = this.activeCameraName;
             this.activeCamera = this.cameras[this.activeCameraName]
-            document.getElementById("camera").innerHTML = this.activeCameraName
+            
+            const cameraElement = document.getElementById("camera");
+            if (cameraElement) {
+                cameraElement.innerHTML = this.activeCameraName;
+            }
            
             // call on resize to update the camera aspect ratio
             // among other things
             this.onResize()
 
-            // are the controls yet?
-            if (this.controls === null) {
-                // Orbit controls allow the camera to orbit around a target.
-                this.controls = new OrbitControls( this.activeCamera, this.renderer.domElement );
-                this.controls.enableZoom = true;
-                this.controls.update();
-            }
-            else {
-                this.controls.object = this.activeCamera
+            // Update UI elements based on camera mode
+            const crosshair = document.getElementById('crosshair');
+            const controlsInfo = document.getElementById('controls-info');
+            
+            console.log(`Switching to camera: ${this.activeCameraName}`);
+            console.log(`Is first person mode: ${this.isFirstPersonMode()}`);
+            
+            if (this.isFirstPersonMode()) {
+                // Show crosshair and controls for first-person modes
+                if (crosshair) crosshair.style.display = 'block';
+                if (controlsInfo) controlsInfo.style.display = 'block';
+                
+                // Disable orbit controls for first-person modes
+                if (this.controls) {
+                    this.controls.enabled = false;
+                }
+                
+                // Reset mouse movement
+                this.mouseMovement.x = 0;
+                this.mouseMovement.y = 0;
+                
+                console.log('First-person mode activated');
+            } else {
+                // Hide crosshair and controls for orbit modes
+                if (crosshair) crosshair.style.display = 'none';
+                if (controlsInfo) controlsInfo.style.display = 'none';
+                
+                // Release pointer lock if it was active
+                if (document.pointerLockElement === document.body) {
+                    document.exitPointerLock();
+                }
+                
+                // Enable orbit controls for other modes
+                if (this.controls === null) {
+                    // Orbit controls allow the camera to orbit around a target.
+                    this.controls = new OrbitControls( this.activeCamera, this.renderer.domElement );
+                    this.controls.enableZoom = true;
+                    this.controls.update();
+                } else {
+                    this.controls.object = this.activeCamera;
+                    this.controls.enabled = true;
+                }
+                
+                console.log('Orbit mode activated');
             }
         }
     }
@@ -174,13 +371,18 @@ class MyApp  {
         this.stats.begin()
         this.updateCameraIfRequired()
 
+        // Update camera movement for first-person modes
+        this.updateCameraMovement();
+
         // update the animation if contents were provided
         if (this.activeCamera !== undefined && this.activeCamera !== null) {
             this.contents.update()
         }
 
         // required if controls.enableDamping or controls.autoRotate are set to true
-        this.controls.update();
+        if (this.controls && this.controls.enabled) {
+            this.controls.update();
+        }
 
         // render the scene
         this.renderer.render(this.scene, this.activeCamera);
