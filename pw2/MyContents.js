@@ -1,5 +1,9 @@
 import * as THREE from 'three';
 import { MyAxis } from './MyAxis.js';
+import { Aquarium } from './objects/Aquarium.js';
+import { Corals } from './objects/Corals.js';
+import { FishGroup } from './objects/FishGroup.js';
+import { Seaweed } from './objects/Seaweed.js';
 
 /**
  *  This class contains the contents of out application
@@ -29,7 +33,6 @@ class MyContents  {
 
         // aquarium related attributes
         this.aquariumEnabled = true;
-        this.fishArray = [];
         this.animationTime = 0;
     }
 
@@ -61,7 +64,18 @@ class MyContents  {
         this.app.scene.add( ambientLight );
 
         // Create aquarium environment
-        this.createAquarium();
+        this.aquarium = new Aquarium(this);
+        this.app.scene.add(this.aquarium);
+        this.app.scene.fog = this.aquarium.fog;
+
+        this.corals = new Corals(this);
+        this.app.scene.add(this.corals);
+
+        this.fishGroup = new FishGroup(this);
+        this.app.scene.add(this.fishGroup);
+
+        this.seaweed = new Seaweed(this);
+        this.app.scene.add(this.seaweed);
 
         this.count = 0
 
@@ -95,167 +109,23 @@ class MyContents  {
      */
     rebuildBox() {
     }
-
-    /**
-     * Creates an aquarium environment with fish and decorations
-     */
-    createAquarium() {
-        if (!this.aquariumEnabled) return;
-
-        // Create aquarium glass container
-        const aquariumGeometry = new THREE.BoxGeometry(20, 12, 20);
-        const aquariumMaterial = new THREE.MeshPhongMaterial({ 
-            color: 0x87CEEB, 
-            transparent: true, 
-            opacity: 0.3,
-            side: THREE.DoubleSide
-        });
-        this.aquariumContainer = new THREE.Mesh(aquariumGeometry, aquariumMaterial);
-        this.aquariumContainer.position.set(0, 0, 0);
-        this.app.scene.add(this.aquariumContainer);
-
-        // Create water fog effect
-        this.app.scene.fog = new THREE.Fog(0x006994, 1, 50);
-
-        // Create aquarium floor
-        const floorGeometry = new THREE.PlaneGeometry(18, 18);
-        const floorMaterial = new THREE.MeshPhongMaterial({ 
-            color: 0x8B7355,
-            side: THREE.DoubleSide
-        });
-        const floor = new THREE.Mesh(floorGeometry, floorMaterial);
-        floor.rotation.x = -Math.PI / 2;
-        floor.position.set(0, -5.9, 0);
-        this.app.scene.add(floor);
-
-        // Create coral and rocks
-        this.createCorals();
-
-        // Create fish
-        this.createFish();
-
-        // Create seaweed
-        this.createSeaweed();
-
-        // Add underwater lighting
-        const underwaterLight = new THREE.PointLight(0x4169E1, 200, 0);
-        underwaterLight.position.set(0, 0, 0);
-        this.app.scene.add(underwaterLight);
-
-        // Add surface light effect
-        const surfaceLight = new THREE.DirectionalLight(0x87CEEB, 0.5);
-        surfaceLight.position.set(0, 8, 0);
-        this.app.scene.add(surfaceLight);
-    }
-
-    /**
-     * Creates coral decorations
-     */
-    createCorals() {
-        for (let i = 0; i < 8; i++) {
-            const coralGeometry = new THREE.SphereGeometry(0.5 + Math.random() * 0.5, 8, 6);
-            const coralMaterial = new THREE.MeshPhongMaterial({ 
-                color: [0xFF6B6B, 0xFF8E8E, 0xFFB6B6, 0xFFA0A0][Math.floor(Math.random() * 4)]
-            });
-            const coral = new THREE.Mesh(coralGeometry, coralMaterial);
-            coral.position.set(
-                (Math.random() - 0.5) * 16,
-                -5 + Math.random() * 2,
-                (Math.random() - 0.5) * 16
-            );
-            coral.scale.y = 1 + Math.random();
-            this.app.scene.add(coral);
-        }
-    }
-
-    /**
-     * Creates animated fish
-     */
-    createFish() {
-        for (let i = 0; i < 15; i++) {
-            const fishGroup = new THREE.Group();
-            
-            // Fish body
-            const bodyGeometry = new THREE.SphereGeometry(0.3, 8, 6);
-            const bodyMaterial = new THREE.MeshPhongMaterial({ 
-                color: [0xFF4500, 0xFF6347, 0xFFD700, 0x32CD32, 0x4169E1][Math.floor(Math.random() * 5)]
-            });
-            const body = new THREE.Mesh(bodyGeometry, bodyMaterial);
-            body.scale.z = 1.5;
-            fishGroup.add(body);
-
-            // Fish tail
-            const tailGeometry = new THREE.ConeGeometry(0.2, 0.4, 4);
-            const tailMaterial = new THREE.MeshPhongMaterial({ color: bodyMaterial.color });
-            const tail = new THREE.Mesh(tailGeometry, tailMaterial);
-            tail.position.z = -0.6;
-            tail.rotation.x = Math.PI / 2;
-            fishGroup.add(tail);
-
-            // Set random position and movement properties
-            fishGroup.position.set(
-                (Math.random() - 0.5) * 18,
-                -4 + Math.random() * 8,
-                (Math.random() - 0.5) * 18
-            );
-            
-            fishGroup.userData = {
-                speed: 0.01 + Math.random() * 0.02,
-                radius: 3 + Math.random() * 5,
-                angle: Math.random() * Math.PI * 2,
-                verticalOffset: Math.random() * 2 - 1,
-                initialY: fishGroup.position.y
-            };
-
-            this.fishArray.push(fishGroup);
-            this.app.scene.add(fishGroup);
-        }
-    }
-
-    /**
-     * Creates seaweed decorations
-     */
-    createSeaweed() {
-        for (let i = 0; i < 10; i++) {
-            const seaweedGroup = new THREE.Group();
-            
-            for (let j = 0; j < 3; j++) {
-                const seaweedGeometry = new THREE.CylinderGeometry(0.05, 0.1, 2 + Math.random());
-                const seaweedMaterial = new THREE.MeshPhongMaterial({ color: 0x228B22 });
-                const seaweed = new THREE.Mesh(seaweedGeometry, seaweedMaterial);
-                seaweed.position.y = 1 + j * 0.5;
-                seaweed.position.x = (Math.random() - 0.5) * 0.5;
-                seaweedGroup.add(seaweed);
-            }
-            
-            seaweedGroup.position.set(
-                (Math.random() - 0.5) * 16,
-                -6,
-                (Math.random() - 0.5) * 16
-            );
-            
-            this.app.scene.add(seaweedGroup);
-        }
-    }
-
     /**
      * Toggles aquarium visibility
      */
     toggleAquarium() {
-        this.aquariumEnabled = !this.aquariumEnabled;
+        // this.aquariumEnabled = !this.aquariumEnabled;
         
-        if (this.aquariumContainer) {
-            this.aquariumContainer.visible = this.aquariumEnabled;
-        }
+        // if (this.aquarium) {
+        //     this.aquarium.visible = this.aquariumEnabled;
+        // }
         
-        // Toggle fog
-        if (this.aquariumEnabled) {
-            this.app.scene.fog = new THREE.Fog(0x006994, 1, 50);
-        } else {
-            this.app.scene.fog = null;
-        }
+        // // Toggle fog
+        // if (this.aquariumEnabled) {
+        //     this.app.scene.fog = new THREE.Fog(0x006994, 1, 50);
+        // } else {
+        //     this.app.scene.fog = null;
+        // }
     }
-    
 
     /**
      * updates the contents
@@ -266,22 +136,7 @@ class MyContents  {
         this.count += 1
         this.animationTime += 0.016; // ~60fps
 
-        // Animate fish
-        this.fishArray.forEach(fish => {
-            const userData = fish.userData;
-            userData.angle += userData.speed;
-            
-            fish.position.x = Math.cos(userData.angle) * userData.radius;
-            fish.position.z = Math.sin(userData.angle) * userData.radius;
-            fish.position.y = userData.initialY + Math.sin(this.animationTime + userData.verticalOffset) * 0.5;
-            
-            // Make fish face their movement direction
-            fish.lookAt(
-                fish.position.x + Math.cos(userData.angle + 0.1),
-                fish.position.y,
-                fish.position.z + Math.sin(userData.angle + 0.1)
-            );
-        });
+        //this.fishGroup.update();
     }
 
 }

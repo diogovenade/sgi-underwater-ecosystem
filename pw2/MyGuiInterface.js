@@ -59,11 +59,11 @@ class MyGuiInterface  {
         cameraFolder.open()
 
         // Aquarium controls
-        const aquariumFolder = this.datgui.addFolder('Aquarium')
-        aquariumFolder.add(this.contents, 'aquariumEnabled').name("show aquarium").onChange(() => {
-            this.contents.toggleAquarium();
-        });
-        aquariumFolder.open()
+        // const aquariumFolder = this.datgui.addFolder('Aquarium')
+        // aquariumFolder.add(this.contents, 'aquariumEnabled').name("show aquarium").onChange(() => {
+        //     this.contents.toggleAquarium();
+        // });
+        // aquariumFolder.open()
 
         // Add instructions panel
         const instructionsFolder = this.datgui.addFolder('Controls Info')
