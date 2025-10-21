@@ -69,8 +69,8 @@ class MyContents  {
         this.app.scene.add(this.aquarium);
         this.app.scene.fog = this.aquarium.fog;
 
-        // this.corals = new Corals(this);
-        // this.app.scene.add(this.corals);
+        this.corals = new Corals(this);
+        this.app.scene.add(this.corals);
 
         this.fishGroup = new FishGroup(this);
         this.app.scene.add(this.fishGroup);
