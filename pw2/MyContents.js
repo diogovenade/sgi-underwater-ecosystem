@@ -5,6 +5,8 @@ import { Corals } from './objects/Corals.js';
 import { FishGroup } from './objects/FishGroup.js';
 import { Seaweed } from './objects/Seaweed.js';
 import { Terrain } from './objects/Terrain.js';
+import { Rock } from './objects/Rock.js';
+import { RockGroup } from './objects/RockGroup.js';
 
 /**
  *  This class contains the contents of out application
@@ -87,6 +89,20 @@ class MyContents  {
             sandColor: 0xC2B280
         });
         this.app.scene.add(this.terrain);
+
+        const rockCluster1 = new RockGroup({
+            numRocks: 4,
+            baseSize: 0.6
+        });
+        rockCluster1.position.set(-5, -4.5, -3);
+        this.app.scene.add(rockCluster1);
+
+        const rockCluster2 = new RockGroup({
+            numRocks: 3,
+            baseSize: 0.8
+        });
+        rockCluster2.position.set(4, -4.5, 2);
+        this.app.scene.add(rockCluster2);
 
         this.count = 0
 
