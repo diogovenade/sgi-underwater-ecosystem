@@ -4,6 +4,7 @@ import { Aquarium } from './objects/Aquarium.js';
 import { Corals } from './objects/Corals.js';
 import { FishGroup } from './objects/FishGroup.js';
 import { Seaweed } from './objects/Seaweed.js';
+import { Terrain } from './objects/Terrain.js';
 
 /**
  *  This class contains the contents of out application
@@ -68,14 +69,24 @@ class MyContents  {
         this.app.scene.add(this.aquarium);
         this.app.scene.fog = this.aquarium.fog;
 
-        this.corals = new Corals(this);
-        this.app.scene.add(this.corals);
+        // this.corals = new Corals(this);
+        // this.app.scene.add(this.corals);
 
         this.fishGroup = new FishGroup(this);
         this.app.scene.add(this.fishGroup);
 
-        this.seaweed = new Seaweed(this);
-        this.app.scene.add(this.seaweed);
+        // this.seaweed = new Seaweed(this);
+        // this.app.scene.add(this.seaweed);
+
+        // Add terrain (ocean floor)
+        this.terrain = new Terrain({
+            width: 20,
+            depth: 20,
+            segments: 20,
+            heightVariation: 1,
+            sandColor: 0xC2B280
+        });
+        this.app.scene.add(this.terrain);
 
         this.count = 0
 

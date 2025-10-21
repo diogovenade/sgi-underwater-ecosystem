@@ -29,15 +29,15 @@ class Aquarium extends THREE.Object3D {
         this.fog = new THREE.Fog(0x006994, 1, 50);
 
         // Create aquarium floor
-        const floorGeometry = new THREE.PlaneGeometry(18, 18);
-        const floorMaterial = new THREE.MeshPhongMaterial({ 
-            color: 0x8B7355,
-            side: THREE.DoubleSide
-        });
-        const floor = new THREE.Mesh(floorGeometry, floorMaterial);
-        floor.rotation.x = -Math.PI / 2;
-        floor.position.set(0, -5.9, 0);
-        this.add(floor);
+        // const floorGeometry = new THREE.PlaneGeometry(18, 18);
+        // const floorMaterial = new THREE.MeshPhongMaterial({ 
+        //     color: 0x8B7355,
+        //     side: THREE.DoubleSide
+        // });
+        // const floor = new THREE.Mesh(floorGeometry, floorMaterial);
+        // floor.rotation.x = -Math.PI / 2;
+        // floor.position.set(0, -5.9, 0);
+        // this.add(floor);
 
         // Add underwater lighting
         const underwaterLight = new THREE.PointLight(0x4169E1, 200, 0);
