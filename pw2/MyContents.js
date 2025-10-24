@@ -163,7 +163,9 @@ class MyContents  {
         this.count += 1
         this.animationTime += 0.016; // ~60fps
 
-        //this.fishGroup.update();
+        if (this.fishGroup) {
+            this.fishGroup.update();
+        }
     }
 
 }

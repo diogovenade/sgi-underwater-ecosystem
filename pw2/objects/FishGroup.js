@@ -8,15 +8,33 @@ class FishGroup extends THREE.Object3D {
         this.contents = contents;
         this.fishArray = [];
         this.animationTime = 0;
+        this.lodDistances = [0, 60];
         this.createFish();
     }
 
     /**
-     * Creates animated fish
+     * Creates a simple box representation for distant fish
+     */
+    createBasicFish(options) {
+        const geometry = new THREE.BoxGeometry(
+            options.bodyLength || 0.8,
+            options.bodyWidth || 0.4,
+            options.bodyWidth || 0.4
+        );
+        const material = new THREE.MeshPhongMaterial({
+            color: options.bodyColor || 0xFF6347,
+            shininess: 30
+        });
+        return new THREE.Mesh(geometry, material);
+    }
+
+    /**
+     * Creates animated fish with LOD
      */
     createFish() {
         for (let i = 0; i < 15; i++) {
-            // Create fish with random parameters
+            const fishLOD = new THREE.LOD();
+            
             const fishOptions = {
                 bodyLength: 0.8 + Math.random() * 0.4,
                 bodyWidth: 0.5 + Math.random() * 0.3,
@@ -31,25 +49,32 @@ class FishGroup extends THREE.Object3D {
                 finColor: [0xFF4500, 0xFF6347, 0xFFD700, 0x32CD32, 0x4169E1, 0xFF1493, 0x00CED1][Math.floor(Math.random() * 7)]
             };
             
-            const fish = new Fish(fishOptions);
+            // Level 0
+            const detailedFish = new Fish(fishOptions);
+            fishLOD.addLevel(detailedFish, this.lodDistances[0]);
+            
+            // Level 1
+            const basicFish = this.createBasicFish(fishOptions);
+            fishLOD.addLevel(basicFish, this.lodDistances[1]);
 
             // Set random position and movement properties
-            fish.position.set(
+            fishLOD.position.set(
                 (Math.random() - 0.5) * 18,
                 -4 + Math.random() * 8,
                 (Math.random() - 0.5) * 18
             );
             
-            fish.userData = {
+            fishLOD.userData = {
                 speed: 0.01 + Math.random() * 0.02,
                 radius: 3 + Math.random() * 5,
                 angle: Math.random() * Math.PI * 2,
                 verticalOffset: Math.random() * 2 - 1,
-                initialY: fish.position.y
+                initialY: fishLOD.position.y,
+                detailedFish: detailedFish
             };
 
-            this.fishArray.push(fish);
-            this.add(fish);
+            this.fishArray.push(fishLOD);
+            this.add(fishLOD);
         }
     }
 
@@ -57,23 +82,23 @@ class FishGroup extends THREE.Object3D {
         this.animationTime += 0.016; // ~60fps
         
         // Animate fish
-        this.fishArray.forEach(fish => {
-            const userData = fish.userData;
+        this.fishArray.forEach(fishLOD => {
+            /*const userData = fishLOD.userData;
             userData.angle += userData.speed;
             
-            fish.position.x = Math.cos(userData.angle) * userData.radius;
-            fish.position.z = Math.sin(userData.angle) * userData.radius;
-            fish.position.y = userData.initialY + Math.sin(this.animationTime + userData.verticalOffset) * 0.5;
+            fishLOD.position.x = Math.cos(userData.angle) * userData.radius;
+            fishLOD.position.z = Math.sin(userData.angle) * userData.radius;
+            fishLOD.position.y = userData.initialY + Math.sin(this.animationTime + userData.verticalOffset) * 0.5;
             
             // Make fish face their movement direction
-            fish.lookAt(
-                fish.position.x + Math.cos(userData.angle + 0.1),
-                fish.position.y,
-                fish.position.z + Math.sin(userData.angle + 0.1)
-            );
+            fishLOD.lookAt(
+                fishLOD.position.x + Math.cos(userData.angle + 0.1),
+                fishLOD.position.y,
+                fishLOD.position.z + Math.sin(userData.angle + 0.1)
+            );*/
             
-            // Animate fins
-            //fish.animateFins(this.animationTime);
+            // Update LOD based on camera distance
+            fishLOD.update(this.contents.app.activeCamera);
         });
     }
 
