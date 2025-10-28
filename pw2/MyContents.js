@@ -159,11 +159,9 @@ class MyContents  {
      * this method is called from the render method of the app
      * 
      */
-    update() {
-        this.count += 1
-        this.animationTime += 0.016; // ~60fps
-
-        //this.fishGroup.update();
+    update(time) {
+        this.time = time * 0.001;
+        this.fishGroup.update(this.time)
     }
 
 }
