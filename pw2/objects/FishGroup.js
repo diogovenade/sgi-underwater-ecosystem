@@ -33,6 +33,11 @@ class FishGroup extends THREE.Object3D {
 
             const fish = new Fish(fishOptions);
 
+            // fish.skinnedMesh.material.wireframe = true;
+            // const skeletonHelper = new THREE.SkeletonHelper(fish);
+            // skeletonHelper.material.linewidth = 2; // optional (ignored on some GPUs)
+            // this.add(skeletonHelper);
+
             // Set random position and movement properties
             fish.position.set(
                 (Math.random() - 0.5) * 18,
