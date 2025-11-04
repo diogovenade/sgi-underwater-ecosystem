@@ -22,6 +22,9 @@ class Submarine extends THREE.Group {
         };
         
         this.createSubmarineParts();
+        this.speed = 0;
+        this.speedLimit = 0.15;
+        this.acceleration = 0.01;
     }
     
     createSubmarineParts() {
@@ -197,46 +200,35 @@ class Submarine extends THREE.Group {
         // this.add(this.tailFin);
     }
 
-    updateMovement(keys, mouseMovement, speed = 0.1, mouseSensitivity = 0.002) {
-        // Mouse look - rotate submarine based on mouse movement
-        if (mouseMovement.x !== 0 || mouseMovement.y !== 0) {
-            const euler = new THREE.Euler(0, 0, 0, 'YXZ');
-            euler.setFromQuaternion(this.quaternion);
+    updateMovement(keys) {
 
-            euler.y -= mouseMovement.x * mouseSensitivity;
-            euler.x -= mouseMovement.y * mouseSensitivity;
-
-            // Limit vertical rotation
-            euler.x = Math.max(-Math.PI / 2, Math.min(Math.PI / 2, euler.x));
-
-            this.quaternion.setFromEuler(euler);
+        const rotationSpeed = 0.03; // Radians per frame
+        
+        if (keys['KeyA']) {
+            this.rotation.y += rotationSpeed; // Rotate left
+        }
+        if (keys['KeyD']) {
+            this.rotation.y -= rotationSpeed; // Rotate right
         }
 
         // Keyboard movement
-        const velocity = new THREE.Vector3(0, 0, 0);
+        const displacement = new THREE.Vector3(0, 0, 0);
 
         if (keys['KeyW']) {
-            velocity.z -= speed;
+            this.speed += this.acceleration;
         }
-        if (keys['KeyS']) {
-            velocity.z += speed;
+        else if (keys['KeyS']) {
+            this.speed -= this.acceleration;
         }
-        if (keys['KeyA']) {
-            velocity.x -= speed;
+        else if (keys['KeyP']) {
         }
-        if (keys['KeyD']) {
-            velocity.x += speed;
-        }
-        if (keys['Space']) {
-            velocity.y += speed;
-        }
-        if (keys['ShiftLeft'] || keys['ShiftRight']) {
-            velocity.y -= speed;
+        else if (keys['KeyL']) {
         }
 
-        // Apply movement relative to submarine orientation
-        if (velocity.length() > 0) {
-            const direction = velocity.clone();
+        displacement.z -= this.speed;
+        
+        if (displacement.length() > 0) {
+            const direction = displacement.clone();
             direction.applyQuaternion(this.quaternion);
             this.position.add(direction);
 
@@ -247,6 +239,13 @@ class Submarine extends THREE.Group {
             // Also limit X and Z movement to stay within aquarium bounds
             this.position.x = Math.max(-9, Math.min(9, this.position.x));
             this.position.z = Math.max(-9, Math.min(9, this.position.z));
+        }
+
+        if (this.speed > 0) {
+            this.speed = Math.min(this.speed, this.speedLimit);
+        }
+        else {
+            this.speed = Math.max(this.speed, -this.speedLimit);
         }
     }
 }

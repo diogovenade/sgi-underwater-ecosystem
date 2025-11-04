@@ -179,12 +179,7 @@ class MyContents  {
         }
 
         if (this.app.activeCameraName !== 'Free-Fly') {
-            this.submarine.updateMovement(
-                this.app.keys,
-                this.app.mouseMovement,
-                this.app.cameraSpeed,
-                this.app.mouseSensitivity
-            );
+            this.submarine.updateMovement(this.app.keys);
         }
     }
 
