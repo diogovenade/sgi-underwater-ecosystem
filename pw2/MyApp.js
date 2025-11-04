@@ -124,7 +124,7 @@ class MyApp  {
         // create a submarine/swim view camera
         const submarineCamera = new THREE.PerspectiveCamera( 90, aspect, 0.1, 100 );
         submarineCamera.position.set(0, 0, 0);
-        submarineCamera.lookAt(0, 3, 0);
+        // submarineCamera.lookAt(0, 3, 0);
         this.cameras['Submarine'] = submarineCamera;
 
         // create fixed aquarium view cameras

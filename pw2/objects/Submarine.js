@@ -1,0 +1,205 @@
+import * as THREE from 'three';
+
+class Submarine extends THREE.Group {
+    constructor(options = {}) {
+        super();
+        
+        // Default parameters with customizable options
+        this.params = {
+            bodyLength: options.bodyLength || 4.0,
+            bodyRadius: options.bodyRadius || 0.8,
+            hatchRadius: options.hatchRadius || 0.4,
+            hatchHeight: options.hatchHeight || 0.6,
+            periscopeEnabled: options.periscopeEnabled !== false, // true by default
+            periscopeRadius: options.periscopeRadius || 0.1,
+            periscopeVerticalHeight: options.periscopeVerticalHeight || 1.5,
+            periscopeHorizontalLength: options.periscopeHorizontalLength || 0.8,
+            bodyColor: options.bodyColor || 0x4A4A4A, // Dark gray
+            hatchColor: options.hatchColor || 0x2C2C2C, // Darker gray
+            periscopeColor: options.periscopeColor || 0x333333, // Medium gray
+            metalness: options.metalness !== undefined ? options.metalness : 0.8,
+            roughness: options.roughness !== undefined ? options.roughness : 0.3
+        };
+        
+        this.createSubmarineParts();
+    }
+    
+    createSubmarineParts() {
+        // Create the main body (horizontal capsule)
+        this.createBody();
+        
+        // Create the hatch (vertical cylinder on top)
+        this.createHatch();
+        
+        // Create the periscope (L-shaped tube)
+        if (this.params.periscopeEnabled) {
+            this.createPeriscope();
+        }
+        
+        // Add some details (fins/rudders)
+        this.createFins();
+    }
+    
+    createBody() {
+        // Create capsule shape for submarine body using CapsuleGeometry
+        // CapsuleGeometry(radius, length, capSegments, radialSegments)
+        const bodyGeometry = new THREE.CapsuleGeometry(
+            this.params.bodyRadius,
+            this.params.bodyLength,
+            8,
+            16
+        );
+        
+        // Rotate to make it horizontal (along Z-axis)
+        bodyGeometry.rotateZ(Math.PI / 2);
+        
+        const bodyMaterial = new THREE.MeshStandardMaterial({
+            color: this.params.bodyColor,
+            metalness: this.params.metalness,
+            roughness: this.params.roughness
+        });
+        
+        this.body = new THREE.Mesh(bodyGeometry, bodyMaterial);
+        this.add(this.body);
+    }
+    
+    createHatch() {
+        // Create vertical cylinder for the hatch
+        const hatchGeometry = new THREE.CylinderGeometry(
+            this.params.hatchRadius,
+            this.params.hatchRadius,
+            this.params.hatchHeight,
+            16
+        );
+        
+        const hatchMaterial = new THREE.MeshStandardMaterial({
+            color: this.params.hatchColor,
+            metalness: this.params.metalness,
+            roughness: this.params.roughness
+        });
+        
+        this.hatch = new THREE.Mesh(hatchGeometry, hatchMaterial);
+        
+        // Position on top of the body
+        this.hatch.position.y = this.params.bodyRadius + this.params.hatchHeight / 2;
+        this.hatch.position.x = this.params.bodyLength / 4; // Slightly towards the front
+        
+        this.add(this.hatch);
+        
+        // Add a dome/cap on top of the hatch
+        const capGeometry = new THREE.SphereGeometry(
+            this.params.hatchRadius,
+            16,
+            8,
+            0,
+            Math.PI * 2,
+            0,
+            Math.PI / 2
+        );
+        
+        const capMaterial = new THREE.MeshStandardMaterial({
+            color: this.params.hatchColor,
+            metalness: this.params.metalness,
+            roughness: this.params.roughness
+        });
+        
+        this.hatchCap = new THREE.Mesh(capGeometry, capMaterial);
+        this.hatchCap.position.y = this.params.bodyRadius + this.params.hatchHeight;
+        this.hatchCap.position.x = this.params.bodyLength / 4;
+        
+        this.add(this.hatchCap);
+    }
+    
+    createPeriscope() {
+        const periscopeMaterial = new THREE.MeshStandardMaterial({
+            color: this.params.periscopeColor,
+            metalness: this.params.metalness,
+            roughness: this.params.roughness
+        });
+        
+        // Vertical part of the periscope
+        const verticalGeometry = new THREE.CylinderGeometry(
+            this.params.periscopeRadius,
+            this.params.periscopeRadius,
+            this.params.periscopeVerticalHeight,
+            12
+        );
+        
+        this.periscopeVertical = new THREE.Mesh(verticalGeometry, periscopeMaterial);
+        this.periscopeVertical.position.y = this.params.bodyRadius + this.params.hatchHeight + this.params.periscopeVerticalHeight / 2;
+        this.periscopeVertical.position.x = this.params.bodyLength / 4 + this.params.hatchRadius * 0.6;
+        
+        this.add(this.periscopeVertical);
+        
+        // Horizontal part of the periscope (the "L" shape)
+        const horizontalGeometry = new THREE.CylinderGeometry(
+            this.params.periscopeRadius,
+            this.params.periscopeRadius,
+            this.params.periscopeHorizontalLength,
+            12
+        );
+        
+        this.periscopeHorizontal = new THREE.Mesh(horizontalGeometry, periscopeMaterial);
+        this.periscopeHorizontal.rotation.z = Math.PI / 2;
+        this.periscopeHorizontal.position.y = this.params.bodyRadius + this.params.hatchHeight + this.params.periscopeVerticalHeight;
+        this.periscopeHorizontal.position.x = this.params.bodyLength / 4 + this.params.hatchRadius * 0.6 + this.params.periscopeHorizontalLength / 2;
+        
+        this.add(this.periscopeHorizontal);
+        
+        // Add a viewing lens at the end (small sphere)
+        const lensGeometry = new THREE.SphereGeometry(this.params.periscopeRadius * 1.5, 12, 12);
+        const lensMaterial = new THREE.MeshStandardMaterial({
+            color: 0x111111,
+            metalness: 0.9,
+            roughness: 0.1
+        });
+        
+        this.periscopeLens = new THREE.Mesh(lensGeometry, lensMaterial);
+        this.periscopeLens.position.y = this.params.bodyRadius + this.params.hatchHeight + this.params.periscopeVerticalHeight;
+        this.periscopeLens.position.x = this.params.bodyLength / 4 + this.params.hatchRadius * 0.6 + this.params.periscopeHorizontalLength;
+        
+        this.add(this.periscopeLens);
+    }
+    
+    createFins() {
+        const finMaterial = new THREE.MeshStandardMaterial({
+            color: this.params.bodyColor,
+            metalness: this.params.metalness,
+            roughness: this.params.roughness
+        });
+        
+        // Top fin (dorsal)
+        const topFinGeometry = new THREE.BoxGeometry(0.4, 0.6, 0.05);
+        this.topFin = new THREE.Mesh(topFinGeometry, finMaterial);
+        this.topFin.position.y = this.params.bodyRadius;
+        this.topFin.position.x = -this.params.bodyLength / 3;
+        this.add(this.topFin);
+        
+        // Side fins (left and right)
+        const sideFinGeometry = new THREE.BoxGeometry(0.3, 0.05, 0.5);
+        
+        this.leftFin = new THREE.Mesh(sideFinGeometry, finMaterial);
+        this.leftFin.position.x = this.params.bodyLength / 3;
+        this.leftFin.position.z = this.params.bodyRadius;
+        this.add(this.leftFin);
+        
+        this.rightFin = new THREE.Mesh(sideFinGeometry, finMaterial);
+        this.rightFin.position.x = this.params.bodyLength / 3;
+        this.rightFin.position.z = -this.params.bodyRadius;
+        this.add(this.rightFin);
+        
+        // Rear rudder (vertical tail fin)
+        const rudderGeometry = new THREE.BoxGeometry(0.3, 0.8, 0.05);
+        this.rudder = new THREE.Mesh(rudderGeometry, finMaterial);
+        this.rudder.position.x = -this.params.bodyLength / 2 - 0.3;
+        this.add(this.rudder);
+        
+        // Horizontal tail fins
+        const tailFinGeometry = new THREE.BoxGeometry(0.3, 0.05, 0.8);
+        this.tailFin = new THREE.Mesh(tailFinGeometry, finMaterial);
+        this.tailFin.position.x = -this.params.bodyLength / 2 - 0.3;
+        this.add(this.tailFin);
+    }
+}
+
+export { Submarine };

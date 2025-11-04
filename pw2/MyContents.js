@@ -7,6 +7,7 @@ import { Seaweed } from './objects/Seaweed.js';
 import { Terrain } from './objects/Terrain.js';
 import { Rock } from './objects/Rock.js';
 import { RockGroup } from './objects/RockGroup.js';
+import { Submarine } from './objects/Submarine.js';
 
 /**
  *  This class contains the contents of out application
@@ -46,11 +47,11 @@ class MyContents  {
     init() {
        
         // create once 
-        if (this.axis === null) {
+        /*if (this.axis === null) {
             // create and attach the axis to the scene
             this.axis = new MyAxis(this)
             this.app.scene.add(this.axis)
-        }
+        }*/
 
         // add a point light on top of the model
         const pointLight = new THREE.PointLight( 0xffffff, 500, 0 );
@@ -103,6 +104,16 @@ class MyContents  {
         });
         rockCluster2.position.set(4, -4.5, 2);
         this.app.scene.add(rockCluster2);
+
+        // Add submarine at the center of the scene
+        this.submarine = new Submarine({
+            bodyLength: 4.0,
+            bodyRadius: 0.8,
+            periscopeEnabled: true
+        });
+        this.submarine.position.set(0, 0, 0); // Center of the scene
+        // this.submarine.rotation.y = Math.PI / 2;
+        this.app.scene.add(this.submarine);
 
         this.count = 0
 
@@ -165,6 +176,18 @@ class MyContents  {
 
         if (this.fishGroup) {
             this.fishGroup.update();
+        }
+
+        // Update submarine camera to follow the submarine
+        if (this.submarine && this.app.cameras['Submarine']) {
+            const submarineCamera = this.app.cameras['Submarine'];
+            
+            this.submarine.position.copy(submarineCamera.position);
+            
+            const lookAtPoint = new THREE.Vector3();
+            this.submarine.getWorldDirection(lookAtPoint);            
+            lookAtPoint.add(this.submarine.position);
+            submarineCamera.lookAt(lookAtPoint);
         }
     }
 
