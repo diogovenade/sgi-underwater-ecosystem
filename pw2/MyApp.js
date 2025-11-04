@@ -226,6 +226,9 @@ class MyApp  {
      * Updates camera movement for first-person modes
      */
     updateCameraMovement() {
+        // Skip camera movement for Submarine mode - submarine handles its own movement
+        if (this.activeCameraName === 'Submarine') return;
+        
         if (!this.isFirstPersonMode()) return;
 
         const camera = this.activeCamera;
@@ -288,16 +291,6 @@ class MyApp  {
             const direction = this.cameraVelocity.clone();
             direction.applyQuaternion(camera.quaternion);
             camera.position.add(direction);
-
-            // For submarine mode, limit movement to underwater area
-            if (this.activeCameraName === 'Submarine') {
-                camera.position.y = Math.min(camera.position.y, 5); // Keep below water surface
-                camera.position.y = Math.max(camera.position.y, -7); // Don't go too deep (stay within aquarium)
-                
-                // Also limit X and Z movement to stay within aquarium bounds
-                camera.position.x = Math.max(-9, Math.min(9, camera.position.x));
-                camera.position.z = Math.max(-9, Math.min(9, camera.position.z));
-            }
         }
     }
 

@@ -178,11 +178,13 @@ class MyContents  {
             this.fishGroup.update();
         }
 
-        // Update submarine to follow the submarine camera
-        if (this.submarine && this.app.cameras['Submarine']) {
-            const submarineCamera = this.app.cameras['Submarine'];
-            
-            this.submarine.position.copy(submarineCamera.position);
+        if (this.app.activeCameraName !== 'Free-Fly') {
+            this.submarine.updateMovement(
+                this.app.keys,
+                this.app.mouseMovement,
+                this.app.cameraSpeed,
+                this.app.mouseSensitivity
+            );
         }
     }
 

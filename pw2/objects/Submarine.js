@@ -25,24 +25,18 @@ class Submarine extends THREE.Group {
     }
     
     createSubmarineParts() {
-        // Create the main body (horizontal capsule)
         this.createBody();
         
-        // Create the hatch (vertical cylinder on top)
         this.createHatch();
         
-        // Create the periscope (L-shaped tube)
         if (this.params.periscopeEnabled) {
             this.createPeriscope();
         }
         
-        // Add some details (fins/rudders)
         this.createFins();
     }
     
     createBody() {
-        // Create capsule shape for submarine body using CapsuleGeometry
-        // CapsuleGeometry(radius, length, capSegments, radialSegments)
         const bodyGeometry = new THREE.CapsuleGeometry(
             this.params.bodyRadius,
             this.params.bodyLength,
@@ -51,7 +45,7 @@ class Submarine extends THREE.Group {
         );
         
         // Rotate to make it horizontal (along Z-axis)
-        bodyGeometry.rotateZ(Math.PI / 2);
+        bodyGeometry.rotateX(Math.PI / 2);
         
         const bodyMaterial = new THREE.MeshStandardMaterial({
             color: this.params.bodyColor,
@@ -82,7 +76,7 @@ class Submarine extends THREE.Group {
         
         // Position on top of the body
         this.hatch.position.y = this.params.bodyRadius + this.params.hatchHeight / 2;
-        this.hatch.position.x = this.params.bodyLength / 4; // Slightly towards the front
+        this.hatch.position.z = this.params.bodyLength / 4; // Slightly towards the front
         
         this.add(this.hatch);
         
@@ -105,11 +99,12 @@ class Submarine extends THREE.Group {
         
         this.hatchCap = new THREE.Mesh(capGeometry, capMaterial);
         this.hatchCap.position.y = this.params.bodyRadius + this.params.hatchHeight;
-        this.hatchCap.position.x = this.params.bodyLength / 4;
+        this.hatchCap.position.z = this.params.bodyLength / 4;
         
         this.add(this.hatchCap);
     }
     
+    // L
     createPeriscope() {
         const periscopeMaterial = new THREE.MeshStandardMaterial({
             color: this.params.periscopeColor,
@@ -127,7 +122,7 @@ class Submarine extends THREE.Group {
         
         this.periscopeVertical = new THREE.Mesh(verticalGeometry, periscopeMaterial);
         this.periscopeVertical.position.y = this.params.bodyRadius + this.params.hatchHeight + this.params.periscopeVerticalHeight / 2;
-        this.periscopeVertical.position.x = this.params.bodyLength / 4 + this.params.hatchRadius * 0.6;
+        this.periscopeVertical.position.z = this.params.bodyLength / 4 + this.params.hatchRadius * 0.6;
         
         this.add(this.periscopeVertical);
         
@@ -140,9 +135,10 @@ class Submarine extends THREE.Group {
         );
         
         this.periscopeHorizontal = new THREE.Mesh(horizontalGeometry, periscopeMaterial);
-        this.periscopeHorizontal.rotation.z = Math.PI / 2;
+        this.periscopeHorizontal.rotateY(Math.PI / 2);
+        this.periscopeHorizontal.rotateZ(Math.PI / 2);
         this.periscopeHorizontal.position.y = this.params.bodyRadius + this.params.hatchHeight + this.params.periscopeVerticalHeight;
-        this.periscopeHorizontal.position.x = this.params.bodyLength / 4 + this.params.hatchRadius * 0.6 + this.params.periscopeHorizontalLength / 2;
+        this.periscopeHorizontal.position.z = this.params.bodyLength / 4 + this.params.hatchRadius * 0.6 + this.params.periscopeHorizontalLength / 2 - this.params.periscopeRadius;
         
         this.add(this.periscopeHorizontal);
         
@@ -156,7 +152,7 @@ class Submarine extends THREE.Group {
         
         this.periscopeLens = new THREE.Mesh(lensGeometry, lensMaterial);
         this.periscopeLens.position.y = this.params.bodyRadius + this.params.hatchHeight + this.params.periscopeVerticalHeight;
-        this.periscopeLens.position.x = this.params.bodyLength / 4 + this.params.hatchRadius * 0.6 + this.params.periscopeHorizontalLength;
+        this.periscopeLens.position.z = this.params.bodyLength / 4 + this.params.hatchRadius * 0.6 + this.params.periscopeHorizontalLength;
         
         this.add(this.periscopeLens);
     }
@@ -172,33 +168,86 @@ class Submarine extends THREE.Group {
         const topFinGeometry = new THREE.BoxGeometry(0.4, 0.6, 0.05);
         this.topFin = new THREE.Mesh(topFinGeometry, finMaterial);
         this.topFin.position.y = this.params.bodyRadius;
-        this.topFin.position.x = -this.params.bodyLength / 3;
+        this.topFin.position.z = -this.params.bodyLength / 3;
         this.add(this.topFin);
         
         // Side fins (left and right)
         const sideFinGeometry = new THREE.BoxGeometry(0.3, 0.05, 0.5);
         
         this.leftFin = new THREE.Mesh(sideFinGeometry, finMaterial);
-        this.leftFin.position.x = this.params.bodyLength / 3;
-        this.leftFin.position.z = this.params.bodyRadius;
+        this.leftFin.position.z = this.params.bodyLength / 3;
+        this.leftFin.position.x = this.params.bodyRadius;
         this.add(this.leftFin);
         
         this.rightFin = new THREE.Mesh(sideFinGeometry, finMaterial);
-        this.rightFin.position.x = this.params.bodyLength / 3;
-        this.rightFin.position.z = -this.params.bodyRadius;
+        this.rightFin.position.z = this.params.bodyLength / 3;
+        this.rightFin.position.x = -this.params.bodyRadius;
         this.add(this.rightFin);
         
         // Rear rudder (vertical tail fin)
-        const rudderGeometry = new THREE.BoxGeometry(0.3, 0.8, 0.05);
-        this.rudder = new THREE.Mesh(rudderGeometry, finMaterial);
-        this.rudder.position.x = -this.params.bodyLength / 2 - 0.3;
-        this.add(this.rudder);
+        // const rudderGeometry = new THREE.BoxGeometry(0.3, 0.8, 0.05);
+        // this.rudder = new THREE.Mesh(rudderGeometry, finMaterial);
+        // this.rudder.position.x = -this.params.bodyLength / 2 - 0.3;
+        // this.add(this.rudder);
         
-        // Horizontal tail fins
-        const tailFinGeometry = new THREE.BoxGeometry(0.3, 0.05, 0.8);
-        this.tailFin = new THREE.Mesh(tailFinGeometry, finMaterial);
-        this.tailFin.position.x = -this.params.bodyLength / 2 - 0.3;
-        this.add(this.tailFin);
+        // // Horizontal tail fins
+        // const tailFinGeometry = new THREE.BoxGeometry(0.3, 0.05, 0.8);
+        // this.tailFin = new THREE.Mesh(tailFinGeometry, finMaterial);
+        // this.tailFin.position.z = -this.params.bodyLength / 2 - 0.3;
+        // this.add(this.tailFin);
+    }
+
+    updateMovement(keys, mouseMovement, speed = 0.1, mouseSensitivity = 0.002) {
+        // Mouse look - rotate submarine based on mouse movement
+        if (mouseMovement.x !== 0 || mouseMovement.y !== 0) {
+            const euler = new THREE.Euler(0, 0, 0, 'YXZ');
+            euler.setFromQuaternion(this.quaternion);
+
+            euler.y -= mouseMovement.x * mouseSensitivity;
+            euler.x -= mouseMovement.y * mouseSensitivity;
+
+            // Limit vertical rotation
+            euler.x = Math.max(-Math.PI / 2, Math.min(Math.PI / 2, euler.x));
+
+            this.quaternion.setFromEuler(euler);
+        }
+
+        // Keyboard movement
+        const velocity = new THREE.Vector3(0, 0, 0);
+
+        if (keys['KeyW']) {
+            velocity.z -= speed;
+        }
+        if (keys['KeyS']) {
+            velocity.z += speed;
+        }
+        if (keys['KeyA']) {
+            velocity.x -= speed;
+        }
+        if (keys['KeyD']) {
+            velocity.x += speed;
+        }
+        if (keys['Space']) {
+            velocity.y += speed;
+        }
+        if (keys['ShiftLeft'] || keys['ShiftRight']) {
+            velocity.y -= speed;
+        }
+
+        // Apply movement relative to submarine orientation
+        if (velocity.length() > 0) {
+            const direction = velocity.clone();
+            direction.applyQuaternion(this.quaternion);
+            this.position.add(direction);
+
+            // Limit movement to underwater area (within aquarium bounds)
+            this.position.y = Math.min(this.position.y, 5); // Keep below water surface
+            this.position.y = Math.max(this.position.y, -7); // Don't go too deep
+            
+            // Also limit X and Z movement to stay within aquarium bounds
+            this.position.x = Math.max(-9, Math.min(9, this.position.x));
+            this.position.z = Math.max(-9, Math.min(9, this.position.z));
+        }
     }
 }
 
