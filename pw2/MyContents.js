@@ -47,11 +47,11 @@ class MyContents  {
     init() {
        
         // create once 
-        /*if (this.axis === null) {
+        if (this.axis === null) {
             // create and attach the axis to the scene
             this.axis = new MyAxis(this)
             this.app.scene.add(this.axis)
-        }*/
+        }
 
         // add a point light on top of the model
         const pointLight = new THREE.PointLight( 0xffffff, 500, 0 );
@@ -178,16 +178,11 @@ class MyContents  {
             this.fishGroup.update();
         }
 
-        // Update submarine camera to follow the submarine
+        // Update submarine to follow the submarine camera
         if (this.submarine && this.app.cameras['Submarine']) {
             const submarineCamera = this.app.cameras['Submarine'];
             
             this.submarine.position.copy(submarineCamera.position);
-            
-            const lookAtPoint = new THREE.Vector3();
-            this.submarine.getWorldDirection(lookAtPoint);            
-            lookAtPoint.add(this.submarine.position);
-            submarineCamera.lookAt(lookAtPoint);
         }
     }
 

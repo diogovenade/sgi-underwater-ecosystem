@@ -124,7 +124,7 @@ class MyApp  {
         // create a submarine/swim view camera
         const submarineCamera = new THREE.PerspectiveCamera( 90, aspect, 0.1, 100 );
         submarineCamera.position.set(0, 0, 0);
-        // submarineCamera.lookAt(0, 3, 0);
+        submarineCamera.lookAt(3, 0, 0);
         this.cameras['Submarine'] = submarineCamera;
 
         // create fixed aquarium view cameras
@@ -343,6 +343,13 @@ class MyApp  {
                 // Reset mouse movement
                 this.mouseMovement.x = 0;
                 this.mouseMovement.y = 0;
+                
+                // Reset camera orientation to its initial lookAt direction
+                if (this.activeCameraName === 'Submarine') {
+                    this.activeCamera.lookAt(3, 0, 0);
+                } else if (this.activeCameraName === 'Free-Fly') {
+                    this.activeCamera.lookAt(0, 0, 0);
+                }
                 
                 // Focus on the canvas and automatically request pointer lock
                 const canvas = this.renderer.domElement;
