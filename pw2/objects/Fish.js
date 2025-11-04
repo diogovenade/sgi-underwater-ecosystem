@@ -121,13 +121,13 @@ class Fish extends THREE.Group {
 
       if (z > headEnd) {
         // Head region
-        weights = [0, 1, 1.0, 0.0]; // headBone 100%
+        weights = [0, 1, 1.0, 0.0];
       } else if (z > tailEnd) {
         // Mid region
-        weights = [0, 1, 0.5, 0.5]; // 50/50 between head and mid
+        weights = [0, 1, 0.5, 0.5];
       } else {
         // Tail region
-        weights = [1, 2, 0.3, 0.7]; // mostly tailBone
+        weights = [1, 2, 0.3, 0.7];
       }
 
       skinIndices.push(weights[0], weights[1], 0, 0);
@@ -164,7 +164,6 @@ class Fish extends THREE.Group {
     const wave = Math.sin(t) * 0.3;
     const wave2 = Math.sin(t + 1.0) * 0.4;
 
-    // Smooth bending motion
     this.bones[1].rotation.y = wave;
     this.bones[2].rotation.y = wave2;
   };
