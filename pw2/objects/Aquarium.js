@@ -14,7 +14,7 @@ class Aquarium extends THREE.Object3D {
     createAquarium() {
 
         // Create aquarium glass container
-        const aquariumGeometry = new THREE.BoxGeometry(20, 12, 20);
+        const aquariumGeometry = new THREE.BoxGeometry(35, 20, 35);
         const aquariumMaterial = new THREE.MeshPhongMaterial({ 
             color: 0x87CEEB, 
             transparent: true, 

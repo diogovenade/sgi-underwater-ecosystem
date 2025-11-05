@@ -60,7 +60,7 @@ class Terrain extends THREE.Group {
         this.add(this.terrainMesh);
         
         // Position at bottom of scene
-        this.position.y = -5;
+        this.position.y = -9.5;
     }
     
     /**

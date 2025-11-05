@@ -45,7 +45,6 @@ class Corals extends THREE.Object3D {
         };
         
         this.createCorals();
-        this.position.y += 0.8;
     }
 
     applyStochasticRule(symbol) {
@@ -98,7 +97,7 @@ class Corals extends THREE.Object3D {
             0x4682B4,  // Steel blue
             0x00CED1   // Dark turquoise
         ];
-        for (let i = 0; i < 8; i++) {
+        for (let i = 0; i < 15; i++) {
             const lSystemString = this.generateLSystem('B', 4); 
             const coral = this.interpretLSystem(lSystemString, {
                 segmentLength: 0.35,  
@@ -108,9 +107,9 @@ class Corals extends THREE.Object3D {
                 type: 'branching'
             });
             coral.position.set(
-                (Math.random() - 0.5) * 16,
-                -5.5,
-                (Math.random() - 0.5) * 16
+                (Math.random() - 0.5) * 30,
+                -9.5,
+                (Math.random() - 0.5) * 30
             );
             coral.rotation.y = Math.random() * Math.PI * 2;
             this.add(coral);
@@ -133,7 +132,7 @@ class Corals extends THREE.Object3D {
             0x7FFFD4,  // Aquamarine
             0x40E0D0   // Turquoise
         ];
-        for (let i = 0; i < 6; i++) {
+        for (let i = 0; i < 12; i++) {
             const lSystemString = this.generateLSystem('S', 5); 
             const coral = this.interpretLSystem(lSystemString, {
                 segmentLength: 0.30,  
@@ -143,9 +142,9 @@ class Corals extends THREE.Object3D {
                 type: 'staghorn'
             });
             coral.position.set(
-                (Math.random() - 0.5) * 16,
-                -5.5,
-                (Math.random() - 0.5) * 16
+                (Math.random() - 0.5) * 30,
+                -9.5,
+                (Math.random() - 0.5) * 30
             );
             coral.rotation.y = Math.random() * Math.PI * 2;
             this.add(coral);

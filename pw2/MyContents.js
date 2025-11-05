@@ -83,8 +83,8 @@ class MyContents  {
 
         // Add terrain (ocean floor)
         this.terrain = new Terrain({
-            width: 20,
-            depth: 20,
+            width: 35,
+            depth: 35,
             segments: 20,
             heightVariation: 1,
             sandColor: 0xC2B280
@@ -95,14 +95,14 @@ class MyContents  {
             numRocks: 4,
             baseSize: 0.6
         });
-        rockCluster1.position.set(-5, -4.5, -3);
+        rockCluster1.position.set(-5, -9.5, -3);
         this.app.scene.add(rockCluster1);
 
         const rockCluster2 = new RockGroup({
             numRocks: 3,
             baseSize: 0.8
         });
-        rockCluster2.position.set(4, -4.5, 2);
+        rockCluster2.position.set(4, -9.5, 2);
         this.app.scene.add(rockCluster2);
 
         // Add submarine at the center of the scene
