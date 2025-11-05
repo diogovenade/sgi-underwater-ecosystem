@@ -417,7 +417,7 @@ class MyApp  {
     /**
     * the main render function. Called in a requestAnimationFrame loop
     */
-    render () {
+    render (time) {
         this.stats.begin()
         this.updateCameraIfRequired()
 
@@ -426,7 +426,7 @@ class MyApp  {
 
         // update the animation if contents were provided
         if (this.activeCamera !== undefined && this.activeCamera !== null) {
-            this.contents.update()
+            this.contents.update(time)
         }
 
         // required if controls.enableDamping or controls.autoRotate are set to true

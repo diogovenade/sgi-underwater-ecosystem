@@ -54,7 +54,7 @@ class MyContents  {
         }
 
         // add a point light on top of the model
-        const pointLight = new THREE.PointLight( 0xffffff, 500, 0 );
+        const pointLight = new THREE.PointLight( 0xfffff0, 1000, 0 );
         pointLight.position.set( 0, 20, 0 );
         this.app.scene.add( pointLight );
 
@@ -181,6 +181,11 @@ class MyContents  {
         if (this.app.activeCameraName !== 'Free-Fly') {
             this.submarine.updateMovement(this.app.keys);
         }
+    }
+
+    update(time) {
+        this.time = time * 0.001;
+        this.fishGroup.update(this.time)
     }
 
 }
