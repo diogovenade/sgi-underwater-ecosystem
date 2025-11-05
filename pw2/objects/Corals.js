@@ -98,10 +98,14 @@ class Corals extends THREE.Object3D {
             0x00CED1   // Dark turquoise
         ];
         for (let i = 0; i < 15; i++) {
-            const lSystemString = this.generateLSystem('B', 4); 
+            const iterations = 3 + Math.floor(Math.random() * 3); // 3, 4, or 5
+            const segmentLength = 0.25 + Math.random() * 0.30; // 0.25 to 0.55
+            const segmentRadius = 0.08 + Math.random() * 0.04; // 0.08 to 0.12
+            
+            const lSystemString = this.generateLSystem('B', iterations); 
             const coral = this.interpretLSystem(lSystemString, {
-                segmentLength: 0.35,  
-                segmentRadius: 0.10,  
+                segmentLength: segmentLength,  
+                segmentRadius: segmentRadius,  
                 angleVariation: 30,   
                 colors: branchingColors,
                 type: 'branching'
@@ -133,10 +137,15 @@ class Corals extends THREE.Object3D {
             0x40E0D0   // Turquoise
         ];
         for (let i = 0; i < 12; i++) {
-            const lSystemString = this.generateLSystem('S', 5); 
+            // Vary iterations (4-6) and segment length to create different heights
+            const iterations = 4 + Math.floor(Math.random() * 3); // 4, 5, or 6
+            const segmentLength = 0.20 + Math.random() * 0.25; // 0.20 to 0.45
+            const segmentRadius = 0.06 + Math.random() * 0.04; // 0.06 to 0.10
+            
+            const lSystemString = this.generateLSystem('S', iterations); 
             const coral = this.interpretLSystem(lSystemString, {
-                segmentLength: 0.30,  
-                segmentRadius: 0.08,  
+                segmentLength: segmentLength,  
+                segmentRadius: segmentRadius,  
                 angleVariation: 25,   
                 colors: staghornColors,
                 type: 'staghorn'
