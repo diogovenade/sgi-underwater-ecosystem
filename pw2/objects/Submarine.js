@@ -229,7 +229,7 @@ class Submarine extends THREE.Group {
         else if (keys['KeyS']) {
             this.horizontal.speed -= this.horizontal.acceleration;
         }
-        else if (keys['KeyP']) {
+        if (keys['KeyP']) {
             this.vertical.speed += this.vertical.acceleration;
         }
         else if (keys['KeyL']) {

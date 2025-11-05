@@ -170,22 +170,17 @@ class MyContents  {
      * this method is called from the render method of the app
      * 
      */
-    update() {
+    update(time) {
+        this.time = time * 0.001;
+        if (this.fishGroup)
+            this.fishGroup.update(this.time)
+
         this.count += 1
         this.animationTime += 0.016; // ~60fps
-
-        if (this.fishGroup) {
-            this.fishGroup.update();
-        }
 
         if (this.app.activeCameraName !== 'Free-Fly') {
             this.submarine.updateMovement(this.app.keys);
         }
-    }
-
-    update(time) {
-        this.time = time * 0.001;
-        this.fishGroup.update(this.time)
     }
 
 }
