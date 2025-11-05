@@ -4,28 +4,7 @@ class Fish extends THREE.Group {
   constructor(options = {}) {
     super();
 
-    this.bounceOut = (t) => {
-      const n1 = 7.5625;
-      const d1 = 2.75;
-      if (t < 1 / d1) return n1 * t * t;
-      if (t < 2 / d1) return n1 * (t -= 1.5 / d1) * t + 0.75;
-      if (t < 2.5 / d1) return n1 * (t -= 2.25 / d1) * t + 0.9375;
-      return n1 * (t -= 2.625 / d1) * t + 0.984375;
-    };
-
-    this.easingFunctions = {
-      none: (t) => 1,
-      linear: (t) => t,
-      sineInOut: (t) => -0.5 * (Math.cos(Math.PI * t) - 1),
-      elasticOut: (t) => {
-        if (t === 0 || t === 1) return t;
-        const c4 = (2 * Math.PI) / 3;
-        return Math.pow(2, -10 * t) * Math.sin((t * 10 - 0.75) * c4) + 1;
-      },
-      bounceIn: (t) => 1 - this.bounceOut(1 - t),
-      stairStep: (t) => Math.floor(t * 6) / 6,
-      spike: (t) => t <= 0.5 ? 2 * t : 2 * (1 - t),
-    };
+    this.keyframes = []
 
     this.params = {
       headLength: options.headLength || 0.6,
@@ -38,11 +17,6 @@ class Fish extends THREE.Group {
     };
 
     this.createSkinnedFish();
-
-    const keys = Object.keys(this.easingFunctions);
-    const randomKey = keys[Math.floor(Math.random() * keys.length)];
-
-    this.easingFunc = this.easingFunctions[randomKey];
   }
 
   createSkinnedFish() {
@@ -159,14 +133,59 @@ class Fish extends THREE.Group {
     this.add(skinnedMesh);
   }
 
-  animateSkeleton(time) {
-    const t = time * 2.0;
+  animateSkeleton(t) {
     const wave = Math.sin(t) * 0.3;
     const wave2 = Math.sin(t + 1.0) * 0.4;
 
     this.bones[1].rotation.y = wave;
     this.bones[2].rotation.y = wave2;
   };
+
+  addKeyframe(time, position) {
+    if (!this.keyframes) this.keyframes = [];
+    this.keyframes.push({ time, position: new THREE.Vector3(...position) });
+    this.keyframes.sort((a, b) => a.time - b.time);
+  }
+
+  animateWithKeyframe(time) {
+    if (!this.keyframes || this.keyframes.length < 2) return;
+
+    const duration = this.keyframes[this.keyframes.length - 1].time;
+    const t = time % duration;
+
+    let kf1 = this.keyframes[0];
+    let kf2 = this.keyframes[this.keyframes.length - 1];
+
+    for (let i = 0; i < this.keyframes.length - 1; i++) {
+      const a = this.keyframes[i];
+      const b = this.keyframes[i + 1];
+      if (t >= a.time && t <= b.time) {
+        kf1 = a;
+        kf2 = b;
+        break;
+      }
+    }
+
+    // Interpolate between positions
+    const localT = (t - kf1.time) / (kf2.time - kf1.time);
+    const newPos = new THREE.Vector3().lerpVectors(kf1.position, kf2.position, localT);
+    this.position.copy(newPos);
+
+    // Orient the fish in its movement direction
+    const direction = new THREE.Vector3().subVectors(kf2.position, kf1.position);
+    if (direction.lengthSq() > 0) {
+      direction.normalize();
+      const targetQuat = new THREE.Quaternion().setFromUnitVectors(
+        new THREE.Vector3(0, 0, 1),
+        direction
+      );
+      this.quaternion.slerp(targetQuat, 0.02);
+    }
+  }
+
+
+
+
 
 }
 
