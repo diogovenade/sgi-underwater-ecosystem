@@ -22,9 +22,18 @@ class Submarine extends THREE.Group {
         };
         
         this.createSubmarineParts();
-        this.speed = 0;
-        this.speedLimit = 0.15;
-        this.acceleration = 0.01;
+        
+        // for movement
+        this.horizontal = {
+            speed: 0,
+            speedLimit: 0.15,
+            acceleration: 0.01
+        };
+        this.vertical = {
+            speed: 0,
+            speedLimit: 0.1,
+            acceleration: 0.01
+        };
     }
     
     createSubmarineParts() {
@@ -207,7 +216,7 @@ class Submarine extends THREE.Group {
         if (keys['KeyA']) {
             this.rotation.y += rotationSpeed; // Rotate left
         }
-        if (keys['KeyD']) {
+        else if (keys['KeyD']) {
             this.rotation.y -= rotationSpeed; // Rotate right
         }
 
@@ -215,17 +224,20 @@ class Submarine extends THREE.Group {
         const displacement = new THREE.Vector3(0, 0, 0);
 
         if (keys['KeyW']) {
-            this.speed += this.acceleration;
+            this.horizontal.speed += this.horizontal.acceleration;
         }
         else if (keys['KeyS']) {
-            this.speed -= this.acceleration;
+            this.horizontal.speed -= this.horizontal.acceleration;
         }
         else if (keys['KeyP']) {
+            this.vertical.speed += this.vertical.acceleration;
         }
         else if (keys['KeyL']) {
+            this.vertical.speed -= this.vertical.acceleration;
         }
 
-        displacement.z -= this.speed;
+        displacement.z -= this.horizontal.speed;
+        displacement.y += this.vertical.speed;
         
         if (displacement.length() > 0) {
             const direction = displacement.clone();
@@ -233,19 +245,25 @@ class Submarine extends THREE.Group {
             this.position.add(direction);
 
             // Limit movement to underwater area (within aquarium bounds)
-            this.position.y = Math.min(this.position.y, 5); // Keep below water surface
-            this.position.y = Math.max(this.position.y, -7); // Don't go too deep
+            this.position.y = Math.min(this.position.y, 8); // Keep below water surface
+            this.position.y = Math.max(this.position.y, -9); // Don't go too deep (above terrain at -9.5)
             
-            // Also limit X and Z movement to stay within aquarium bounds
-            this.position.x = Math.max(-9, Math.min(9, this.position.x));
-            this.position.z = Math.max(-9, Math.min(9, this.position.z));
+            // Also limit X and Z movement to stay within aquarium bounds (35x35)
+            this.position.x = Math.max(-16, Math.min(16, this.position.x));
+            this.position.z = Math.max(-16, Math.min(16, this.position.z));
         }
 
-        if (this.speed > 0) {
-            this.speed = Math.min(this.speed, this.speedLimit);
+        if (this.horizontal.speed > 0) {
+            this.horizontal.speed = Math.min(this.horizontal.speed, this.horizontal.speedLimit);
         }
         else {
-            this.speed = Math.max(this.speed, -this.speedLimit);
+            this.horizontal.speed = Math.max(this.horizontal.speed, -this.horizontal.speedLimit);
+        }
+        if (this.vertical.speed > 0) {
+            this.vertical.speed = Math.min(this.vertical.speed, this.vertical.speedLimit);
+        }
+        else {
+            this.vertical.speed = Math.max(this.vertical.speed, -this.vertical.speedLimit);
         }
     }
 }
