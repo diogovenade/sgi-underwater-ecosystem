@@ -32,7 +32,7 @@ class FishGroup extends THREE.Object3D {
      * Creates animated fish with LOD
      */
     createFish() {
-        for (let i = 0; i < 15; i++) {
+        for (let i = 0; i < 30; i++) {
             const fishLOD = new THREE.LOD();
             
             const fishOptions = {
@@ -59,9 +59,9 @@ class FishGroup extends THREE.Object3D {
 
             // Set random position and movement properties
             fishLOD.position.set(
-                (Math.random() - 0.5) * 18,
-                -4 + Math.random() * 8,
-                (Math.random() - 0.5) * 18
+                (Math.random() - 0.5) * 32,
+                -8 + Math.random() * 14,
+                (Math.random() - 0.5) * 32
             );
             
             fishLOD.userData = {
