@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { MyAxis } from './MyAxis.js';
 import { Aquarium } from './objects/Aquarium.js';
 import { Corals } from './objects/Corals.js';
+import { TallCorals } from './objects/TallCorals.js';
 import { FishGroup } from './objects/FishGroup.js';
 import { Seaweed } from './objects/Seaweed.js';
 import { Terrain } from './objects/Terrain.js';
@@ -74,6 +75,9 @@ class MyContents  {
 
         this.corals = new Corals(this);
         this.app.scene.add(this.corals);
+
+        this.tallCorals = new TallCorals(this);
+        this.app.scene.add(this.tallCorals);
 
         this.fishGroup = new FishGroup(this);
         this.app.scene.add(this.fishGroup);

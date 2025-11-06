@@ -57,27 +57,6 @@ class MyGuiInterface  {
         cameraFolder.add(this.app.activeCamera.position, 'y', -20, 20).name("y coord")
         cameraFolder.add(this.app.activeCamera.position, 'z', -20, 20).name("z coord")
         cameraFolder.open()
-
-        // Aquarium controls
-        // const aquariumFolder = this.datgui.addFolder('Aquarium')
-        // aquariumFolder.add(this.contents, 'aquariumEnabled').name("show aquarium").onChange(() => {
-        //     this.contents.toggleAquarium();
-        // });
-        // aquariumFolder.open()
-
-        // Add instructions panel
-        const instructionsFolder = this.datgui.addFolder('Controls Info')
-        const instructions = {
-            'Free-Fly & Submarine': 'WASD: Move, Space: Up, Shift: Down, Mouse: Look around',
-            'Click to lock cursor': 'In Free-Fly/Submarine modes'
-        };
-        
-        for (const [key, value] of Object.entries(instructions)) {
-            const dummy = {};
-            dummy[key] = value;
-            instructionsFolder.add(dummy, key).name('').listen();
-        }
-        instructionsFolder.open()
     }
 }
 
