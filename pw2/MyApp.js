@@ -339,7 +339,7 @@ class MyApp  {
                 
                 // Reset camera orientation to its initial lookAt direction
                 if (this.activeCameraName === 'Submarine') {
-                    this.activeCamera.lookAt(3, 0, 0);
+                    console.log('Submarine camera activated - will follow submarine');
                 } else if (this.activeCameraName === 'Free-Fly') {
                     this.activeCamera.lookAt(0, 0, 0);
                 }

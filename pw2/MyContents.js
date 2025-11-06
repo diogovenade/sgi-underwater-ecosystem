@@ -176,14 +176,41 @@ class MyContents  {
      */
     update(time) {
         this.time = time * 0.001;
-        if (this.fishGroup)
+        if (this.fishGroup) {
             this.fishGroup.update(this.time)
+        }
 
         this.count += 1
         this.animationTime += 0.016; // ~60fps
 
         if (this.app.activeCameraName !== 'Free-Fly') {
             this.submarine.updateMovement(this.app.keys);
+        }
+
+        if (this.app.activeCameraName === 'Submarine') {
+            this.updateSubmarineCamera();
+        }
+    }
+
+    /**
+     * Updates the submarine camera to follow the submarine as a first-person view
+     */
+    updateSubmarineCamera() {
+        const submarineCamera = this.app.cameras['Submarine'];
+        
+        if (submarineCamera && this.submarine) {
+            const submarineWorldPosition = new THREE.Vector3();
+            const submarineWorldQuaternion = new THREE.Quaternion();
+            
+            this.submarine.getWorldPosition(submarineWorldPosition);
+            this.submarine.getWorldQuaternion(submarineWorldQuaternion);
+            
+            // Position camera slightly forward and up from center
+            const cameraOffset = new THREE.Vector3(0, 0.3, 1.5); // random offset from submarine center
+            cameraOffset.applyQuaternion(submarineWorldQuaternion);
+            
+            submarineCamera.position.copy(submarineWorldPosition).add(cameraOffset);
+            submarineCamera.quaternion.copy(submarineWorldQuaternion);
         }
     }
 
