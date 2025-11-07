@@ -79,6 +79,9 @@ class MyContents  {
         this.tallCorals = new TallCorals(this);
         this.app.scene.add(this.tallCorals);
 
+        this.seaweeds = new Seaweed(this);
+        this.app.scene.add(this.seaweeds);
+
         this.fishGroup = new FishGroup(this);
         this.app.scene.add(this.fishGroup);
 
@@ -109,13 +112,12 @@ class MyContents  {
         rockCluster2.position.set(4, -9.5, 2);
         this.app.scene.add(rockCluster2);
 
-        // Add submarine at the center of the scene
         this.submarine = new Submarine({
             bodyLength: 4.0,
             bodyRadius: 0.8,
             periscopeEnabled: true
         });
-        this.submarine.position.set(0, 0, 0); // Center of the scene
+        this.submarine.position.set(0, 0, 0); 
         // this.submarine.rotation.y = Math.PI / 2;
         this.app.scene.add(this.submarine);
 
@@ -178,6 +180,10 @@ class MyContents  {
         this.time = time * 0.001;
         if (this.fishGroup) {
             this.fishGroup.update(this.time)
+        }
+
+        if (this.seaweeds) {
+            this.seaweeds.update(this.time);
         }
 
         this.count += 1

@@ -1,37 +1,69 @@
 import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 
 class Seaweed extends THREE.Object3D {
 
     constructor(contents) {
         super();
         this.contents = contents;
+        this.seaweedMeshes = [];
+        this.loader = new GLTFLoader();
         this.createSeaweed();
     }
 
     /**
-     * Creates seaweed decorations
+     * Loads and creates seaweed instances from GLB model
      */
     createSeaweed() {
-        for (let i = 0; i < 10; i++) {
-            const seaweedGroup = new THREE.Group();
-            
-            for (let j = 0; j < 3; j++) {
-                const seaweedGeometry = new THREE.CylinderGeometry(0.05, 0.1, 2 + Math.random());
-                const seaweedMaterial = new THREE.MeshPhongMaterial({ color: 0x228B22 });
-                const seaweed = new THREE.Mesh(seaweedGeometry, seaweedMaterial);
-                seaweed.position.y = 1 + j * 0.5;
-                seaweed.position.x = (Math.random() - 0.5) * 0.5;
-                seaweedGroup.add(seaweed);
+        this.loader.load(
+            'blender/seaweed.glb',
+            (gltf) => {
+                // Create multiple instances of the seaweed
+                for (let i = 0; i < 8; i++) {
+                    const seaweedClone = gltf.scene.clone();
+                    
+                    const baseY = -9.5;
+                    seaweedClone.position.set(
+                        (Math.random() - 0.5) * 32,
+                        baseY,
+                        (Math.random() - 0.5) * 32
+                    );
+                    
+                    // Random rotation for variety
+                    seaweedClone.rotation.y = Math.random() * Math.PI * 2;
+                    
+                    // Store animation data
+                    const seaweedData = {
+                        mesh: seaweedClone,
+                        offset: Math.random() * Math.PI * 2,
+                        speed: 0.5 + Math.random() * 0.5,
+                        baseY: baseY
+                    };
+                    
+                    this.seaweedMeshes.push(seaweedData);
+                    this.add(seaweedClone);
+                }
+            },
+            (progress) => {
+                console.log('Loading seaweed model:', (progress.loaded / progress.total * 100) + '%');
+            },
+            (error) => {
+                console.error('Error loading seaweed model:', error);
             }
+        );
+    }
+
+    /**
+     * Updates seaweed animation with gentle swaying
+     * @param {number} time - Current time in seconds
+     */
+    update(time) {
+        this.seaweedMeshes.forEach(seaweedData => {
+            const { mesh, baseY, offset } = seaweedData;
             
-            seaweedGroup.position.set(
-                (Math.random() - 0.5) * 16,
-                -6,
-                (Math.random() - 0.5) * 16
-            );
-            
-            this.add(seaweedGroup);
-        }
+            // Gentle vertical sway
+            mesh.position.y = baseY + Math.sin(time * 0.5 + offset) * 0.005;
+        });
     }
 
 }
