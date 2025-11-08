@@ -43,7 +43,7 @@ class MyContents  {
 
         this.fishGroupProperties = {
             worldSize: this.worldSize, // used for boids algorithm
-            numberFish: 15
+            numberFish: 20
         };
     }
 

@@ -26,11 +26,13 @@ class Fish extends THREE.Group {
         (Math.random() - 0.5) * mainProperties.worldSize * 0.5,
         (Math.random() - 0.5) * mainProperties.worldSize
       );
+
+      this.velocity = new THREE.Vector3(Math.random() * 2 - 1, Math.random() * 2 - 1, Math.random() * 2 - 1);
+      this.velocity.setLength(Math.random() * (4 - 2) + 2); // random speed between 2 and 4
+      this.acceleration = new THREE.Vector3(0,0,0);
     }
 
-    this.velocity = new THREE.Vector3(Math.random() * 2 - 1, Math.random() * 2 - 1, Math.random() * 2 - 1);
-    this.velocity.setLength(Math.random() * (4 - 2) + 2);
-    this.acceleration = new THREE.Vector3(0,0,0);
+
 
     this.createSkinnedFish();
   }
@@ -229,17 +231,17 @@ class Fish extends THREE.Group {
   
     if (total > 0) {
       // the average direction of the neighbors' velocities
-      alignment.setLength(Math.min(this.boidProperties.moveSpeed, this.boidProperties.alignment));
+      alignment.setLength(this.boidProperties.alignment);
 
       // the average position of neighbors
       cohesion.divideScalar(total);
       // the direction from current position to average
       cohesion.sub(this.position);
       // an acceleration with that direction
-      cohesion.setLength(Math.min(this.boidProperties.moveSpeed, this.boidProperties.cohesion)); 
+      cohesion.setLength(this.boidProperties.cohesion); 
 
       // and average direction of the repulsion from neighbors
-      separation.setLength(Math.min(this.boidProperties.moveSpeed,  this.boidProperties.separation));
+      separation.setLength(this.boidProperties.separation);
 
       this.acceleration.add(alignment);
       this.acceleration.add(cohesion);
@@ -249,7 +251,7 @@ class Fish extends THREE.Group {
     // boundary avoidance
     let boundavoid = new THREE.Vector3(0, 0, 0);
 
-    const limit=this.mainProperties.worldSize-2;
+    const limit = this.mainProperties.worldSize - 8;
     if (this.position.x <= -limit) boundavoid.setX(1);
     if (this.position.x >= limit) boundavoid.setX(-1);
 
@@ -259,7 +261,7 @@ class Fish extends THREE.Group {
     if (this.position.z <= -limit) boundavoid.setZ(1);
     if (this.position.z >= limit) boundavoid.setZ(-1);
 
-    boundavoid.setLength(Math.min(1,this.boidProperties.moveSpeed));
+    boundavoid.setLength(this.boidProperties.moveSpeed);
 
     this.acceleration.add(boundavoid);
 
@@ -274,8 +276,12 @@ class Fish extends THREE.Group {
     
     // Orient the fish in its movement direction
     if (this.velocity.lengthSq() > 0) {
-      let dir = this.position.clone().add(this.velocity);
-      this.lookAt(dir);
+      const direction = this.velocity.clone().normalize();
+      const targetQuat = new THREE.Quaternion().setFromUnitVectors(
+        new THREE.Vector3(0, 0, 1),
+        direction
+      );
+      this.quaternion.slerp(targetQuat, 0.1);
     }
   }
 }

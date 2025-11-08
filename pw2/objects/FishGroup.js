@@ -16,7 +16,7 @@ class FishGroup extends THREE.Object3D {
       separation: 2,
       alignment: 2,
       moveSpeed: 5,
-      awareness: 25,
+      awareness: 4
     }
 
     this.createFish();
@@ -139,7 +139,7 @@ class FishGroup extends THREE.Object3D {
         detailedFishes[i].flock(detailedFishes);
 
       for (let i = 0; i < detailedFishes.length; i++) {
-        detailedFishes[i].updateBoid(delta * 10);
+        detailedFishes[i].updateBoid(delta);
         detailedFishes[i].animateSkeleton((this.animationTime || 0) + delta);
       }  
 
