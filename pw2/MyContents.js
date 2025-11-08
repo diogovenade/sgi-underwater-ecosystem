@@ -4,9 +4,7 @@ import { Aquarium } from './objects/Aquarium.js';
 import { Corals } from './objects/Corals.js';
 import { TallCorals } from './objects/TallCorals.js';
 import { FishGroup } from './objects/FishGroup.js';
-import { Seaweed } from './objects/Seaweed.js';
 import { Terrain } from './objects/Terrain.js';
-import { Rock } from './objects/Rock.js';
 import { RockGroup } from './objects/RockGroup.js';
 import { Submarine } from './objects/Submarine.js';
 
@@ -22,6 +20,8 @@ class MyContents  {
     constructor(app) {
         this.app = app
         this.axis = null
+
+        this.worldSize = 20;
 
         // plane related attributes
         this.diffusePlaneColor = "#00ffff"
@@ -39,6 +39,12 @@ class MyContents  {
         // aquarium related attributes
         this.aquariumEnabled = true;
         this.animationTime = 0;
+        this.aquariumDimensions = {x: this.worldSize * 2, y: this.worldSize, z: this.worldSize * 2};
+
+        this.fishGroupProperties = {
+            worldSize: this.worldSize, // used for boids algorithm
+            numberFish: 15
+        };
     }
 
     
@@ -69,7 +75,7 @@ class MyContents  {
         this.app.scene.add( ambientLight );
 
         // Create aquarium environment
-        this.aquarium = new Aquarium(this);
+        this.aquarium = new Aquarium(this.aquariumDimensions);
         this.app.scene.add(this.aquarium);
         this.app.scene.fog = this.aquarium.fog;
 
@@ -79,7 +85,7 @@ class MyContents  {
         this.tallCorals = new TallCorals(this);
         this.app.scene.add(this.tallCorals);
 
-        this.fishGroup = new FishGroup(this);
+        this.fishGroup = new FishGroup(this.fishGroupProperties, true, this.app.activeCamera);
         this.app.scene.add(this.fishGroup);
 
         // this.seaweed = new Seaweed(this);
@@ -175,9 +181,13 @@ class MyContents  {
      * 
      */
     update(time) {
+        const delta = this.lastTime ? (time - this.lastTime) * 0.001 : 0.016;
+        this.lastTime = time;
+
+
         this.time = time * 0.001;
         if (this.fishGroup) {
-            this.fishGroup.update(this.time)
+            this.fishGroup.update(delta)
         }
 
         this.count += 1

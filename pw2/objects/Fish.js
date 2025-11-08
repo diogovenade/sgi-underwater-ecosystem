@@ -1,20 +1,36 @@
 import * as THREE from 'three';
 
 class Fish extends THREE.Group {
-  constructor(options = {}) {
+  constructor(properties = {}, boids, mainProperties, boidProperties) {
     super();
 
     this.keyframes = []
 
     this.params = {
-      headLength: options.headLength || 0.6,
-      headWidth: options.headWidth || 0.5,
-      bodyLength: options.bodyLength || 1.2,
-      bodyWidth: options.bodyWidth || 0.4,
-      tailLength: options.tailLength || 0.8,
-      tailWidth: options.tailWidth || 0.6,
-      bodyColor: options.bodyColor || 0xFF6347,
+      headLength: properties.headLength || 0.6,
+      headWidth: properties.headWidth || 0.5,
+      bodyLength: properties.bodyLength || 1.2,
+      bodyWidth: properties.bodyWidth || 0.4,
+      tailLength: properties.tailLength || 0.8,
+      tailWidth: properties.tailWidth || 0.6,
+      bodyColor: properties.bodyColor || 0xFF6347,
     };
+
+    this.boids = boids; // flag
+    this.mainProperties = mainProperties;
+    this.boidProperties = boidProperties;
+
+    if (boids) {
+      this.position.set(
+        (Math.random() - 0.5) * mainProperties.worldSize,
+        (Math.random() - 0.5) * mainProperties.worldSize * 0.5,
+        (Math.random() - 0.5) * mainProperties.worldSize
+      );
+    }
+
+    this.velocity = new THREE.Vector3(Math.random() * 2 - 1, Math.random() * 2 - 1, Math.random() * 2 - 1);
+    this.velocity.setLength(Math.random() * (4 - 2) + 2);
+    this.acceleration = new THREE.Vector3(0,0,0);
 
     this.createSkinnedFish();
   }
@@ -183,10 +199,85 @@ class Fish extends THREE.Group {
     }
   }
 
+  viewingAngle(other) {
+    let rads = this.position.angleTo(other);
+    // return true if other boid position is within our viewing angle
+    return rads < 3.927 || rads > 5.4978;
+  }
 
+  flock(fishes) {
+    //by adding all the forces together, we can simulate all of them at the same time (just like physics in real life)
+    let alignment = new THREE.Vector3(0, 0, 0);
+    let cohesion = new THREE.Vector3(0, 0, 0);
+    let separation = new THREE.Vector3(0, 0, 0);
 
+    let total = 0; //number of boids we've sampled
+    //loop through every nearby boid and set your own direction to the average of everyone elses
+    for (let other of fishes) {
+      let distance = this.position.distanceTo(other.position);
 
+      if (other != this && distance > 0 && distance < this.boidProperties.awareness && this.viewingAngle(other.position)) {
+        {
+          alignment.add(other.velocity);
+          cohesion.add(other.position);
+          separation.addScaledVector(this.position.clone().sub(other.position),1/distance);
 
+          total++;
+        }
+      }
+    }
+  
+    if (total > 0) {
+      // the average direction of the neighbors' velocities
+      alignment.setLength(Math.min(this.boidProperties.moveSpeed, this.boidProperties.alignment));
+
+      // the average position of neighbors
+      cohesion.divideScalar(total);
+      // the direction from current position to average
+      cohesion.sub(this.position);
+      // an acceleration with that direction
+      cohesion.setLength(Math.min(this.boidProperties.moveSpeed, this.boidProperties.cohesion)); 
+
+      // and average direction of the repulsion from neighbors
+      separation.setLength(Math.min(this.boidProperties.moveSpeed,  this.boidProperties.separation));
+
+      this.acceleration.add(alignment);
+      this.acceleration.add(cohesion);
+      this.acceleration.add(separation);
+    }
+
+    // boundary avoidance
+    let boundavoid = new THREE.Vector3(0, 0, 0);
+
+    const limit=this.mainProperties.worldSize-2;
+    if (this.position.x <= -limit) boundavoid.setX(1);
+    if (this.position.x >= limit) boundavoid.setX(-1);
+
+    if (this.position.y <= -limit * 0.5) boundavoid.setY(1);
+    if (this.position.y >= limit * 0.5) boundavoid.setY(-1);
+
+    if (this.position.z <= -limit) boundavoid.setZ(1);
+    if (this.position.z >= limit) boundavoid.setZ(-1);
+
+    boundavoid.setLength(Math.min(1,this.boidProperties.moveSpeed));
+
+    this.acceleration.add(boundavoid);
+
+  }
+
+  updateBoid(delta) {
+    this.position.addScaledVector(this.velocity, delta); //update reference position
+    this.velocity.add(this.acceleration);
+    this.velocity.clampLength(-this.boidProperties.moveSpeed, this.boidProperties.moveSpeed); //clamp the length of the vector so it doesn't get faster than the movespeed
+    
+    this.acceleration.set(0, 0, 0); //reset acceleration
+    
+    // Orient the fish in its movement direction
+    if (this.velocity.lengthSq() > 0) {
+      let dir = this.position.clone().add(this.velocity);
+      this.lookAt(dir);
+    }
+  }
 }
 
 export { Fish };

@@ -2,9 +2,9 @@ import * as THREE from 'three';
 
 class Aquarium extends THREE.Object3D {
 
-    constructor(contents) {
+    constructor(dimensions) {
         super();
-        this.contents = contents;
+        this.dimensions = dimensions;
         this.createAquarium();
     }
 
@@ -14,7 +14,7 @@ class Aquarium extends THREE.Object3D {
     createAquarium() {
 
         // Create aquarium glass container
-        const aquariumGeometry = new THREE.BoxGeometry(35, 20, 35);
+        const aquariumGeometry = new THREE.BoxGeometry(this.dimensions.x, this.dimensions.y, this.dimensions.z);
         const aquariumMaterial = new THREE.MeshPhongMaterial({ 
             color: 0x87CEEB, 
             transparent: true, 
