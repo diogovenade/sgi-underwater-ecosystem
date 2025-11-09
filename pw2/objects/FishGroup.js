@@ -15,7 +15,7 @@ class FishGroup extends THREE.Object3D {
       cohesion: 2,
       separation: 2,
       alignment: 2,
-      moveSpeed: 5,
+      maxSpeed: 5,
       awareness: 4
     }
 

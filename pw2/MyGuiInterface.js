@@ -62,26 +62,26 @@ class MyGuiInterface  {
     
         const boidProps = this.contents.fishGroup.boidProperties;
             
-        flockingFolder.add(boidProps, 'cohesion', 0, 5, 1)
+        flockingFolder.add(boidProps, 'cohesion', 0, 3, 1)
             .name('Cohesion')
             .onChange((value) => {
                 this.contents.fishGroup.boidProperties.cohesion = value;
             });
         
-        flockingFolder.add(boidProps, 'separation', 0, 5, 1)
+        flockingFolder.add(boidProps, 'separation', 0, 3, 1)
             .name('Separation')
             .onChange((value) => {
                 this.contents.fishGroup.boidProperties.separation = value;
             });
         
-        flockingFolder.add(boidProps, 'alignment', 0, 5, 1)
+        flockingFolder.add(boidProps, 'alignment', 0, 3, 1)
             .name('Alignment')
             .onChange((value) => {
                 this.contents.fishGroup.boidProperties.alignment = value;
             });
         
-        flockingFolder.add(boidProps, 'moveSpeed', 2, 10, 1)
-            .name('Move Speed')
+        flockingFolder.add(boidProps, 'maxSpeed', 2, 10, 1)
+            .name('Max Speed')
             .onChange((value) => {
                 this.contents.fishGroup.boidProperties.moveSpeed = value;
             });

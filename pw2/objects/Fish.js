@@ -241,6 +241,7 @@ class Fish extends THREE.Group {
   
     if (total > 0) {
       // the average direction of the neighbors' velocities
+      alignment.divideScalar(total);
       alignment.setLength(this.boidProperties.alignment);
 
       // the average position of neighbors
@@ -271,7 +272,7 @@ class Fish extends THREE.Group {
     if (this.position.z <= -limit) boundavoid.setZ(1);
     if (this.position.z >= limit) boundavoid.setZ(-1);
 
-    boundavoid.setLength(this.boidProperties.moveSpeed);
+    boundavoid.setLength(this.boidProperties.maxSpeed);
 
     this.acceleration.add(boundavoid);
 
@@ -280,7 +281,7 @@ class Fish extends THREE.Group {
   updateBoid(delta) {
     this.position.addScaledVector(this.velocity, delta); //update reference position
     this.velocity.add(this.acceleration);
-    this.velocity.clampLength(2, this.boidProperties.moveSpeed); //clamp the length of the vector so it doesn't get faster than the movespeed
+    this.velocity.clampLength(2, this.boidProperties.maxSpeed); //clamp the length of the vector so it doesn't get faster than the maxSpeed
     
     this.acceleration.set(0, 0, 0); //reset acceleration
     
