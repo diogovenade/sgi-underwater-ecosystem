@@ -57,6 +57,42 @@ class MyGuiInterface  {
         cameraFolder.add(this.app.activeCamera.position, 'y', -20, 20).name("y coord")
         cameraFolder.add(this.app.activeCamera.position, 'z', -20, 20).name("z coord")
         cameraFolder.open()
+
+        const flockingFolder = this.datgui.addFolder('Flocking Parameters');
+    
+        const boidProps = this.contents.fishGroup.boidProperties;
+            
+        flockingFolder.add(boidProps, 'cohesion', 0, 5, 1)
+            .name('Cohesion')
+            .onChange((value) => {
+                this.contents.fishGroup.boidProperties.cohesion = value;
+            });
+        
+        flockingFolder.add(boidProps, 'separation', 0, 5, 1)
+            .name('Separation')
+            .onChange((value) => {
+                this.contents.fishGroup.boidProperties.separation = value;
+            });
+        
+        flockingFolder.add(boidProps, 'alignment', 0, 5, 1)
+            .name('Alignment')
+            .onChange((value) => {
+                this.contents.fishGroup.boidProperties.alignment = value;
+            });
+        
+        flockingFolder.add(boidProps, 'moveSpeed', 2, 10, 1)
+            .name('Move Speed')
+            .onChange((value) => {
+                this.contents.fishGroup.boidProperties.moveSpeed = value;
+            });
+        
+        flockingFolder.add(boidProps, 'awareness', 1, 20, 1)
+            .name('Awareness Range')
+            .onChange((value) => {
+                this.contents.fishGroup.boidProperties.awareness = value;
+            });
+        
+        flockingFolder.open();
     }
 }
 

@@ -135,6 +135,10 @@ class FishGroup extends THREE.Object3D {
     } else {
       const detailedFishes = this.fishArray.map(fishLOD => fishLOD.userData.detailedFish);
 
+      for (let i = 0; i < detailedFishes.length; i++) {
+          detailedFishes[i].boidProperties = this.boidProperties;
+      }
+
       for (let i = 0; i < detailedFishes.length; i++)
         detailedFishes[i].flock(detailedFishes);
 

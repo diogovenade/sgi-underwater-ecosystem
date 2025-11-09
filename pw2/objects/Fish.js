@@ -280,7 +280,7 @@ class Fish extends THREE.Group {
   updateBoid(delta) {
     this.position.addScaledVector(this.velocity, delta); //update reference position
     this.velocity.add(this.acceleration);
-    this.velocity.clampLength(-this.boidProperties.moveSpeed, this.boidProperties.moveSpeed); //clamp the length of the vector so it doesn't get faster than the movespeed
+    this.velocity.clampLength(2, this.boidProperties.moveSpeed); //clamp the length of the vector so it doesn't get faster than the movespeed
     
     this.acceleration.set(0, 0, 0); //reset acceleration
     
