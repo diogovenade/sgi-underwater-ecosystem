@@ -202,9 +202,19 @@ class Fish extends THREE.Group {
   }
 
   viewingAngle(other) {
-    let rads = this.position.angleTo(other);
-    // return true if other boid position is within our viewing angle
-    return rads < 3.927 || rads > 5.4978;
+    // direction vector from this fish to the other
+    const direction = new THREE.Vector3().subVectors(other, this.position).normalize();
+    
+    // fish's forward direction (assuming it faces along positive Z-axis)
+    const forward = new THREE.Vector3(0, 0, 1).applyQuaternion(this.quaternion);
+    
+    // angle between forward direction and direction to other
+    const angle = forward.angleTo(direction);
+    
+    // 135 degrees on each side (270 degrees total)
+    const fov = Math.PI * 0.75; // 135 degrees
+    
+    return angle < fov;
   }
 
   flock(fishes) {
