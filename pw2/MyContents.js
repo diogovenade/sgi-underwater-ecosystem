@@ -8,180 +8,208 @@ import { Terrain } from './objects/Terrain.js';
 import { Rock } from './objects/Rock.js';
 import { RockGroup } from './objects/RockGroup.js';
 import { Submarine } from './objects/Submarine.js';
+import { BetterFish } from './objects/NewFish.js';
+import { Shark } from './objects/Shark.js';
+import { KeyframeAnimator } from './utils/KeyframeAnimator.js';
 
 /**
  *  This class contains the contents of out application
  */
-class MyContents  {
+class MyContents {
 
-    /**
-       constructs the object
-       @param {MyApp} app The application object
-    */ 
-    constructor(app) {
-        this.app = app
-        this.axis = null
+  /**
+     constructs the object
+     @param {MyApp} app The application object
+  */
+  constructor(app) {
+    this.app = app
+    this.axis = null
 
-        // plane related attributes
-        this.diffusePlaneColor = "#00ffff"
-        this.specularPlaneColor = "#777777"
-        this.planeShininess = 30
-        this.planeMaterial = new THREE.MeshPhongMaterial({ color: this.diffusePlaneColor, 
-            specular: this.specularPlaneColor, emissive: "#000000", shininess: this.planeShininess })
+    // plane related attributes
+    this.diffusePlaneColor = "#00ffff"
+    this.specularPlaneColor = "#777777"
+    this.planeShininess = 30
+    this.planeMaterial = new THREE.MeshPhongMaterial({
+      color: this.diffusePlaneColor,
+      specular: this.specularPlaneColor, emissive: "#000000", shininess: this.planeShininess
+    })
 
-        this.planeMaterial2 = new THREE.MeshPhongMaterial({ color: "#ff0000", 
-                specular: this.specularPlaneColor, emissive: "#000000", shininess: this.planeShininess })
+    this.planeMaterial2 = new THREE.MeshPhongMaterial({
+      color: "#ff0000",
+      specular: this.specularPlaneColor, emissive: "#000000", shininess: this.planeShininess
+    })
 
-        this.planeMaterial3 = new THREE.MeshPhongMaterial({ color: "#00ff00", 
-                specular: this.specularPlaneColor, emissive: "#000000", shininess: this.planeShininess })
+    this.planeMaterial3 = new THREE.MeshPhongMaterial({
+      color: "#00ff00",
+      specular: this.specularPlaneColor, emissive: "#000000", shininess: this.planeShininess
+    })
 
-        // aquarium related attributes
-        this.aquariumEnabled = true;
-        this.animationTime = 0;
+    // aquarium related attributes
+    this.aquariumEnabled = true;
+    this.animationTime = 0;
+  }
+
+
+  /**
+   * initializes the contents
+   */
+  init() {
+
+    // create once 
+    if (this.axis === null) {
+      // create and attach the axis to the scene
+      this.axis = new MyAxis(this)
+      this.app.scene.add(this.axis)
     }
 
+    // add a point light on top of the model
+    const pointLight = new THREE.PointLight(0xfffff0, 1000, 0);
+    pointLight.position.set(0, 20, 0);
+    this.app.scene.add(pointLight);
+
+    // add a point light helper for the previous point light
+    const sphereSize = 0.5;
+    const pointLightHelper = new THREE.PointLightHelper(pointLight, sphereSize);
+    this.app.scene.add(pointLightHelper);
+
+    // add an ambient light
+    const ambientLight = new THREE.AmbientLight(0x555555);
+    this.app.scene.add(ambientLight);
+
+    // Create aquarium environment
+    this.aquarium = new Aquarium(this);
+    this.app.scene.add(this.aquarium);
+    this.app.scene.fog = this.aquarium.fog;
+
+    this.corals = new Corals(this);
+    this.app.scene.add(this.corals);
+
+    this.fishGroup = new FishGroup(this);
+    this.app.scene.add(this.fishGroup);
+
+    this.shark = new Shark(this)
+    this.shark.scale.setScalar(-5)
+    this.app.scene.add(this.shark)
+
+    // Generate a circular path
+    const sharkPath = KeyframeAnimator.generateCircularPath();
     
-    /**
-     * initializes the contents
-     */
-    init() {
-       
-        // create once 
-        if (this.axis === null) {
-            // create and attach the axis to the scene
-            this.axis = new MyAxis(this)
-            this.app.scene.add(this.axis)
-        }
+    // Create the animator
+    this.sharkAnimator = new KeyframeAnimator(this.shark, sharkPath);
+    this.sharkAnimator.start();
 
-        // add a point light on top of the model
-        const pointLight = new THREE.PointLight( 0xfffff0, 1000, 0 );
-        pointLight.position.set( 0, 20, 0 );
-        this.app.scene.add( pointLight );
+    // this.betterFish = new BetterFish(this);
+    // this.app.scene.add(this.betterFish)
 
-        // add a point light helper for the previous point light
-        const sphereSize = 0.5;
-        const pointLightHelper = new THREE.PointLightHelper( pointLight, sphereSize );
-        this.app.scene.add( pointLightHelper );
+    // this.seaweed = new Seaweed(this);
+    // this.app.scene.add(this.seaweed);
 
-        // add an ambient light
-        const ambientLight = new THREE.AmbientLight( 0x555555 );
-        this.app.scene.add( ambientLight );
+    // Add terrain (ocean floor)
+    this.terrain = new Terrain({
+      width: 35,
+      depth: 35,
+      segments: 20,
+      heightVariation: 1,
+      sandColor: 0xC2B280
+    });
+    this.app.scene.add(this.terrain);
 
-        // Create aquarium environment
-        this.aquarium = new Aquarium(this);
-        this.app.scene.add(this.aquarium);
-        this.app.scene.fog = this.aquarium.fog;
+    const rockCluster1 = new RockGroup({
+      numRocks: 4,
+      baseSize: 0.6
+    });
+    rockCluster1.position.set(-5, -9.5, -3);
+    this.app.scene.add(rockCluster1);
 
-        this.corals = new Corals(this);
-        this.app.scene.add(this.corals);
+    const rockCluster2 = new RockGroup({
+      numRocks: 3,
+      baseSize: 0.8
+    });
+    rockCluster2.position.set(4, -9.5, 2);
+    this.app.scene.add(rockCluster2);
 
-        this.fishGroup = new FishGroup(this);
-        this.app.scene.add(this.fishGroup);
+    // Add submarine at the center of the scene
+    this.submarine = new Submarine({
+      bodyLength: 4.0,
+      bodyRadius: 0.8,
+      periscopeEnabled: true
+    });
+    this.submarine.position.set(0, 0, 0); // Center of the scene
+    // this.submarine.rotation.y = Math.PI / 2;
+    this.app.scene.add(this.submarine);
 
-        // this.seaweed = new Seaweed(this);
-        // this.app.scene.add(this.seaweed);
+    this.count = 0
 
-        // Add terrain (ocean floor)
-        this.terrain = new Terrain({
-            width: 35,
-            depth: 35,
-            segments: 20,
-            heightVariation: 1,
-            sandColor: 0xC2B280
-        });
-        this.app.scene.add(this.terrain);
+  }
 
-        const rockCluster1 = new RockGroup({
-            numRocks: 4,
-            baseSize: 0.6
-        });
-        rockCluster1.position.set(-5, -9.5, -3);
-        this.app.scene.add(rockCluster1);
+  /**
+   * updates the diffuse plane color and the material
+   * @param {THREE.Color} value 
+   */
+  updateDiffusePlaneColor(value) {
 
-        const rockCluster2 = new RockGroup({
-            numRocks: 3,
-            baseSize: 0.8
-        });
-        rockCluster2.position.set(4, -9.5, 2);
-        this.app.scene.add(rockCluster2);
+  }
+  /**
+   * updates the specular plane color and the material
+   * @param {THREE.Color} value 
+   */
+  updateSpecularPlaneColor(value) {
 
-        // Add submarine at the center of the scene
-        this.submarine = new Submarine({
-            bodyLength: 4.0,
-            bodyRadius: 0.8,
-            periscopeEnabled: true
-        });
-        this.submarine.position.set(0, 0, 0); // Center of the scene
-        // this.submarine.rotation.y = Math.PI / 2;
-        this.app.scene.add(this.submarine);
+  }
+  /**
+   * updates the plane shininess and the material
+   * @param {number} value 
+   */
+  updatePlaneShininess(value) {
 
-        this.count = 0
+  }
 
-    }
-    
-    /**
-     * updates the diffuse plane color and the material
-     * @param {THREE.Color} value 
-     */
-    updateDiffusePlaneColor(value) {
-       
-    }
-    /**
-     * updates the specular plane color and the material
-     * @param {THREE.Color} value 
-     */
-    updateSpecularPlaneColor(value) {
-        
-    }
-    /**
-     * updates the plane shininess and the material
-     * @param {number} value 
-     */
-    updatePlaneShininess(value) {
-      
-    }
-    
-    /**
-     * rebuilds the box mesh if required
-     * this method is called from the gui interface
-     */
-    rebuildBox() {
-    }
-    /**
-     * Toggles aquarium visibility
-     */
-    toggleAquarium() {
-        // this.aquariumEnabled = !this.aquariumEnabled;
-        
-        // if (this.aquarium) {
-        //     this.aquarium.visible = this.aquariumEnabled;
-        // }
-        
-        // // Toggle fog
-        // if (this.aquariumEnabled) {
-        //     this.app.scene.fog = new THREE.Fog(0x006994, 1, 50);
-        // } else {
-        //     this.app.scene.fog = null;
-        // }
+  /**
+   * rebuilds the box mesh if required
+   * this method is called from the gui interface
+   */
+  rebuildBox() {
+  }
+  /**
+   * Toggles aquarium visibility
+   */
+  toggleAquarium() {
+    // this.aquariumEnabled = !this.aquariumEnabled;
+
+    // if (this.aquarium) {
+    //     this.aquarium.visible = this.aquariumEnabled;
+    // }
+
+    // // Toggle fog
+    // if (this.aquariumEnabled) {
+    //     this.app.scene.fog = new THREE.Fog(0x006994, 1, 50);
+    // } else {
+    //     this.app.scene.fog = null;
+    // }
+  }
+
+  /**
+   * updates the contents
+   * this method is called from the render method of the app
+   * 
+   */
+  update(time) {
+    this.time = time * 0.001;
+
+    this.sharkAnimator.update(this.time)
+
+    if (this.fishGroup)
+      this.fishGroup.update(this.time)
+
+    this.count += 1
+    this.animationTime += 0.016; // ~60fps
+
+    if (this.app.activeCameraName !== 'Free-Fly') {
+      this.submarine.updateMovement(this.app.keys);
     }
 
-    /**
-     * updates the contents
-     * this method is called from the render method of the app
-     * 
-     */
-    update(time) {
-        this.time = time * 0.001;
-        if (this.fishGroup)
-            this.fishGroup.update(this.time)
 
-        this.count += 1
-        this.animationTime += 0.016; // ~60fps
-
-        if (this.app.activeCameraName !== 'Free-Fly') {
-            this.submarine.updateMovement(this.app.keys);
-        }
-    }
+  }
 
 }
 
