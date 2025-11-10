@@ -4,11 +4,10 @@ import { Aquarium } from './objects/Aquarium.js';
 import { Corals } from './objects/Corals.js';
 import { TallCorals } from './objects/TallCorals.js';
 import { FishGroup } from './objects/FishGroup.js';
-import { Seaweed } from './objects/Seaweed.js';
 import { Terrain } from './objects/Terrain.js';
-import { Rock } from './objects/Rock.js';
 import { RockGroup } from './objects/RockGroup.js';
 import { Submarine } from './objects/Submarine.js';
+import { Seaweed } from './objects/Seaweed.js';
 
 /**
  *  This class contains the contents of out application
@@ -22,6 +21,8 @@ class MyContents  {
     constructor(app) {
         this.app = app
         this.axis = null
+
+        this.worldSize = 20;
 
         // plane related attributes
         this.diffusePlaneColor = "#00ffff"
@@ -39,6 +40,12 @@ class MyContents  {
         // aquarium related attributes
         this.aquariumEnabled = true;
         this.animationTime = 0;
+        this.aquariumDimensions = {x: this.worldSize * 2, y: this.worldSize, z: this.worldSize * 2};
+
+        this.fishGroupProperties = {
+            worldSize: this.worldSize, // used for boids algorithm
+            numberFish: 20
+        };
     }
 
     
@@ -69,7 +76,7 @@ class MyContents  {
         this.app.scene.add( ambientLight );
 
         // Create aquarium environment
-        this.aquarium = new Aquarium(this);
+        this.aquarium = new Aquarium(this.aquariumDimensions);
         this.app.scene.add(this.aquarium);
         this.app.scene.fog = this.aquarium.fog;
 
@@ -82,16 +89,13 @@ class MyContents  {
         this.seaweeds = new Seaweed(this);
         this.app.scene.add(this.seaweeds);
 
-        this.fishGroup = new FishGroup(this);
+        this.fishGroup = new FishGroup(this.fishGroupProperties, true, this.app.activeCamera);
         this.app.scene.add(this.fishGroup);
-
-        // this.seaweed = new Seaweed(this);
-        // this.app.scene.add(this.seaweed);
 
         // Add terrain (ocean floor)
         this.terrain = new Terrain({
-            width: 35,
-            depth: 35,
+            width: this.worldSize * 2,
+            depth: this.worldSize * 2,
             segments: 20,
             heightVariation: 1,
             sandColor: 0xC2B280
@@ -177,9 +181,13 @@ class MyContents  {
      * 
      */
     update(time) {
+        const delta = this.lastTime ? (time - this.lastTime) * 0.001 : 0.016;
+        this.lastTime = time;
+
+
         this.time = time * 0.001;
         if (this.fishGroup) {
-            this.fishGroup.update(this.time)
+            this.fishGroup.update(delta)
         }
 
         if (this.seaweeds) {
