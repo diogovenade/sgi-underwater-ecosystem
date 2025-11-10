@@ -6,7 +6,7 @@ class Shark extends THREE.Group {
   constructor(options = {}) {
     super();
 
-    this.modelPath = options.modelPath || '../models/Shark.gltf';
+    this.modelPath = options.modelPath || 'models/Shark.gltf';
     this.scale.setScalar(options.scale || 1.0);
     this.color = options.color || null;
 
