@@ -2,9 +2,9 @@ import * as THREE from 'three';
 
 class Corals extends THREE.Object3D {
 
-    constructor(contents) {
+    constructor(worldSize) {
         super();
-        this.contents = contents;
+        this.worldSize = worldSize;
         
         // Symbols:
         // F - draw forward and create branch segment
@@ -111,9 +111,9 @@ class Corals extends THREE.Object3D {
                 type: 'branching'
             });
             coral.position.set(
-                (Math.random() - 0.5) * 30,
+                (Math.random() - 0.5) * 2 * (this.worldSize - 5),
                 -9.5,
-                (Math.random() - 0.5) * 30
+                (Math.random() - 0.5) * 2 * (this.worldSize - 5)
             );
             coral.rotation.y = Math.random() * Math.PI * 2;
             this.add(coral);
@@ -151,9 +151,9 @@ class Corals extends THREE.Object3D {
                 type: 'staghorn'
             });
             coral.position.set(
-                (Math.random() - 0.5) * 30,
+                (Math.random() - 0.5) * 2 * (this.worldSize - 5),
                 -9.5,
-                (Math.random() - 0.5) * 30
+                (Math.random() - 0.5) * 2 * (this.worldSize - 5)
             );
             coral.rotation.y = Math.random() * Math.PI * 2;
             this.add(coral);
