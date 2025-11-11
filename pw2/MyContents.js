@@ -83,10 +83,10 @@ class MyContents  {
         this.corals = new Corals(this);
         this.app.scene.add(this.corals);
 
-        this.tallCorals = new TallCorals(this);
+        this.tallCorals = new TallCorals(this.worldSize);
         this.app.scene.add(this.tallCorals);
 
-        this.seaweeds = new Seaweed(this);
+        this.seaweeds = new Seaweed(this.worldSize);
         this.app.scene.add(this.seaweeds);
 
         this.fishGroup = new FishGroup(this.fishGroupProperties, true, this.app.activeCamera);
@@ -190,9 +190,9 @@ class MyContents  {
             this.fishGroup.update(delta)
         }
 
-        if (this.seaweeds) {
-            this.seaweeds.update(this.time);
-        }
+        // if (this.seaweeds) {
+        //     this.seaweeds.update(this.time);
+        // }
 
         this.count += 1
         this.animationTime += 0.016; // ~60fps

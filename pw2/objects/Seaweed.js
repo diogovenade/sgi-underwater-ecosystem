@@ -3,9 +3,9 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 
 class Seaweed extends THREE.Object3D {
 
-    constructor(contents) {
+    constructor(worldSize) {
         super();
-        this.contents = contents;
+        this.worldSize = worldSize;
         this.seaweedMeshes = [];
         this.loader = new GLTFLoader();
         this.createSeaweed();
@@ -24,9 +24,9 @@ class Seaweed extends THREE.Object3D {
                     
                     const baseY = -9.5;
                     seaweedClone.position.set(
-                        (Math.random() - 0.5) * 32,
+                        (Math.random() - 0.5) * 2 * (this.worldSize - 8),
                         baseY,
-                        (Math.random() - 0.5) * 32
+                        (Math.random() - 0.5) * 2 * (this.worldSize - 8)
                     );
                     
                     // Random rotation for variety
