@@ -37,7 +37,8 @@ class Seaweed extends THREE.Object3D {
                         mesh: seaweedClone,
                         offset: Math.random() * Math.PI * 2,
                         speed: 0.5 + Math.random() * 0.5,
-                        baseY: baseY
+                        baseY: baseY,
+                        baseRotation: seaweedClone.rotation.clone()
                     };
                     
                     this.seaweedMeshes.push(seaweedData);
@@ -59,10 +60,15 @@ class Seaweed extends THREE.Object3D {
      */
     update(time) {
         this.seaweedMeshes.forEach(seaweedData => {
-            const { mesh, baseY, offset } = seaweedData;
+            const { mesh, baseY, offset, speed, baseRotation } = seaweedData;
             
-            // Gentle vertical sway
-            mesh.position.y = baseY + Math.sin(time * 0.5 + offset) * 0.005;
+            // Gentle swaying motion using rotation
+            const swayAmount = 0.15; // Rotation in radians
+            mesh.rotation.x = baseRotation.x + Math.sin(time * speed + offset) * swayAmount;
+            mesh.rotation.z = baseRotation.z + Math.cos(time * speed * 0.7 + offset) * swayAmount * 0.5;
+            
+            // Very subtle vertical movement
+            mesh.position.y = baseY + Math.sin(time * speed + offset) * 0.02;
         });
     }
 
