@@ -93,6 +93,15 @@ class MyGuiInterface  {
             });
         
         flockingFolder.open();
+
+        // Add rendering options folder
+        const renderFolder = this.datgui.addFolder('Rendering');
+        renderFolder.add(this.contents, 'wireframe')
+            .name('Wireframe Mode')
+            .onChange((value) => {
+                this.contents.setWireframe(value);
+            });
+        renderFolder.open();
     }
 }
 

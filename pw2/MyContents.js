@@ -54,6 +54,9 @@ class MyContents {
       worldSize: this.worldSize,
       numberFish: 20
     };
+
+    // wireframe mode
+    this.wireframe = false;
   }
 
 
@@ -175,6 +178,29 @@ class MyContents {
   rebuildBox() {
   }
 
+  /**
+   * toggles wireframe mode for all materials in the scene
+   * @param {boolean} value 
+   */
+  setWireframe(value) {
+    this.wireframe = value;
+    
+    // Traverse the entire scene and update all materials
+    this.app.scene.traverse((object) => {
+      if (object.isMesh && object.material) {
+        if (Array.isArray(object.material)) {
+          // Handle multiple materials
+          object.material.forEach(mat => {
+            mat.wireframe = value;
+          });
+        } else {
+          // Handle single material
+          object.material.wireframe = value;
+        }
+      }
+    });
+  }
+
     /**
      * updates the contents
      * this method is called from the render method of the app
@@ -190,9 +216,9 @@ class MyContents {
             this.fishGroup.update(delta)
         }
 
-        // if (this.seaweeds) {
-        //     this.seaweeds.update(this.time);
-        // }
+        if (this.seaweeds) {
+            this.seaweeds.update(this.time);
+        }
 
         this.count += 1
         this.animationTime += 0.016; // ~60fps
