@@ -62,56 +62,6 @@ class Terrain extends THREE.Group {
         // Position at bottom of scene
         this.position.y = -9.5;
     }
-    
-    /**
-     * Creates a more detailed terrain with multiple segments/patches
-     */
-    createSegmentedTerrain() {
-        const segmentSize = 10;
-        const numSegmentsX = 3;
-        const numSegmentsZ = 3;
-        
-        for (let x = 0; x < numSegmentsX; x++) {
-            for (let z = 0; z < numSegmentsZ; z++) {
-                const segment = this.createTerrainSegment(segmentSize);
-                segment.position.set(
-                    (x - numSegmentsX / 2) * segmentSize,
-                    0,
-                    (z - numSegmentsZ / 2) * segmentSize
-                );
-                this.add(segment);
-            }
-        }
-    }
-    
-    /**
-     * Creates a single terrain segment
-     */
-    createTerrainSegment(size) {
-        const geometry = new THREE.PlaneGeometry(size, size, 10, 10);
-        geometry.rotateX(-Math.PI / 2);
-        
-        const positionAttribute = geometry.getAttribute('position');
-        const vertex = new THREE.Vector3();
-        
-        for (let i = 0; i < positionAttribute.count; i++) {
-            vertex.fromBufferAttribute(positionAttribute, i);
-            const height = Math.random() * this.params.heightVariation;
-            vertex.y = height - this.params.heightVariation / 2;
-            positionAttribute.setXYZ(i, vertex.x, vertex.y, vertex.z);
-        }
-        
-        geometry.computeVertexNormals();
-        
-        const material = new THREE.MeshPhongMaterial({
-            color: this.params.sandColor,
-            flatShading: false,
-            shininess: 5,
-            side: THREE.DoubleSide
-        });
-        
-        return new THREE.Mesh(geometry, material);
-    }
 }
 
 export { Terrain };
