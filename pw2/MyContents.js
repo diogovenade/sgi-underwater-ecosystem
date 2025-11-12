@@ -3,7 +3,7 @@ import { MyAxis } from './MyAxis.js';
 import { Aquarium } from './objects/Aquarium.js';
 import { Corals } from './objects/Corals.js';
 import { TallCorals } from './objects/TallCorals.js';
-import { FishGroup } from './objects/FishGroup.js';
+import { FishGroup } from './objects/fish/FishGroup.js';
 import { Terrain } from './objects/Terrain.js';
 import { RockGroup } from './objects/RockGroup.js';
 import { Submarine } from './objects/Submarine.js';
