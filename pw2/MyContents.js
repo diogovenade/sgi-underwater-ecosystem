@@ -10,6 +10,7 @@ import { Submarine } from './objects/Submarine.js';
 import { Seaweed } from './objects/Seaweed.js';
 import { Shark } from './objects/Shark.js';
 import { KeyframeAnimator } from './utils/KeyframeAnimator.js';
+import { BVHManager } from './utils/BVHManager.js';
 
 /**
  *  This class contains the contents of out application
@@ -57,6 +58,11 @@ class MyContents {
 
     // wireframe mode
     this.wireframe = false;
+
+    // BVH manager for efficient spatial indexing
+    this.bvhManager = new BVHManager();
+    this.showBVHHelpers = false;
+    this.bvhHelpers = [];
   }
 
 
@@ -145,8 +151,55 @@ class MyContents {
     this.submarine.position.set(0, 0, 0); // Center of the scene
     this.app.scene.add(this.submarine);
 
-    this.count = 0
+    this.count = 0;
 
+    this.indexSceneObjects();
+  }
+
+  /**
+   * Index all scene objects using BVH for efficient spatial queries
+   */
+  indexSceneObjects() {
+    console.log('Indexing scene objects with BVH...');
+    
+    // Index different object types for efficient categorized queries
+    this.bvhManager.indexObject(this.terrain, 'terrain');
+    this.bvhManager.indexObject(this.aquarium, 'aquarium');
+    this.bvhManager.indexObjects([this.corals, this.tallCorals], 'coral');
+    this.bvhManager.indexObject(this.seaweeds, 'seaweed');
+    this.bvhManager.indexObject(this.submarine, 'submarine');
+    this.bvhManager.indexObject(this.shark, 'shark');
+    this.bvhManager.indexObject(this.fishGroup, 'fish');
+    
+    // Index rock clusters
+    this.app.scene.traverse((object) => {
+      if (object.name && object.name.includes('Rock')) {
+        this.bvhManager.indexObject(object, 'rock');
+      }
+    });
+
+    // Log BVH statistics
+    const stats = this.bvhManager.getStats();
+    console.log('BVH Index Statistics:', stats);
+  }
+
+  /**
+   * Toggle BVH bounding box helpers for visualization
+   * @param {boolean} value - Whether to show helpers
+   */
+  toggleBVHHelpers(value) {
+    this.showBVHHelpers = value;
+    
+    // Remove existing helpers
+    this.bvhHelpers.forEach(helper => {
+      this.app.scene.remove(helper);
+    });
+    this.bvhHelpers = [];
+
+    // Add new helpers if enabled
+    if (value) {
+      this.bvhHelpers = this.bvhManager.createBoundingBoxHelpers(this.app.scene);
+    }
   }
 
   /**
@@ -232,6 +285,11 @@ class MyContents {
         }
 
         this.sharkAnimator.update(this.time);
+
+        // Update BVH bounds for dynamic objects
+        if (this.bvhManager.enabled) {
+            this.bvhManager.updateBounds([this.submarine, this.shark, this.fishGroup]);
+        }
   }
 
 

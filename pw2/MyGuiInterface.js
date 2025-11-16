@@ -102,6 +102,30 @@ class MyGuiInterface  {
                 this.contents.setWireframe(value);
             });
         renderFolder.open();
+
+        // Add BVH options folder
+        const bvhFolder = this.datgui.addFolder('BVH Optimization');
+        bvhFolder.add(this.contents.bvhManager, 'enabled')
+            .name('Enable BVH')
+            .onChange((value) => {
+                this.contents.bvhManager.setEnabled(value);
+                if (value) {
+                    this.contents.indexSceneObjects();
+                }
+            });
+        bvhFolder.add(this.contents, 'showBVHHelpers')
+            .name('Show Bounding Boxes')
+            .onChange((value) => {
+                this.contents.toggleBVHHelpers(value);
+            });
+        bvhFolder.add({ 'Log BVH Stats': () => {
+            const stats = this.contents.bvhManager.getStats();
+            console.log('=== BVH Statistics ===');
+            console.log('Total Objects:', stats.totalObjects);
+            console.log('Objects by Type:', stats.objectsByType);
+            console.log('Enabled:', stats.enabled);
+        }}, 'Log BVH Stats');
+        bvhFolder.open();
     }
 }
 
