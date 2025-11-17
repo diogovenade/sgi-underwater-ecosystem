@@ -150,6 +150,48 @@ class BVHManager {
       this.clear();
     }
   }
+
+  /**
+   * Create a visual helper to show bounding boxes
+   * @param {THREE.Scene} scene - The scene to add helpers to
+   * @param {string} objectType - Optional filter by object type
+   */
+  createBoundingBoxHelpers(scene, objectType = null) {
+    const helpers = [];
+    const searchObjects = objectType 
+      ? (this.objectsByType.get(objectType) || [])
+      : Array.from(this.indexedObjects.values()).map(info => info.object);
+
+    searchObjects.forEach(object => {
+      const info = this.indexedObjects.get(object.uuid);
+      if (info && object.geometry) {
+        // Compute current world-space bounding box
+        const box = new THREE.Box3();
+        box.setFromObject(object);
+        
+        const helper = new THREE.Box3Helper(box, 0x00ff00);
+        scene.add(helper);
+        helpers.push({ helper, object });
+      }
+    });
+
+    return helpers;
+  }
+
+  /**
+   * Update bounding box helpers to follow objects
+   * Call this each frame if using helpers
+   * @param {Array} helpers - Array of helper objects from createBoundingBoxHelpers
+   */
+  updateBoundingBoxHelpers(helpers) {
+    helpers.forEach(({ helper, object }) => {
+      if (object && object.geometry) {
+        const box = new THREE.Box3();
+        box.setFromObject(object);
+        helper.box = box;
+      }
+    });
+  }
 }
 
 export { BVHManager };

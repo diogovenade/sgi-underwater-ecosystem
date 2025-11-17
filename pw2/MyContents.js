@@ -191,7 +191,7 @@ class MyContents {
     this.showBVHHelpers = value;
     
     // Remove existing helpers
-    this.bvhHelpers.forEach(helper => {
+    this.bvhHelpers.forEach(({ helper }) => {
       this.app.scene.remove(helper);
     });
     this.bvhHelpers = [];
@@ -199,6 +199,7 @@ class MyContents {
     // Add new helpers if enabled
     if (value) {
       this.bvhHelpers = this.bvhManager.createBoundingBoxHelpers(this.app.scene);
+      console.log(`Created ${this.bvhHelpers.length} bounding box helpers`);
     }
   }
 
@@ -286,9 +287,12 @@ class MyContents {
 
         this.sharkAnimator.update(this.time);
 
-        // Update BVH bounds for dynamic objects
         if (this.bvhManager.enabled) {
             this.bvhManager.updateBounds([this.submarine, this.shark, this.fishGroup]);
+        }
+
+        if (this.showBVHHelpers && this.bvhHelpers.length > 0) {
+            this.bvhManager.updateBoundingBoxHelpers(this.bvhHelpers);
         }
   }
 
