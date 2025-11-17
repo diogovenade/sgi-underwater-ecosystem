@@ -13,6 +13,8 @@ class BoidBehavior {
       alignment: properties.alignment ?? 2,
       maxSpeed: properties.maxSpeed ?? 5,
       awareness: properties.awareness ?? 4,
+      dangerAwareness: properties.dangerAwareness ?? 8,
+      dangerAvoidance: properties.dangerAvoidance ?? 10,
       ...properties
     };
 
@@ -89,6 +91,34 @@ class BoidBehavior {
       this.acceleration.add(cohesion);
       this.acceleration.add(separation);
     }
+  }
+
+  /**
+   * Calculate dangerous entity avoidance forces
+   */
+  calculateDangerAvoidance(position, dangerousEntities) {
+    let avoidance = new THREE.Vector3(0, 0, 0);
+    
+    for (let danger of dangerousEntities) {
+      if (!danger) continue;
+      
+      const dangerPosition = new THREE.Vector3();
+      danger.getWorldPosition(dangerPosition);
+      
+      const distance = position.distanceTo(dangerPosition);
+      
+      if (distance < this.properties.dangerAwareness) {
+        const awayDirection = position.clone().sub(dangerPosition); // direction away from danger
+        
+        const forceMagnitude = this.properties.dangerAvoidance * 
+                              (1 / (distance * distance + 0.1)); // +0.1 to avoid division by zero
+        
+        awayDirection.normalize().multiplyScalar(forceMagnitude);
+        avoidance.add(awayDirection);
+      }
+    }
+    
+    this.acceleration.add(avoidance);
   }
 
   /**
