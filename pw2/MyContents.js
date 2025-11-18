@@ -151,7 +151,9 @@ class MyContents {
     this.submarine.position.set(0, 0, 0); // Center of the scene
     this.app.scene.add(this.submarine);
 
-    this.count = 0;
+    this.fishGroup.setDangerousEntities([this.submarine, this.shark]);
+
+    this.count = 0
 
     this.indexSceneObjects();
   }

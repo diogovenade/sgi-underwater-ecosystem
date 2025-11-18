@@ -18,10 +18,15 @@ class FishGroup extends THREE.Group {
       separation: 2.2,
       alignment: 2,
       maxSpeed: 5,
-      awareness: 4
+      awareness: 4,
+      dangerAwareness: 8,
+      dangerAvoidance: 12
     };
 
     this.time = 0;
+    
+    // Array to store dangerous entities
+    this.dangerousEntities = [];
 
     this.createFishes();
   }
@@ -79,6 +84,13 @@ class FishGroup extends THREE.Group {
   }
 
   /**
+   * Set dangerous entities (submarine, shark, etc.)
+   */
+  setDangerousEntities(entities) {
+    this.dangerousEntities = entities;
+  }
+
+  /**
    * Update all fish (movement, animation, LOD)
    */
   update(delta) {
@@ -107,6 +119,13 @@ class FishGroup extends THREE.Group {
             fishData.lod.quaternion, 
             allBoids
           );
+          
+          // Calculate danger avoidance forces
+          fishData.boid.calculateDangerAvoidance(
+            fishData.lod.position,
+            this.dangerousEntities
+          );
+          
           fishData.boid.calculateBoundaryForces(fishData.lod.position);
         }
       }
