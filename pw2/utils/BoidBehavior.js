@@ -126,7 +126,7 @@ class BoidBehavior {
    */
   calculateBoundaryForces(position) {
     let boundavoid = new THREE.Vector3(0, 0, 0);
-    const limit = this.worldSize - 8;
+    const limit = this.worldSize - 4;
 
     if (position.x <= -limit) boundavoid.setX(1);
     if (position.x >= limit) boundavoid.setX(-1);
