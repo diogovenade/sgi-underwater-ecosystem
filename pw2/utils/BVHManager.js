@@ -9,7 +9,6 @@ class BVHManager {
 
     this.indexedObjects = new Map(); // Map of object UUID to BVH info
     this.objectsByType = new Map(); // Map of object type to array of objects
-    this.boundingBoxes = new Map(); // Map of object UUID to bounding box
     this.enabled = true;
   }
 
@@ -21,6 +20,27 @@ class BVHManager {
   indexObject(object, objectType = 'default') {
     if (!this.enabled) return;
 
+    // For non-mesh objects (like LOD or Group), index the parent object itself
+    if (!object.isMesh) {
+      // Compute bounding box for the entire object hierarchy
+      const boundingBox = new THREE.Box3();
+      boundingBox.setFromObject(object);
+
+      this.indexedObjects.set(object.uuid, {
+        object: object,
+        type: objectType,
+        boundsTree: null,
+        boundingBox: boundingBox,
+        indexedAt: Date.now()
+      });
+
+      if (!this.objectsByType.has(objectType)) {
+        this.objectsByType.set(objectType, []);
+      }
+      this.objectsByType.get(objectType).push(object);
+    }
+
+    // Also traverse and index mesh children for raycasting
     object.traverse((child) => {
       if (child.isMesh && child.geometry) {
         if (!child.geometry.boundsTree) {
@@ -38,20 +58,21 @@ class BVHManager {
         boundingBox.copy(child.geometry.boundingBox);
         boundingBox.applyMatrix4(child.matrixWorld);
 
-        this.indexedObjects.set(child.uuid, {
-          object: child,
-          type: objectType,
-          boundsTree: child.geometry.boundsTree,
-          boundingBox: boundingBox,
-          indexedAt: Date.now()
-        });
+        // Only add mesh to index if it's not already indexed as parent
+        if (!this.indexedObjects.has(child.uuid)) {
+          this.indexedObjects.set(child.uuid, {
+            object: child,
+            type: objectType,
+            boundsTree: child.geometry.boundsTree,
+            boundingBox: boundingBox,
+            indexedAt: Date.now()
+          });
 
-        this.boundingBoxes.set(child.uuid, boundingBox);
-
-        if (!this.objectsByType.has(objectType)) {
-          this.objectsByType.set(objectType, []);
+          if (!this.objectsByType.has(objectType)) {
+            this.objectsByType.set(objectType, []);
+          }
+          this.objectsByType.get(objectType).push(child);
         }
-        this.objectsByType.get(objectType).push(child);
       }
     });
   }
@@ -98,12 +119,15 @@ class BVHManager {
 
     toUpdate.forEach(object => {
       const info = this.indexedObjects.get(object.uuid);
-      if (info && object.geometry) {
-        const boundingBox = new THREE.Box3();
-        boundingBox.copy(object.geometry.boundingBox);
-        boundingBox.applyMatrix4(object.matrixWorld);
-        info.boundingBox = boundingBox;
-        this.boundingBoxes.set(object.uuid, boundingBox);
+      if (info) {
+        if (object.geometry) {
+          // For mesh objects: fast copy and transform
+          info.boundingBox.copy(object.geometry.boundingBox);
+          info.boundingBox.applyMatrix4(object.matrixWorld);
+        } else {
+          // For LOD, Group, or composite objects: recompute from hierarchy
+          info.boundingBox.setFromObject(object);
+        }
       }
     });
   }
@@ -137,7 +161,6 @@ class BVHManager {
 
     this.indexedObjects.clear();
     this.objectsByType.clear();
-    this.boundingBoxes.clear();
   }
 
   /**
@@ -191,6 +214,59 @@ class BVHManager {
         helper.box = box;
       }
     });
+  }
+
+  /**
+   * Find nearby entities of specific types (optimized for flocking)
+   * Uses BVH acceleration to efficiently query indexed objects by type
+   * @param {THREE.Vector3} position - The query position
+   * @param {number} radius - The search radius
+   * @param {string[]} typeNames - Array of type names to query (e.g., ['fish', 'shark'])
+   * @param {string} excludeUUID - UUID to exclude from results
+   * @returns {Object} Object with arrays for each requested type
+   */
+  findNearbyEntities(position, radius, typeNames, excludeUUID = null) {
+    if (!this.enabled) { // Fallback: return empty results if BVH is disabled
+      const results = {};
+      typeNames.forEach(typeName => results[typeName] = []);
+      return results;
+    }
+
+    const results = {};
+    const radiusSquared = radius * radius;
+    const querySphere = new THREE.Sphere(position, radius);
+    const queryBox = new THREE.Box3(
+      new THREE.Vector3(position.x - radius, position.y - radius, position.z - radius),
+      new THREE.Vector3(position.x + radius, position.y + radius, position.z + radius)
+    );
+
+    // Query each requested type using BVH acceleration
+    for (const typeName of typeNames) {
+      results[typeName] = [];
+      
+      const typeObjects = this.objectsByType.get(typeName); // Get all indexed objects of this type
+      if (!typeObjects || typeObjects.length === 0) continue;
+
+      // Use BVH spatial acceleration: multi-pass filtering
+      for (const object of typeObjects) {
+        const info = this.indexedObjects.get(object.uuid);
+        if (!info) continue;
+
+        if (excludeUUID && object.uuid === excludeUUID) continue; // Skip excluded object
+
+        if (!info.boundingBox.intersectsBox(queryBox)) continue; // First pass: Fast AABB-AABB intersection test (cheapest)
+
+        if (!querySphere.intersectsBox(info.boundingBox)) continue; // Second pass: Sphere-AABB intersection test (more precise)
+
+        // Third pass: Precise sphere-point distance check
+        const distanceSquared = position.distanceToSquared(object.position);
+        if (distanceSquared <= radiusSquared) {
+          results[typeName].push(object);
+        }
+      }
+    }
+
+    return results;
   }
 }
 

@@ -152,8 +152,14 @@ class MyContents {
     this.fishGroups = Array.from({ length: 3 + Math.floor(Math.random() * 4) }, () => {
       const fishGroup = new FishGroup(this.fishGroupProperties, true, this.app.activeCamera);
       fishGroup.setDangerousEntities([this.submarine, this.shark]);
+      fishGroup.setBVHManager(this.bvhManager); 
       this.app.scene.add(fishGroup);
       return fishGroup;
+    });
+    
+    // Give each fish group access to all other fish groups for neighbor queries
+    this.fishGroups.forEach(group => {
+      group.setAllFishGroups(this.fishGroups);
     });
 
     this.count = 0
@@ -174,8 +180,13 @@ class MyContents {
     this.bvhManager.indexObject(this.seaweeds, 'seaweed');
     this.bvhManager.indexObject(this.submarine, 'submarine');
     this.bvhManager.indexObject(this.shark, 'shark');
-    this.bvhManager.indexObjects(this.fishGroups, 'fish');
-    //this.bvhManager.indexObject(this.fishGroup, 'fish');
+    
+    // Index individual fish LODs from all fish groups
+    this.fishGroups.forEach(group => {
+      group.fishArray.forEach(fishData => {
+        this.bvhManager.indexObject(fishData.lod, 'fish');
+      });
+    });
     
     // Index rock clusters
     this.app.scene.traverse((object) => {
@@ -296,7 +307,17 @@ class MyContents {
         this.sharkAnimator.update(this.time);
 
         if (this.bvhManager.enabled) {
-            this.bvhManager.updateBounds([this.submarine, this.shark, ...this.fishGroups]);
+            // Update bounds for moving objects
+            const movingObjects = [this.submarine, this.shark];
+            
+            // Add all fish LODs
+            this.fishGroups.forEach(group => {
+              group.fishArray.forEach(fishData => {
+                movingObjects.push(fishData.lod);
+              });
+            });
+            
+            this.bvhManager.updateBounds(movingObjects);
         }
 
         if (this.showBVHHelpers && this.bvhHelpers.length > 0) {

@@ -27,6 +27,10 @@ class FishGroup extends THREE.Group {
     
     // Array to store dangerous entities
     this.dangerousEntities = [];
+    
+    this.bvhManager = null;
+    
+    this.allFishGroups = [];
 
     this.createFishes();
   }
@@ -91,6 +95,48 @@ class FishGroup extends THREE.Group {
   }
 
   /**
+   * Set BVH manager for accelerated spatial queries
+   */
+  setBVHManager(bvhManager) {
+    this.bvhManager = bvhManager;
+  }
+
+  /**
+   * Set all fish groups for cross-group flocking
+   */
+  setAllFishGroups(fishGroups) {
+    this.allFishGroups = fishGroups;
+  }
+
+  /**
+   * Helper to find fish data by LOD reference
+   */
+  findFishDataByLOD(lod, groups) {
+    for (const group of groups) {
+      const found = group.fishArray.find(f => f.lod === lod);
+      if (found) return found;
+    }
+    return null;
+  }
+
+  /**
+   * Fallback method when BVH is disabled - manually collect nearby entities
+   */
+  getFallbackNearbyEntities(currentLod) {
+    const allFish = [];
+    const groupsToCheck = this.allFishGroups.length > 0 ? this.allFishGroups : [this];
+    groupsToCheck.forEach(group => {
+      group.fishArray.forEach(f => allFish.push(f.lod));
+    });
+    
+    return {
+      fish: allFish.filter(f => f.uuid !== currentLod.uuid),
+      shark: [],
+      submarine: []
+    };
+  }
+
+  /**
    * Update all fish (movement, animation, LOD)
    */
   update(delta) {
@@ -104,29 +150,48 @@ class FishGroup extends THREE.Group {
         }
       }
 
-      // Calculate flocking forces
+      // Calculate flocking forces using BVH-accelerated queries
       for (let fishData of this.fishArray) {
         if (fishData.boid) {
-          // Create array of boid objects with required structure
-          const allBoids = this.fishArray.map(f => ({
-            position: f.lod.position,
-            quaternion: f.lod.quaternion,
-            boidBehavior: f.boid
-          }));
-          
-          fishData.boid.calculateFlockingForces(
-            fishData.lod.position, 
-            fishData.lod.quaternion, 
-            allBoids
+          const position = fishData.lod.position;
+          const quaternion = fishData.lod.quaternion;
+          const maxRange = Math.max(
+            fishData.boid.properties.awareness,
+            fishData.boid.properties.dangerAwareness
           );
           
-          // Calculate danger avoidance forces
-          fishData.boid.calculateDangerAvoidance(
-            fishData.lod.position,
-            this.dangerousEntities
-          );
+          // Use BVH to find nearby entities by querying indexed objects
+          const nearbyEntities = this.bvhManager
+            ? this.bvhManager.findNearbyEntities(
+                position,
+                maxRange,
+                ['fish', 'shark', 'submarine'],
+                fishData.lod.uuid
+              )
+            : this.getFallbackNearbyEntities(fishData.lod);
           
-          fishData.boid.calculateBoundaryForces(fishData.lod.position);
+          // Combine shark and submarine into dangers array for avoidance
+          nearbyEntities.dangers = [
+            ...(nearbyEntities.shark || []),
+            ...(nearbyEntities.submarine || [])
+          ];
+          
+          // Convert nearby fish to boid format
+          const groupsToCheck = this.allFishGroups.length > 0 ? this.allFishGroups : [this];
+          const nearbyBoids = nearbyEntities.fish
+            .map(f => {
+              const fishArray = this.findFishDataByLOD(f, groupsToCheck);
+              return fishArray ? {
+                position: f.position,
+                quaternion: f.quaternion,
+                boidBehavior: fishArray.boid
+              } : null;
+            })
+            .filter(b => b !== null);
+          
+          fishData.boid.calculateFlockingForces(position, quaternion, nearbyBoids);
+          fishData.boid.calculateDangerAvoidance(position, nearbyEntities.dangers);
+          fishData.boid.calculateBoundaryForces(position);
         }
       }
 
