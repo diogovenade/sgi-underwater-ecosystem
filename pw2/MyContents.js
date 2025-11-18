@@ -53,7 +53,7 @@ class MyContents {
 
     this.fishGroupProperties = {
       worldSize: this.worldSize,
-      numberFish: 20
+      numberFish: 10 + Math.floor(Math.random() * 10)
     };
 
     // wireframe mode
@@ -119,9 +119,6 @@ class MyContents {
     this.seaweeds = new Seaweed(this.worldSize);
     this.app.scene.add(this.seaweeds);
 
-    this.fishGroup = new FishGroup(this.fishGroupProperties, true, this.app.activeCamera);
-    this.app.scene.add(this.fishGroup);
-
     this.shark = new Shark(this)
     this.shark.scale.setScalar(-5)
     this.app.scene.add(this.shark)
@@ -151,7 +148,12 @@ class MyContents {
     this.submarine.position.set(0, 0, 0); // Center of the scene
     this.app.scene.add(this.submarine);
 
-    this.fishGroup.setDangerousEntities([this.submarine, this.shark]);
+    this.fishGroups = Array.from({ length: 4 }, () => {
+      const fishGroup = new FishGroup(this.fishGroupProperties, true, this.app.activeCamera);
+      fishGroup.setDangerousEntities([this.submarine, this.shark]);
+      this.app.scene.add(fishGroup);
+      return fishGroup;
+    });
 
     this.count = 0
 
@@ -171,7 +173,8 @@ class MyContents {
     this.bvhManager.indexObject(this.seaweeds, 'seaweed');
     this.bvhManager.indexObject(this.submarine, 'submarine');
     this.bvhManager.indexObject(this.shark, 'shark');
-    this.bvhManager.indexObject(this.fishGroup, 'fish');
+    this.bvhManager.indexObjects(this.fishGroups, 'fish');
+    //this.bvhManager.indexObject(this.fishGroup, 'fish');
     
     // Index rock clusters
     this.app.scene.traverse((object) => {
@@ -268,8 +271,10 @@ class MyContents {
 
 
         this.time = time * 0.001;
-        if (this.fishGroup) {
-            this.fishGroup.update(delta)
+        for (const fishGroup of this.fishGroups) {
+          if (fishGroup) {
+            fishGroup.update(delta);
+          }
         }
 
         if (this.seaweeds) {
@@ -290,7 +295,7 @@ class MyContents {
         this.sharkAnimator.update(this.time);
 
         if (this.bvhManager.enabled) {
-            this.bvhManager.updateBounds([this.submarine, this.shark, this.fishGroup]);
+            this.bvhManager.updateBounds([this.submarine, this.shark, ...this.fishGroups]);
         }
 
         if (this.showBVHHelpers && this.bvhHelpers.length > 0) {

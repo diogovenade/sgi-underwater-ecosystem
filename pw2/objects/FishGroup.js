@@ -35,8 +35,9 @@ class FishGroup extends THREE.Group {
    * Creates fish with LOD and optional boid behavior
    */
   createFishes() {
+    const fishColor = getRandomColor(); // so all fish from a fish group have the same color
     for (let i = 0; i < this.properties.numberFish; i++) {
-      const fishLOD = this.createFishLOD();
+      const fishLOD = this.createFishLOD(fishColor);
       
       const boidBehavior = this.useBoids 
         ? new BoidBehavior(this.properties.worldSize, this.boidProperties)
@@ -55,9 +56,8 @@ class FishGroup extends THREE.Group {
   /**
    * Creates a fish LOD object with all detail levels
    */
-  createFishLOD() {
+  createFishLOD(fishColor) {
     const lodManager = new LODManager(LODManager.getFishDistances());
-    const fishColor = getRandomColor();
     const fishRand = 1 + (Math.random() * 1.5);
     
     // Create all LOD levels

@@ -60,36 +60,36 @@ class MyGuiInterface  {
 
         const flockingFolder = this.datgui.addFolder('Flocking Parameters');
     
-        const boidProps = this.contents.fishGroup.boidProperties;
+        const boidProps = this.contents.fishGroups[0].boidProperties;
             
         flockingFolder.add(boidProps, 'cohesion', 0, 3, 1)
             .name('Cohesion')
             .onChange((value) => {
-                this.contents.fishGroup.boidProperties.cohesion = value;
+                this.contents.fishGroups.forEach(fish => fish.boidProperties.cohesion = value);
             });
         
         flockingFolder.add(boidProps, 'separation', 0, 3, 1)
             .name('Separation')
             .onChange((value) => {
-                this.contents.fishGroup.boidProperties.separation = value;
+                this.contents.fishGroups.forEach(fish => fish.boidProperties.separation = value);
             });
         
         flockingFolder.add(boidProps, 'alignment', 0, 3, 1)
             .name('Alignment')
             .onChange((value) => {
-                this.contents.fishGroup.boidProperties.alignment = value;
+                this.contents.fishGroups.forEach(fish => fish.boidProperties.alignment = value);
             });
         
         flockingFolder.add(boidProps, 'maxSpeed', 2, 10, 1)
             .name('Max Speed')
             .onChange((value) => {
-                this.contents.fishGroup.boidProperties.moveSpeed = value;
+                this.contents.fishGroups.forEach(fish => fish.boidProperties.moveSpeed = value);
             });
         
         flockingFolder.add(boidProps, 'awareness', 1, 20, 1)
             .name('Awareness Range')
             .onChange((value) => {
-                this.contents.fishGroup.boidProperties.awareness = value;
+                this.contents.fishGroups.forEach(fish => fish.boidProperties.awareness = value);
             });
         
         flockingFolder.open();
