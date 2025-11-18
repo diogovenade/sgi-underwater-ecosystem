@@ -53,7 +53,7 @@ class MyContents {
 
     this.fishGroupProperties = {
       worldSize: this.worldSize,
-      numberFish: 10 + Math.floor(Math.random() * 10)
+      numberFish: 6 + Math.floor(Math.random() * 10)
     };
 
     // wireframe mode
