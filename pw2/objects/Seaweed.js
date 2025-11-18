@@ -22,7 +22,7 @@ class Seaweed extends THREE.Object3D {
                 for (let i = 0; i < 8; i++) {
                     const seaweedClone = gltf.scene.clone();
                     
-                    const baseY = -9.5;
+                    const baseY = - (this.worldSize / 2) + 0.5;
                     seaweedClone.position.set(
                         (Math.random() - 0.5) * 2 * (this.worldSize - 8),
                         baseY,

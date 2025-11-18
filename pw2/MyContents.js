@@ -25,7 +25,7 @@ class MyContents {
     this.app = app
     this.axis = null
 
-    this.worldSize = 20;
+    this.worldSize = 25;
 
     // plane related attributes
     this.diffusePlaneColor = "#00ffff"
@@ -100,14 +100,14 @@ class MyContents {
       numRocks: 4,
       baseSize: 0.6
     });
-    rockCluster1.position.set(-5, -9.5, -3);
+    rockCluster1.position.set(-5, -(this.worldSize / 2) + 0.5, -3);
     this.app.scene.add(rockCluster1);
 
     const rockCluster2 = new RockGroup({
       numRocks: 3,
       baseSize: 0.8
     });
-    rockCluster2.position.set(4, -9.5, 2);
+    rockCluster2.position.set(4, -(this.worldSize / 2) + 0.5, 2);
     this.app.scene.add(rockCluster2);
 
     this.corals = new Corals(this.worldSize);
@@ -134,6 +134,7 @@ class MyContents {
     this.terrain = new Terrain({
       width: this.worldSize * 2,
       depth: this.worldSize * 2,
+      height: - (this.worldSize / 2) + 0.5,
       segments: 20,
       heightVariation: 1,
       sandColor: 0xC2B280
@@ -148,7 +149,7 @@ class MyContents {
     this.submarine.position.set(0, 0, 0); // Center of the scene
     this.app.scene.add(this.submarine);
 
-    this.fishGroups = Array.from({ length: 4 }, () => {
+    this.fishGroups = Array.from({ length: 3 + Math.floor(Math.random() * 4) }, () => {
       const fishGroup = new FishGroup(this.fishGroupProperties, true, this.app.activeCamera);
       fishGroup.setDangerousEntities([this.submarine, this.shark]);
       this.app.scene.add(fishGroup);

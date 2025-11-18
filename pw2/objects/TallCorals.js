@@ -20,10 +20,9 @@ class TallCorals extends THREE.Object3D {
                 for (let i = 0; i < 2; i++) {
                     const coralClone = gltf.scene.clone();
                     
-                    const baseY = -9.5;
                     coralClone.position.set(
                         (Math.random() - 0.5) * 2 * (this.worldSize - 3),
-                        baseY,
+                        - (this.worldSize / 2) + 0.5,
                         (Math.random() - 0.5) * 2 * (this.worldSize - 3)
                     );
 

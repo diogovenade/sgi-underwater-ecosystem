@@ -112,7 +112,7 @@ class Corals extends THREE.Object3D {
             });
             coral.position.set(
                 (Math.random() - 0.5) * 2 * (this.worldSize - 5),
-                -9.5,
+                - (this.worldSize / 2) + 0.5,
                 (Math.random() - 0.5) * 2 * (this.worldSize - 5)
             );
             coral.rotation.y = Math.random() * Math.PI * 2;
@@ -152,7 +152,7 @@ class Corals extends THREE.Object3D {
             });
             coral.position.set(
                 (Math.random() - 0.5) * 2 * (this.worldSize - 5),
-                -9.5,
+                - (this.worldSize / 2) + 0.5,
                 (Math.random() - 0.5) * 2 * (this.worldSize - 5)
             );
             coral.rotation.y = Math.random() * Math.PI * 2;
