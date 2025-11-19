@@ -262,7 +262,7 @@ class MyApp  {
         // Use BVH-accelerated raycasting from contents
         if (this.contents && this.contents.bvhManager) {
             
-            const intersects = this.contents.bvhManager.performRaycast(this.raycaster, ['fish', 'shark', 'coral', 'seaweed', 'submarine']);
+            const intersects = this.contents.bvhManager.performRaycast(this.raycaster, ['fish', 'shark', 'coral', 'seaweed', 'submarine', 'rock']);
 
             if (intersects.length > 0) {
                 const firstIntersect = intersects[0];
