@@ -11,6 +11,7 @@ import { Seaweed } from './objects/Seaweed.js';
 import { Shark } from './objects/Shark.js';
 import { KeyframeAnimator } from './utils/KeyframeAnimator.js';
 import { BVHManager } from './utils/BVHManager.js';
+import { SelectionManager } from './utils/SelectionManager.js';
 
 /**
  *  This class contains the contents of out application
@@ -63,6 +64,9 @@ class MyContents {
     this.bvhManager = new BVHManager();
     this.showBVHHelpers = false;
     this.bvhHelpers = [];
+
+    // Object selection manager
+    this.selectionManager = new SelectionManager();
   }
 
 
@@ -176,10 +180,17 @@ class MyContents {
     // Index different object types for efficient categorized queries
     this.bvhManager.indexObject(this.terrain, 'terrain');
     this.bvhManager.indexObject(this.aquarium, 'aquarium');
-    this.bvhManager.indexObjects([this.corals, this.tallCorals], 'coral');
     this.bvhManager.indexObject(this.seaweeds, 'seaweed');
     this.bvhManager.indexObject(this.submarine, 'submarine');
     this.bvhManager.indexObject(this.shark, 'shark');
+    
+    // Index individual corals (not the parent container)
+    this.corals.children.forEach(coral => {
+      this.bvhManager.indexObject(coral, 'coral');
+    });
+    this.tallCorals.children.forEach(coral => {
+      this.bvhManager.indexObject(coral, 'coral');
+    });
     
     // Index individual fish LODs from all fish groups
     this.fishGroups.forEach(group => {
@@ -218,6 +229,15 @@ class MyContents {
       this.bvhHelpers = this.bvhManager.createBoundingBoxHelpers(this.app.scene);
       console.log(`Created ${this.bvhHelpers.length} bounding box helpers`);
     }
+  }
+
+  /**
+   * Select an object and highlight it (delegates to SelectionManager)
+   * @param {THREE.Object3D} object - The object to select (null to deselect)
+   * @param {string} objectType - The type of the selected object
+   */
+  selectObject(object, objectType = null) {
+    this.selectionManager.selectObject(object, objectType);
   }
 
   /**

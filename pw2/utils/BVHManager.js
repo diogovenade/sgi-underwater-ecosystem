@@ -78,15 +78,6 @@ class BVHManager {
   }
 
   /**
-   * Index multiple objects in the scene
-   * @param {THREE.Object3D[]} objects - Array of objects to index
-   * @param {string} objectType - Optional type classification
-   */
-  indexObjects(objects, objectType = 'default') {
-    objects.forEach(obj => this.indexObject(obj, objectType));
-  }
-
-  /**
    * Index all meshes in a scene
    * @param {THREE.Scene} scene - The scene to index
    */
@@ -304,6 +295,68 @@ class BVHManager {
       shark: sharks,
       submarine: submarines
     };
+  }
+
+  /**
+   * Perform BVH-accelerated raycasting to find intersected objects
+   * @param {THREE.Raycaster} raycaster - The raycaster to use
+   * @param {string[]} objectTypesToInclude - Optional array of object types to filter (e.g., ['fish', 'shark'])
+   * @returns {Array} Array of intersection results sorted by distance
+   */
+  performRaycast(raycaster, objectTypesToInclude = null) {
+    if (!this.enabled) {
+      console.warn('BVHManager: Raycasting disabled, BVH is not enabled');
+      return [];
+    }
+
+    let objectsToTest = [];
+
+    // Filter by object types if specified
+    if (objectTypesToInclude && objectTypesToInclude.length > 0) {
+      objectTypesToInclude.forEach(typeName => {
+        const typeObjects = this.objectsByType.get(typeName);
+        if (typeObjects) {
+          objectsToTest.push(...typeObjects);
+        }
+      });
+    } else {
+      objectsToTest = Array.from(this.indexedObjects.values()).map(info => info.object);
+    }
+
+    // Perform raycasting
+    const intersects = raycaster.intersectObjects(objectsToTest, true);
+
+    // Add object type information to intersection results
+    const enrichedIntersects = intersects.map(intersect => {
+      let targetObject = intersect.object;
+      let topLevelIndexedObject = null;
+      let topLevelInfo = null;
+      
+      // Traverse up the hierarchy to find the highest-level indexed object
+      // This ensures we select the parent coral instead of individual branches
+      let current = targetObject;
+      while (current && !current.isScene) {
+        const info = this.indexedObjects.get(current.uuid);
+        if (info) {
+          topLevelIndexedObject = current;
+          topLevelInfo = info;
+        }
+        current = current.parent;
+      }
+      
+      // If no indexed object found in hierarchy, use the intersected object
+      if (!topLevelIndexedObject) {
+        topLevelIndexedObject = targetObject;
+      }
+      
+      return {
+        ...intersect,
+        indexedObject: topLevelIndexedObject,
+        objectType: topLevelInfo ? topLevelInfo.type : 'unknown'
+      };
+    });
+
+    return enrichedIntersects;
   }
 }
 
