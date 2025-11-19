@@ -3,10 +3,11 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 
 class TallCorals extends THREE.Object3D {
 
-    constructor(worldSize) {
+    constructor(worldSize, onLoadCallback = null) {
         super();
         this.worldSize = worldSize;
         this.loader = new GLTFLoader();
+        this.onLoadCallback = onLoadCallback;
         this.createTallCorals();
     }
 
@@ -20,10 +21,9 @@ class TallCorals extends THREE.Object3D {
                 for (let i = 0; i < 2; i++) {
                     const coralClone = gltf.scene.clone();
                     
-                    const baseY = -9.5;
                     coralClone.position.set(
                         (Math.random() - 0.5) * 2 * (this.worldSize - 3),
-                        baseY,
+                        - (this.worldSize / 2) + 0.5,
                         (Math.random() - 0.5) * 2 * (this.worldSize - 3)
                     );
 
@@ -33,6 +33,11 @@ class TallCorals extends THREE.Object3D {
                     coralClone.scale.set(scale, scale, scale);
                     
                     this.add(coralClone);
+                }
+                
+                // Call the callback after loading is complete
+                if (this.onLoadCallback) {
+                    this.onLoadCallback(this);
                 }
             },
             (progress) => {

@@ -31,6 +31,11 @@ class MyApp  {
         this.cameraSpeed = 0.1
         this.mouseSensitivity = 0.002
 
+        // object picking attributes
+        this.raycaster = new THREE.Raycaster()
+        this.mouse = new THREE.Vector2()
+        this.pickingEnabled = true
+
         // other attributes
         this.renderer = null
         this.controls = null
@@ -213,6 +218,20 @@ class MyApp  {
         this.renderer.domElement.addEventListener('mousedown', () => {
             this.renderer.domElement.focus();
         });
+
+        // Mouse click event for object picking (only when not in first-person mode)
+        this.renderer.domElement.addEventListener('click', (event) => {
+            if (!this.isFirstPersonMode() && this.pickingEnabled) {
+                this.handleObjectPicking(event);
+            }
+        });
+
+        // Mouse move event to track mouse position for picking
+        this.renderer.domElement.addEventListener('mousemove', (event) => {
+            if (!this.isFirstPersonMode() && this.pickingEnabled) {
+                this.updateMousePosition(event);
+            }
+        });
     }
 
     /**
@@ -220,6 +239,46 @@ class MyApp  {
      */
     isFirstPersonMode() {
         return this.activeCameraName === 'Free-Fly' || this.activeCameraName === 'Submarine';
+    }
+
+    /**
+     * Update mouse position in normalized device coordinates (-1 to +1)
+     */
+    updateMousePosition(event) {
+        const rect = this.renderer.domElement.getBoundingClientRect();
+        this.mouse.x = ((event.clientX - rect.left) / rect.width) * 2 - 1;
+        this.mouse.y = -((event.clientY - rect.top) / rect.height) * 2 + 1;
+    }
+
+    /**
+     * Handle object picking when mouse is clicked
+     */
+    handleObjectPicking(event) {
+        this.updateMousePosition(event);
+
+        // Update raycaster with current camera and mouse position
+        this.raycaster.setFromCamera(this.mouse, this.activeCamera);
+
+        // Use BVH-accelerated raycasting from contents
+        if (this.contents && this.contents.bvhManager) {
+            
+            const intersects = this.contents.bvhManager.performRaycast(this.raycaster, ['fish', 'shark', 'coral', 'seaweed', 'submarine', 'rock']);
+
+            if (intersects.length > 0) {
+                const firstIntersect = intersects[0];
+                console.log(`Picked object: ${firstIntersect.objectType}`, firstIntersect.indexedObject);
+                
+                // Select the object in contents
+                if (this.contents.selectObject) {
+                    this.contents.selectObject(firstIntersect.indexedObject, firstIntersect.objectType);
+                }
+            } else {
+                // Click on empty space - deselect
+                if (this.contents.selectObject) {
+                    this.contents.selectObject(null);
+                }
+            }
+        }
     }
 
     /**

@@ -10,6 +10,8 @@ import { Submarine } from './objects/Submarine.js';
 import { Seaweed } from './objects/Seaweed.js';
 import { Shark } from './objects/Shark.js';
 import { KeyframeAnimator } from './utils/KeyframeAnimator.js';
+import { BVHManager } from './utils/BVHManager.js';
+import { SelectionManager } from './utils/SelectionManager.js';
 
 /**
  *  This class contains the contents of out application
@@ -24,7 +26,7 @@ class MyContents {
     this.app = app
     this.axis = null
 
-    this.worldSize = 20;
+    this.worldSize = 25;
 
     // plane related attributes
     this.diffusePlaneColor = "#00ffff"
@@ -52,11 +54,19 @@ class MyContents {
 
     this.fishGroupProperties = {
       worldSize: this.worldSize,
-      numberFish: 20
+      numberFish: 6 + Math.floor(Math.random() * 10)
     };
 
     // wireframe mode
     this.wireframe = false;
+
+    // BVH manager for efficient spatial indexing
+    this.bvhManager = new BVHManager();
+    this.showBVHHelpers = false;
+    this.bvhHelpers = [];
+
+    // Object selection manager
+    this.selectionManager = new SelectionManager();
   }
 
 
@@ -90,31 +100,40 @@ class MyContents {
     this.aquarium = new Aquarium(this.aquariumDimensions);
     this.app.scene.add(this.aquarium);
     this.app.scene.fog = this.aquarium.fog;
-    const rockCluster1 = new RockGroup({
+    this.rockCluster1 = new RockGroup({
       numRocks: 4,
       baseSize: 0.6
     });
-    rockCluster1.position.set(-5, -9.5, -3);
-    this.app.scene.add(rockCluster1);
+    this.rockCluster1.position.set(-5, -(this.worldSize / 2) + 0.5, -3);
+    this.app.scene.add(this.rockCluster1);
 
-    const rockCluster2 = new RockGroup({
+    this.rockCluster2 = new RockGroup({
       numRocks: 3,
       baseSize: 0.8
     });
-    rockCluster2.position.set(4, -9.5, 2);
-    this.app.scene.add(rockCluster2);
+    this.rockCluster2.position.set(4, -(this.worldSize / 2) + 0.5, 2);
+    this.app.scene.add(this.rockCluster2);
 
     this.corals = new Corals(this.worldSize);
     this.app.scene.add(this.corals);
 
-    this.tallCorals = new TallCorals(this.worldSize);
+    this.tallCorals = new TallCorals(this.worldSize, (tallCorals) => {
+      // Index tall corals after they're loaded
+      tallCorals.children.forEach(coral => {
+        this.bvhManager.indexObject(coral, 'coral');
+      });
+      console.log('Indexed', tallCorals.children.length, 'tall corals');
+    });
     this.app.scene.add(this.tallCorals);
 
-    this.seaweeds = new Seaweed(this.worldSize);
+    this.seaweeds = new Seaweed(this.worldSize, (seaweeds) => {
+      // Index seaweeds after they're loaded
+      seaweeds.children.forEach(seaweed => {
+        this.bvhManager.indexObject(seaweed, 'seaweed');
+      });
+      console.log('Indexed', seaweeds.children.length, 'seaweeds');
+    });
     this.app.scene.add(this.seaweeds);
-
-    this.fishGroup = new FishGroup(this.fishGroupProperties, true, this.app.activeCamera);
-    this.app.scene.add(this.fishGroup);
 
     this.shark = new Shark(this)
     this.shark.scale.setScalar(-5)
@@ -131,6 +150,7 @@ class MyContents {
     this.terrain = new Terrain({
       width: this.worldSize * 2,
       depth: this.worldSize * 2,
+      height: - (this.worldSize / 2) + 0.5,
       segments: 20,
       heightVariation: 1,
       sandColor: 0xC2B280
@@ -145,10 +165,85 @@ class MyContents {
     this.submarine.position.set(0, 0, 0); // Center of the scene
     this.app.scene.add(this.submarine);
 
-    this.fishGroup.setDangerousEntities([this.submarine, this.shark]);
+    this.fishGroups = Array.from({ length: 3 + Math.floor(Math.random() * 4) }, () => {
+      const fishGroup = new FishGroup(this.fishGroupProperties, true, this.app.activeCamera);
+      fishGroup.setDangerousEntities([this.submarine, this.shark]);
+      fishGroup.setBVHManager(this.bvhManager); 
+      this.app.scene.add(fishGroup);
+      return fishGroup;
+    });
+    
+    // Give each fish group access to all other fish groups for neighbor queries
+    this.fishGroups.forEach(group => {
+      group.setAllFishGroups(this.fishGroups);
+    });
 
     this.count = 0
 
+    this.indexSceneObjects();
+  }
+
+  /**
+   * Index all scene objects using BVH for efficient spatial queries
+   */
+  indexSceneObjects() {
+    console.log('Indexing scene objects with BVH...');
+    
+    this.bvhManager.indexObject(this.terrain, 'terrain');
+    this.bvhManager.indexObject(this.aquarium, 'aquarium');
+    this.bvhManager.indexObject(this.submarine, 'submarine');
+    this.bvhManager.indexObject(this.shark, 'shark');
+    
+    this.rockCluster1.children.forEach(rock => {
+      this.bvhManager.indexObject(rock, 'rock');
+    });
+    this.rockCluster2.children.forEach(rock => {
+      this.bvhManager.indexObject(rock, 'rock');
+    });
+    
+    this.corals.children.forEach(coral => {
+      this.bvhManager.indexObject(coral, 'coral');
+    });
+    // Note: tallCorals and seaweeds are indexed asynchronously via callbacks
+    
+    this.fishGroups.forEach(group => {
+      group.fishArray.forEach(fishData => {
+        this.bvhManager.indexObject(fishData.lod, 'fish');
+      });
+    });
+
+    // Log BVH statistics
+    const stats = this.bvhManager.getStats();
+    console.log('BVH Index Statistics:', stats);
+  }
+
+  /**
+   * Toggle BVH bounding box helpers for visualization
+   * @param {boolean} value - Whether to show helpers
+   */
+  toggleBVHHelpers(value) {
+    this.showBVHHelpers = value;
+    
+    // Remove existing helpers
+    this.bvhHelpers.forEach(({ helper }) => {
+      this.app.scene.remove(helper);
+    });
+    this.bvhHelpers = [];
+
+    // Add new helpers if enabled
+    if (value) {
+      this.bvhHelpers = this.bvhManager.createBoundingBoxHelpers(this.app.scene);
+      console.log(`Created ${this.bvhHelpers.length} bounding box helpers`);
+    }
+  }
+
+  /**
+   * Select an object and highlight it (delegates to SelectionManager)
+   * @param {THREE.Object3D} object - The object to select (null to deselect)
+   * @param {string} objectType - The type of the selected object
+   */
+  selectObject(object, objectType = null) {
+    this.selectionManager.selectObject(object, objectType);
   }
 
   /**
@@ -214,8 +309,10 @@ class MyContents {
 
 
         this.time = time * 0.001;
-        if (this.fishGroup) {
-            this.fishGroup.update(delta)
+        for (const fishGroup of this.fishGroups) {
+          if (fishGroup) {
+            fishGroup.update(delta);
+          }
         }
 
         if (this.seaweeds) {
@@ -234,6 +331,24 @@ class MyContents {
         }
 
         this.sharkAnimator.update(this.time);
+
+        if (this.bvhManager.enabled) {
+            // Update bounds for moving objects
+            const movingObjects = [this.submarine, this.shark];
+            
+            // Add all fish LODs
+            this.fishGroups.forEach(group => {
+              group.fishArray.forEach(fishData => {
+                movingObjects.push(fishData.lod);
+              });
+            });
+            
+            this.bvhManager.updateBounds(movingObjects);
+        }
+
+        if (this.showBVHHelpers && this.bvhHelpers.length > 0) {
+            this.bvhManager.updateBoundingBoxHelpers(this.bvhHelpers);
+        }
   }
 
 

@@ -10,6 +10,7 @@ class Terrain extends THREE.Group {
         this.params = {
             width: options.width || 30,
             depth: options.depth || 30,
+            height: options.height || 12,
             segments: options.segments || 10,
             heightVariation: options.heightVariation || 2,
             sandColor: options.sandColor || 0xC2B280,
@@ -60,7 +61,7 @@ class Terrain extends THREE.Group {
         this.add(this.terrainMesh);
         
         // Position at bottom of scene
-        this.position.y = -9.5;
+        this.position.y = this.params.height;
     }
 }
 

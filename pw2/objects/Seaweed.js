@@ -3,11 +3,12 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 
 class Seaweed extends THREE.Object3D {
 
-    constructor(worldSize) {
+    constructor(worldSize, onLoadCallback = null) {
         super();
         this.worldSize = worldSize;
         this.seaweedMeshes = [];
         this.loader = new GLTFLoader();
+        this.onLoadCallback = onLoadCallback;
         this.createSeaweed();
     }
 
@@ -22,7 +23,7 @@ class Seaweed extends THREE.Object3D {
                 for (let i = 0; i < 8; i++) {
                     const seaweedClone = gltf.scene.clone();
                     
-                    const baseY = -9.5;
+                    const baseY = - (this.worldSize / 2) + 0.5;
                     seaweedClone.position.set(
                         (Math.random() - 0.5) * 2 * (this.worldSize - 8),
                         baseY,
@@ -43,6 +44,11 @@ class Seaweed extends THREE.Object3D {
                     
                     this.seaweedMeshes.push(seaweedData);
                     this.add(seaweedClone);
+                }
+                
+                // Call the callback after loading is complete
+                if (this.onLoadCallback) {
+                    this.onLoadCallback(this);
                 }
             },
             (progress) => {

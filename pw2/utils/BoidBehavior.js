@@ -44,21 +44,26 @@ class BoidBehavior {
 
   /**
    * Calculate flocking forces (alignment, cohesion, separation)
+   * @param {THREE.Vector3} currentPosition - Current position
+   * @param {THREE.Quaternion} currentQuaternion - Current rotation
+   * @param {Array} nearbyBoids - Pre-filtered nearby boids (BVH accelerated)
    */
-  calculateFlockingForces(currentPosition, currentQuaternion, allBoids) {
+  calculateFlockingForces(currentPosition, currentQuaternion, nearbyBoids) {
     let alignment = new THREE.Vector3(0, 0, 0);
     let cohesion = new THREE.Vector3(0, 0, 0);
     let separation = new THREE.Vector3(0, 0, 0);
 
     let total = 0;
 
-    for (let other of allBoids) {
+    // nearbyBoids are already pre-filtered by BVH proximity query
+    for (let other of nearbyBoids) {
       if (!other.boidBehavior) continue; 
       
       let distance = currentPosition.distanceTo(other.position);
 
+      // Still check viewing angle and exact distance
       if (
-        other !== this &&
+        other.boidBehavior !== this &&
         distance > 0 &&
         distance < this.properties.awareness &&
         this.viewingAngle(currentPosition, currentQuaternion, other.position)
@@ -95,11 +100,14 @@ class BoidBehavior {
 
   /**
    * Calculate dangerous entity avoidance forces
+   * @param {THREE.Vector3} position - Current position
+   * @param {Array} nearbyDangers - Pre-filtered nearby dangerous entities (BVH accelerated)
    */
-  calculateDangerAvoidance(position, dangerousEntities) {
+  calculateDangerAvoidance(position, nearbyDangers) {
     let avoidance = new THREE.Vector3(0, 0, 0);
     
-    for (let danger of dangerousEntities) {
+    // nearbyDangers are already pre-filtered by BVH proximity query
+    for (let danger of nearbyDangers) {
       if (!danger) continue;
       
       const dangerPosition = new THREE.Vector3();
@@ -107,11 +115,12 @@ class BoidBehavior {
       
       const distance = position.distanceTo(dangerPosition);
       
+      // Double-check within danger awareness range
       if (distance < this.properties.dangerAwareness) {
-        const awayDirection = position.clone().sub(dangerPosition); // direction away from danger
+        const awayDirection = position.clone().sub(dangerPosition);
         
         const forceMagnitude = this.properties.dangerAvoidance * 
-                              (1 / (distance * distance + 0.1)); // +0.1 to avoid division by zero
+                              (1 / (distance * distance + 0.1));
         
         awayDirection.normalize().multiplyScalar(forceMagnitude);
         avoidance.add(awayDirection);
@@ -126,7 +135,7 @@ class BoidBehavior {
    */
   calculateBoundaryForces(position) {
     let boundavoid = new THREE.Vector3(0, 0, 0);
-    const limit = this.worldSize - 8;
+    const limit = this.worldSize - 4;
 
     if (position.x <= -limit) boundavoid.setX(1);
     if (position.x >= limit) boundavoid.setX(-1);
