@@ -120,43 +120,6 @@ class FishGroup extends THREE.Group {
   }
 
   /**
-   * Fallback method when BVH is disabled - manually collect nearby entities
-   */
-  getFallbackNearbyEntities(currentLod, position, maxRange) {
-    const radiusSquared = maxRange * maxRange;
-    const allFish = [];
-    const groupsToCheck = this.allFishGroups.length > 0 ? this.allFishGroups : [this];
-    
-    // Collect all fish within range
-    groupsToCheck.forEach(group => {
-      group.fishArray.forEach(f => {
-        if (f.lod.uuid !== currentLod.uuid) {
-          const distSq = position.distanceToSquared(f.lod.position);
-          if (distSq <= radiusSquared) {
-            allFish.push(f.lod);
-          }
-        }
-      });
-    });
-    
-    // Check dangerous entities within range
-    const nearbyDangers = this.dangerousEntities.filter(danger => {
-      const distSq = position.distanceToSquared(danger.position);
-      return distSq <= radiusSquared;
-    });
-    
-    // Separate into sharks and submarines
-    const sharks = nearbyDangers.filter(d => d.constructor.name === 'Shark');
-    const submarines = nearbyDangers.filter(d => d.constructor.name === 'Submarine');
-    
-    return {
-      fish: allFish,
-      shark: sharks,
-      submarine: submarines
-    };
-  }
-
-  /**
    * Update all fish (movement, animation, LOD)
    */
   update(delta) {
@@ -188,7 +151,7 @@ class FishGroup extends THREE.Group {
                 ['fish', 'shark', 'submarine'],
                 fishData.lod.uuid
               )
-            : this.getFallbackNearbyEntities(fishData.lod, position, maxRange);
+            : this.bvhManager.getFallbackNearbyEntities(fishData.lod, position, maxRange);
           
           // Combine shark and submarine into dangers array for avoidance
           nearbyEntities.dangers = [
