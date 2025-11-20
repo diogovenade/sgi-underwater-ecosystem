@@ -11,8 +11,8 @@ class Terrain extends THREE.Group {
             width: options.width || 30,
             depth: options.depth || 30,
             height: options.height || 12,
-            segments: options.segments || 10,
-            heightVariation: options.heightVariation || 2,
+            segments: options.segments || 30,  // Increased for smoother displacement
+            heightVariation: options.heightVariation || 1.2,
             sandColor: options.sandColor || 0xC2B280,
             rockColor: options.rockColor || 0x8B7355
         };
@@ -48,9 +48,25 @@ class Terrain extends THREE.Group {
         // Recompute normals for proper lighting
         geometry.computeVertexNormals();
         
-        // Create material with sand-like appearance
+        // Load sand texture
+        const textureLoader = new THREE.TextureLoader();
+        const sandTexture = textureLoader.load('./textures/sand.jpg');
+        
+        // Configure texture wrapping and repeat for better tiling
+        sandTexture.wrapS = THREE.RepeatWrapping;
+        sandTexture.wrapT = THREE.RepeatWrapping;
+        sandTexture.repeat.set(4, 4); // Tile the texture 4x4 times
+        
+        // Use the same texture as a bump map for surface irregularities
+        const bumpMap = textureLoader.load('./textures/sand.jpg');
+        bumpMap.wrapS = THREE.RepeatWrapping;
+        bumpMap.wrapT = THREE.RepeatWrapping;
+        bumpMap.repeat.set(4, 4);
+        
         const material = new THREE.MeshPhongMaterial({
-            color: this.params.sandColor,
+            map: sandTexture,             
+            bumpMap: bumpMap,              
+            bumpScale: 0.3,                
             flatShading: false,
             shininess: 5,
             side: THREE.DoubleSide

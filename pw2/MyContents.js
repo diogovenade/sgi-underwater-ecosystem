@@ -151,9 +151,6 @@ class MyContents {
       width: this.worldSize * 2,
       depth: this.worldSize * 2,
       height: - (this.worldSize / 2) + 0.5,
-      segments: 20,
-      heightVariation: 1,
-      sandColor: 0xC2B280
     });
     this.app.scene.add(this.terrain);
     // Add submarine at the center of the scene
