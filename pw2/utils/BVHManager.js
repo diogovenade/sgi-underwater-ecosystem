@@ -78,27 +78,6 @@ class BVHManager {
   }
 
   /**
-   * Index all meshes in a scene
-   * @param {THREE.Scene} scene - The scene to index
-   */
-  indexScene(scene) {
-    if (!this.enabled) return;
-
-    console.log('BVHManager: Indexing scene objects...');
-    const startTime = performance.now();
-
-    scene.traverse((object) => {
-      if (object.isMesh && object.geometry) {
-        const objectType = object.userData.type || object.name || 'default';
-        this.indexObject(object, objectType);
-      }
-    });
-
-    const endTime = performance.now();
-    console.log(`BVHManager: Indexed ${this.indexedObjects.size} objects in ${(endTime - startTime).toFixed(2)}ms`);
-  }
-
-  /**
    * Update bounding boxes for objects that have moved
    * Call this after object transformations
    * @param {THREE.Object3D[]} objects - Optional specific objects to update
