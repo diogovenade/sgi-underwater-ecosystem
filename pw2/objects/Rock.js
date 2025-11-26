@@ -11,7 +11,8 @@ class Rock extends THREE.Group {
             size: options.size || 1,
             color: options.color || 0x0F0800,
             roughness: options.roughness || 0.8,
-            segments: options.segments || 8
+            segments: options.segments || 8,
+            renderer: options.renderer || null
         };
         
         this.createRock();
@@ -43,7 +44,17 @@ class Rock extends THREE.Group {
         
         geometry.computeVertexNormals();
         
+        // Load texture
+        const textureLoader = new THREE.TextureLoader();
+        const rockTexture = textureLoader.load('./textures/rock.jpg');
+        
+        // Enable anisotropic filtering for better quality at steep angles
+        if (this.params.renderer) {
+            rockTexture.anisotropy = this.params.renderer.capabilities.getMaxAnisotropy();
+        }
+        
         const material = new THREE.MeshPhongMaterial({
+            map: rockTexture,
             color: this.params.color,
             flatShading: true,
             shininess: 5

@@ -100,19 +100,21 @@ class MyContents {
     this.aquarium = new Aquarium(this.aquariumDimensions);
     this.app.scene.add(this.aquarium);
     this.app.scene.fog = this.aquarium.fog;
-    this.rockCluster1 = new RockGroup({
-      numRocks: 4,
-      baseSize: 0.6
-    });
-    this.rockCluster1.position.set(-5, -(this.worldSize / 2) + 0.5, -3);
-    this.app.scene.add(this.rockCluster1);
 
-    this.rockCluster2 = new RockGroup({
-      numRocks: 3,
-      baseSize: 0.8
+    this.rockClusters = Array.from({length: 2 + Math.floor(Math.random() * 4)}, () => {
+      const rockCluster = new RockGroup({
+        numRocks: 3 + Math.floor(Math.random() * 3),
+        baseSize: 0.6 + Math.random() * 0.25,
+        renderer: this.app.renderer
+      });
+      rockCluster.position.set(
+        (Math.random() - 0.5) * 2 * (this.worldSize - 3), 
+        -(this.worldSize / 2) + 0.6, 
+        (Math.random() - 0.5) * 2 * (this.worldSize - 3)
+      );
+      this.app.scene.add(rockCluster);
+      return rockCluster;
     });
-    this.rockCluster2.position.set(4, -(this.worldSize / 2) + 0.5, 2);
-    this.app.scene.add(this.rockCluster2);
 
     this.corals = new Corals(this.worldSize);
     this.app.scene.add(this.corals);
@@ -150,7 +152,7 @@ class MyContents {
     this.terrain = new Terrain({
       width: this.worldSize * 2,
       depth: this.worldSize * 2,
-      height: - (this.worldSize / 2) + 0.5,
+      height: - (this.worldSize / 2) + 0.7,
     });
     this.app.scene.add(this.terrain);
     // Add submarine at the center of the scene
@@ -191,11 +193,10 @@ class MyContents {
     this.bvhManager.indexObject(this.submarine, 'submarine');
     this.bvhManager.indexObject(this.shark, 'shark');
     
-    this.rockCluster1.children.forEach(rock => {
-      this.bvhManager.indexObject(rock, 'rock');
-    });
-    this.rockCluster2.children.forEach(rock => {
-      this.bvhManager.indexObject(rock, 'rock');
+    this.rockClusters.forEach(rockCluster => {
+      rockCluster.children.forEach(rock => {
+        this.bvhManager.indexObject(rock, 'rock');
+      });
     });
     
     this.corals.children.forEach(coral => {

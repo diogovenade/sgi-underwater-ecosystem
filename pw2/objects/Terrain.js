@@ -57,8 +57,7 @@ class Terrain extends THREE.Group {
         sandTexture.wrapT = THREE.RepeatWrapping;
         sandTexture.repeat.set(4, 4); // Tile the texture 4x4 times
         
-        // Use the same texture as a bump map for surface irregularities
-        const bumpMap = textureLoader.load('./textures/sand.jpg');
+        const bumpMap = textureLoader.load('./textures/sand_bump.jpg');
         bumpMap.wrapS = THREE.RepeatWrapping;
         bumpMap.wrapT = THREE.RepeatWrapping;
         bumpMap.repeat.set(4, 4);

@@ -12,7 +12,8 @@ class RockGroup extends THREE.Group {
             numRocks: options.numRocks || 3,
             baseSize: options.baseSize || 0.5,
             rockColor: options.rockColor || 0x808080,
-            spread: options.spread || 2
+            spread: options.spread || 2,
+            renderer: options.renderer || null
         };
         
         this.createRockCluster();
@@ -30,7 +31,8 @@ class RockGroup extends THREE.Group {
             const size = this.params.baseSize * (0.5 + Math.random() * 1);
             const rock = new Rock({
                 size: size,
-                color: this.params.rockColor
+                color: this.params.rockColor,
+                renderer: this.params.renderer
             });
             
             // Random position within cluster
