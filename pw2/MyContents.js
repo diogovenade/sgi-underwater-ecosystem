@@ -82,8 +82,29 @@ class MyContents {
       this.app.scene.add(this.axis)
     }
 
-    // add a point light on top of the model
-    const pointLight = new THREE.PointLight(0xfffff0, 1000, 0);
+    // === Underwater Lighting Setup ===
+    
+    // Main directional light from above - simulates sun rays penetrating water
+    // Using a subtle blueish tone to match underwater environment
+    const sunLight = new THREE.DirectionalLight(0xd0e8ff, 2.0);
+    sunLight.position.set(10, 30, 10);
+    sunLight.castShadow = true;
+    
+    // Configure shadow properties for the sun light
+    sunLight.shadow.mapSize.width = 2048;
+    sunLight.shadow.mapSize.height = 2048;
+    sunLight.shadow.camera.near = 0.5;
+    sunLight.shadow.camera.far = 100;
+    sunLight.shadow.camera.left = -this.worldSize * 1.5;
+    sunLight.shadow.camera.right = this.worldSize * 1.5;
+    sunLight.shadow.camera.top = this.worldSize * 1.5;
+    sunLight.shadow.camera.bottom = -this.worldSize * 1.5;
+    
+    this.app.scene.add(sunLight);
+    this.sunLight = sunLight;
+
+    // Secondary point light from above - adds highlights and brightness
+    const pointLight = new THREE.PointLight(0xe0f0ff, 800, this.worldSize * 3);
     pointLight.position.set(0, 20, 0);
     this.app.scene.add(pointLight);
 
@@ -92,8 +113,8 @@ class MyContents {
     const pointLightHelper = new THREE.PointLightHelper(pointLight, sphereSize);
     this.app.scene.add(pointLightHelper);
 
-    // add an ambient light
-    const ambientLight = new THREE.AmbientLight(0x555555);
+    // Ambient light with subtle underwater tone - brighter for better visibility
+    const ambientLight = new THREE.AmbientLight(0x88a0b0, 1.2);
     this.app.scene.add(ambientLight);
 
     // Create aquarium environment
