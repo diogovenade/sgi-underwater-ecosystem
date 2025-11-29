@@ -28,25 +28,6 @@ class MyContents {
 
     this.worldSize = 25;
 
-    // plane related attributes
-    this.diffusePlaneColor = "#00ffff"
-    this.specularPlaneColor = "#777777"
-    this.planeShininess = 30
-    this.planeMaterial = new THREE.MeshPhongMaterial({
-      color: this.diffusePlaneColor,
-      specular: this.specularPlaneColor, emissive: "#000000", shininess: this.planeShininess
-    })
-
-    this.planeMaterial2 = new THREE.MeshPhongMaterial({
-      color: "#ff0000",
-      specular: this.specularPlaneColor, emissive: "#000000", shininess: this.planeShininess
-    })
-
-    this.planeMaterial3 = new THREE.MeshPhongMaterial({
-      color: "#00ff00",
-      specular: this.specularPlaneColor, emissive: "#000000", shininess: this.planeShininess
-    })
-
     // aquarium related attributes
     this.aquariumEnabled = true;
     this.animationTime = 0;
