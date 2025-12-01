@@ -21,7 +21,12 @@ class Submarine extends THREE.Group {
             roughness: options.roughness !== undefined ? options.roughness : 0.3
         };
         
-        this.createSubmarineParts();
+        // Store windows for video texture application
+        this.windows = [];
+        
+        // Video texture properties
+        this.videoTexture = null;
+        this.video = null;
         
         // for movement
         this.horizontal = {
@@ -34,6 +39,8 @@ class Submarine extends THREE.Group {
             speedLimit: 0.1,
             acceleration: 0.01
         };
+        
+        this.createSubmarineParts();
     }
     
     createSubmarineParts() {
@@ -46,6 +53,8 @@ class Submarine extends THREE.Group {
         }
         
         this.createFins();
+        
+        this.createWindows();
     }
     
     createBody() {
@@ -187,12 +196,12 @@ class Submarine extends THREE.Group {
         const sideFinGeometry = new THREE.BoxGeometry(0.3, 0.05, 0.5);
         
         this.leftFin = new THREE.Mesh(sideFinGeometry, finMaterial);
-        this.leftFin.position.z = this.params.bodyLength / 3;
+        this.leftFin.position.z = this.params.bodyLength / 3 + 0.5;
         this.leftFin.position.x = this.params.bodyRadius;
         this.add(this.leftFin);
         
         this.rightFin = new THREE.Mesh(sideFinGeometry, finMaterial);
-        this.rightFin.position.z = this.params.bodyLength / 3;
+        this.rightFin.position.z = this.params.bodyLength / 3 + 0.5;
         this.rightFin.position.x = -this.params.bodyRadius;
         this.add(this.rightFin);
         
@@ -207,6 +216,54 @@ class Submarine extends THREE.Group {
         // this.tailFin = new THREE.Mesh(tailFinGeometry, finMaterial);
         // this.tailFin.position.z = -this.params.bodyLength / 2 - 0.3;
         // this.add(this.tailFin);
+    }
+
+    createWindows() {
+        // Window parameters
+        const windowRadius = 0.3;
+        const spacing = 1.2; // Space between windows
+        const yPosition = 0; 
+        const zOffset = -0.2; 
+        
+        // Use CircleGeometry for flat circular windows (better UV mapping for video)
+        const windowGeometry = new THREE.CircleGeometry(windowRadius, 32);
+        
+        // Create 3 windows on the left side
+        for (let i = 0; i < 3; i++) {
+            // Each window needs its own material for video texture
+            const glassMaterial = new THREE.MeshBasicMaterial({
+                color: 0xffffff,
+                transparent: true,
+                opacity: 0.9,
+                side: THREE.DoubleSide
+            });
+            
+            const leftWindow = new THREE.Mesh(windowGeometry, glassMaterial);
+            leftWindow.position.x = this.params.bodyRadius + 0.01;
+            leftWindow.position.y = yPosition;
+            leftWindow.position.z = zOffset + (i - 1) * spacing;
+            leftWindow.rotation.y = Math.PI / 2; // Face outward (left)
+            this.add(leftWindow);
+            this.windows.push(leftWindow);
+        }
+        
+        // Create 3 windows on the right side
+        for (let i = 0; i < 3; i++) {
+            const glassMaterial = new THREE.MeshBasicMaterial({
+                color: 0xffffff,
+                transparent: true,
+                opacity: 0.9,
+                side: THREE.DoubleSide
+            });
+            
+            const rightWindow = new THREE.Mesh(windowGeometry, glassMaterial);
+            rightWindow.position.x = -(this.params.bodyRadius + 0.01);
+            rightWindow.position.y = yPosition;
+            rightWindow.position.z = zOffset + (i - 1) * spacing;
+            rightWindow.rotation.y = -Math.PI / 2; // Face outward (right)
+            this.add(rightWindow);
+            this.windows.push(rightWindow);
+        }
     }
 
     updateMovement(keys) {
@@ -264,6 +321,49 @@ class Submarine extends THREE.Group {
         }
         else {
             this.vertical.speed = Math.max(this.vertical.speed, -this.vertical.speedLimit);
+        }
+    }
+    
+    setupVideoTexture(videoPath) {
+        // Create video element
+        this.video = document.createElement('video');
+        this.video.src = videoPath;
+        this.video.loop = true;
+        this.video.muted = true;
+        this.video.playsInline = true;
+        this.video.crossOrigin = 'anonymous';
+        
+        // Add to DOM (hidden) to help with loading
+        this.video.style.position = 'absolute';
+        this.video.style.top = '-9999px';
+        document.body.appendChild(this.video);
+        
+        // Create video texture
+        this.videoTexture = new THREE.VideoTexture(this.video);
+        this.videoTexture.minFilter = THREE.LinearFilter;
+        this.videoTexture.magFilter = THREE.LinearFilter;
+        this.videoTexture.colorSpace = THREE.SRGBColorSpace;
+        
+        // Apply texture to all windows
+        this.windows.forEach(window => {
+            window.material.map = this.videoTexture;
+            window.material.color.set(0xffffff);
+            window.material.needsUpdate = true;
+        });
+        
+        // Start playing
+        this.video.play().catch(err => {
+            console.warn('Video autoplay failed, click to play:', err);
+            document.addEventListener('click', () => {
+                this.video.play();
+            }, { once: true });
+        });
+    }
+    
+    updateVideoTexture() {
+        // Video texture updates automatically, but we can ensure it's refreshed
+        if (this.videoTexture && this.video && this.video.readyState >= this.video.HAVE_CURRENT_DATA) {
+            this.videoTexture.needsUpdate = true;
         }
     }
 }

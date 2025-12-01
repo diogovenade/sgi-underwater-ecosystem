@@ -165,6 +165,9 @@ class MyContents {
     });
     this.submarine.position.set(0, 0, 0); // Center of the scene
     this.app.scene.add(this.submarine);
+    
+    // Setup video texture for submarine windows
+    this.submarine.setupVideoTexture('./textures/water_video.mp4');
 
     this.fishGroups = Array.from({ length: 3 + Math.floor(Math.random() * 4) }, () => {
       const fishGroup = new FishGroup(this.fishGroupProperties, true, this.app.activeCamera);
@@ -325,6 +328,9 @@ class MyContents {
         if (this.app.activeCameraName !== 'Free-Fly') {
             this.submarine.updateMovement(this.app.keys);
         }
+        
+        // Update video texture on submarine windows
+        this.submarine.updateVideoTexture();
 
         if (this.app.activeCameraName === 'Submarine') {
             this.updateSubmarineCamera();
