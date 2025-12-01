@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { fishSkinVertexShader, fishSkinFragmentShader } from '../shaders/FishShader.js';
 
 class Fish extends THREE.Group {
   constructor(options = {}) {
@@ -7,6 +8,7 @@ class Fish extends THREE.Group {
     this.color = options.color ?? 0xFF6347;
     this.rand = options.rand ?? 1.5;
     this.numBones = 6;
+    this.useShader = options.useShader !== false;
 
     this.createFish();
   }
@@ -71,10 +73,31 @@ class Fish extends THREE.Group {
     this.skeleton = this.createSkeleton();
 
     // Create mesh material
-    let planeMat = new THREE.MeshStandardMaterial({
-      side: THREE.DoubleSide,
-      color: this.color,
-    });
+    let planeMat;
+    
+    if (this.useShader) {
+      // Create shader material for detailed fish
+      planeMat = new THREE.ShaderMaterial({
+        vertexShader: fishSkinVertexShader,
+        fragmentShader: fishSkinFragmentShader,
+        uniforms: {
+          skinTone: { value: new THREE.Color(this.color) },
+          accentColor: { value: new THREE.Color(this.color).multiplyScalar(0.7) },
+          timeOffset: { value: Math.random() * 100 },
+          patternScale: { value: 2.0 + Math.random() * 2.0 },
+          patternStrength: { value: 0.4 + Math.random() * 0.3 },
+          shimmerIntensity: { value: 0.5 + Math.random() * 0.5 }
+        },
+        side: THREE.DoubleSide
+      });
+      
+      this.shaderMaterial = planeMat;
+    } else {
+      planeMat = new THREE.MeshStandardMaterial({
+        side: THREE.DoubleSide,
+        color: this.color,
+      });
+    }
 
     // Create and bind skinned mesh
     let mesh = new THREE.SkinnedMesh(planeGeom, planeMat);
@@ -235,15 +258,17 @@ class Fish extends THREE.Group {
   }
 
   animateSkeleton(time) {
-    let frequency = 3;        // Speed of wave
-    let baseAmplitude = 0.15; // Base swing amplitude
+    let frequency = 3;
+    let baseAmplitude = 0.15;
+
+    // Update shader time if using shader
+    if (this.shaderMaterial && this.shaderMaterial.uniforms) {
+      this.shaderMaterial.uniforms.timeOffset.value = time;
+    }
 
     for (let i = 1; i < this.bones.length; i++) {
-      // Increase amplitude towards the tail (exponential growth)
       let tailFactor = Math.pow(i / (this.bones.length - 1), 2);
       let amplitude = baseAmplitude * (0.2 + tailFactor * 2.5);
-
-      // Random phase for more realistic movement
       let phase = i * 0.8 * this.rand;
       let angle = Math.sin(time * frequency - phase) * amplitude;
 
