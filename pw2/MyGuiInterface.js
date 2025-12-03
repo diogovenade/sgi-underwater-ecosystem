@@ -92,6 +92,18 @@ class MyGuiInterface  {
             });
         renderFolder.open();
 
+        // Postprocessing controls (Depth of Field)
+        const postFolder = this.datgui.addFolder('Postprocessing');
+        postFolder.add(this.app, 'dofAperture', 0.0001, 0.002, 0.0001)
+            .name('Aperture')
+            .onChange((value) => {
+                this.app.dofAperture = value;
+                if (this.app.bokehPass && this.app.bokehPass.uniforms && this.app.bokehPass.uniforms['aperture']) {
+                    this.app.bokehPass.uniforms['aperture'].value = value;
+                }
+            });
+        postFolder.open();
+
         // Add BVH options folder
         const bvhFolder = this.datgui.addFolder('BVH Optimization');
         bvhFolder.add(this.contents.bvhManager, 'enabled')

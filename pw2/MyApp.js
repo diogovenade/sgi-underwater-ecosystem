@@ -1,6 +1,9 @@
 
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { BokehPass } from 'three/addons/postprocessing/BokehPass.js';
 import { MyContents } from './MyContents.js';
 import { MyGuiInterface } from './MyGuiInterface.js';
 import Stats from 'three/addons/libs/stats.module.js'
@@ -42,6 +45,14 @@ class MyApp  {
         this.gui = null
         this.axis = null
         this.contents == null
+        
+        // postprocessing / depth of field
+        this.composer = null
+        this.renderPass = null
+        this.bokehPass = null
+        this.dofAperture = 0.00002
+        this.dofFocus = 10.0
+        this.dofMaxBlur = 0.01
     }
     /**
      * initializes the application
@@ -77,8 +88,33 @@ class MyApp  {
         // Set up event listeners for camera controls
         this.setupEventListeners();
 
+        // set up postprocessing (EffectComposer + Bokeh DOF)
+        this.setUpPostprocessing();
+
         // manage window resizes
         window.addEventListener('resize', this.onResize.bind(this), false );
+    }
+
+    setUpPostprocessing() {
+        try {
+            this.composer = new EffectComposer(this.renderer);
+            this.renderPass = new RenderPass(this.scene, this.activeCamera);
+            this.composer.addPass(this.renderPass);
+
+            this.bokehPass = new BokehPass(this.scene, this.activeCamera, {
+                focus: this.dofFocus,
+                aperture: this.dofAperture,
+                maxblur: this.dofMaxBlur,
+                width: window.innerWidth,
+                height: window.innerHeight
+            });
+            this.composer.addPass(this.bokehPass);
+        } catch (e) {
+            console.warn('Postprocessing not available:', e);
+            this.composer = null;
+            this.renderPass = null;
+            this.bokehPass = null;
+        }
     }
 
     /**
@@ -375,6 +411,9 @@ class MyApp  {
             // among other things
             this.onResize()
 
+            // update postprocessing camera references when camera changes
+            this.updatePostProcessing();
+
             // Update UI elements based on camera mode
             const crosshair = document.getElementById('crosshair');
             const controlsInfo = document.getElementById('controls-info');
@@ -448,6 +487,19 @@ class MyApp  {
         }
     }
 
+    updatePostProcessing() {
+        if (this.renderPass) this.renderPass.camera = this.activeCamera
+            if (this.bokehPass) {
+                if (this.bokehPass.uniforms) {
+                    if (this.bokehPass.uniforms['focus']) this.bokehPass.uniforms['focus'].value = this.dofFocus
+                    if (this.bokehPass.uniforms['aperture']) this.bokehPass.uniforms['aperture'].value = this.dofAperture
+                    if (this.bokehPass.uniforms['maxblur']) this.bokehPass.uniforms['maxblur'].value = this.dofMaxBlur
+                    if (this.bokehPass.uniforms['aspect']) this.bokehPass.uniforms['aspect'].value = this.activeCamera.aspect
+                }
+                try { this.bokehPass.camera = this.activeCamera } catch(e) {}
+            }
+    }
+
     /**
      * the window resize handler
      */
@@ -456,6 +508,8 @@ class MyApp  {
             this.activeCamera.aspect = window.innerWidth / window.innerHeight;
             this.activeCamera.updateProjectionMatrix();
             this.renderer.setSize( window.innerWidth, window.innerHeight );
+            if (this.composer) this.composer.setSize(window.innerWidth, window.innerHeight);
+            this.updatePostProcessing();
         }
     }
     /**
@@ -493,8 +547,14 @@ class MyApp  {
             this.controls.update();
         }
 
-        // render the scene
-        this.renderer.render(this.scene, this.activeCamera);
+        // render the scene. Use composer with DOF for Free-Fly camera when available
+        if (this.activeCameraName === 'Free-Fly' && this.composer) {
+            if (this.renderPass) this.renderPass.camera = this.activeCamera
+            try { if (this.bokehPass) this.bokehPass.camera = this.activeCamera } catch(e) {}
+            this.composer.render()
+        } else {
+            this.renderer.render(this.scene, this.activeCamera);
+        }
 
         // subsequent async calls to the render loop
         requestAnimationFrame( this.render.bind(this) );
