@@ -159,7 +159,7 @@ class Submarine extends THREE.Group {
         this.periscopeHorizontal.rotateY(Math.PI / 2);
         this.periscopeHorizontal.rotateZ(Math.PI / 2);
         this.periscopeHorizontal.position.y = this.params.bodyRadius + this.params.hatchHeight + this.params.periscopeVerticalHeight;
-        this.periscopeHorizontal.position.z = this.params.bodyLength / 4 + this.params.hatchRadius * 0.6 + this.params.periscopeHorizontalLength / 2 - this.params.periscopeRadius;
+        this.periscopeHorizontal.position.z = this.params.bodyLength / 4 + this.params.hatchRadius * 0.6 - (this.params.periscopeHorizontalLength / 2 - this.params.periscopeRadius);
         
         this.add(this.periscopeHorizontal);
         
@@ -173,7 +173,7 @@ class Submarine extends THREE.Group {
         
         this.periscopeLens = new THREE.Mesh(lensGeometry, lensMaterial);
         this.periscopeLens.position.y = this.params.bodyRadius + this.params.hatchHeight + this.params.periscopeVerticalHeight;
-        this.periscopeLens.position.z = this.params.bodyLength / 4 + this.params.hatchRadius * 0.6 + this.params.periscopeHorizontalLength;
+        this.periscopeLens.position.z = this.params.bodyLength / 4 + this.params.hatchRadius * 0.6 - this.params.periscopeHorizontalLength;
         
         this.add(this.periscopeLens);
     }
