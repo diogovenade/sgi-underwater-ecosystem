@@ -4,6 +4,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { BokehPass } from 'three/addons/postprocessing/BokehPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { MyContents } from './MyContents.js';
 import { MyGuiInterface } from './MyGuiInterface.js';
 import Stats from 'three/addons/libs/stats.module.js'
@@ -50,7 +51,8 @@ class MyApp  {
         this.composer = null
         this.renderPass = null
         this.bokehPass = null
-        this.dofAperture = 0.00002
+        this.outputPass = null
+        this.dofAperture = 0.0005
         this.dofFocus = 10.0
         this.dofMaxBlur = 0.01
     }
@@ -109,11 +111,16 @@ class MyApp  {
                 height: window.innerHeight
             });
             this.composer.addPass(this.bokehPass);
+
+            // OutputPass ensures proper tone mapping and prevents darkening
+            this.outputPass = new OutputPass();
+            this.composer.addPass(this.outputPass);
         } catch (e) {
             console.warn('Postprocessing not available:', e);
             this.composer = null;
             this.renderPass = null;
             this.bokehPass = null;
+            this.outputPass = null;
         }
     }
 

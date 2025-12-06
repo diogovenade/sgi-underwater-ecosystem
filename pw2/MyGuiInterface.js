@@ -94,7 +94,7 @@ class MyGuiInterface  {
 
         // Postprocessing controls (Depth of Field)
         const postFolder = this.datgui.addFolder('Postprocessing');
-        postFolder.add(this.app, 'dofAperture', 0.0001, 0.002, 0.0001)
+        postFolder.add(this.app, 'dofAperture', 0.0005, 0.002, 0.0001)
             .name('Aperture')
             .onChange((value) => {
                 this.app.dofAperture = value;
