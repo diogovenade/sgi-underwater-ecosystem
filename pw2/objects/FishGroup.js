@@ -64,10 +64,11 @@ class FishGroup extends THREE.Group {
     const lodManager = new LODManager(LODManager.getFishDistances());
     const fishRand = 1 + (Math.random() * 1.5);
     
-    // Create all LOD levels
+    // Create all LOD levels - enable shader for detailed fish
     const detailedFish = Fish.createDetailed({
       color: fishColor,
-      rand: fishRand
+      rand: fishRand,
+      useShader: true  // Enable procedural shader
     });
     detailedFish.scale.setScalar(0.15);
     
