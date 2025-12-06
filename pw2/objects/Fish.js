@@ -97,7 +97,7 @@ class Fish extends THREE.Group {
         fragmentShader: fishSkinFragmentShader,
         uniforms: {
           skinTone: { value: new THREE.Color(this.color) },
-          accentColor: { value: new THREE.Color(this.color).multiplyScalar(0.7) },
+          accentColor: { value: new THREE.Color(this.color).multiplyScalar(0.9) },
           patternScale: { value: 2.0 + Math.random() * 2.0 },
           perm: { value: perm},
         },
