@@ -5,6 +5,7 @@ import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { ColorTintPass } from './ColorTintPass.js';
 import { ScratchOverlayPass } from './ScratchOverlayPass.js';
 import { CrosshairOverlayPass } from './CrosshairOverlayPass.js';
+import { CircularVignettePass } from './CircularVignettePass.js';
 
 class PostProcessingManager {
     constructor(renderer, scene, camera) {
@@ -19,6 +20,7 @@ class PostProcessingManager {
         this.colorTintPass = null;
         this.scratchOverlayPass = null;
         this.crosshairOverlayPass = null;
+        this.circularVignettePass = null;
         this.outputPass = null;
         
         // DOF parameters
@@ -63,6 +65,11 @@ class PostProcessingManager {
             this.crosshairOverlayPass.enabled = false;
             this.composer.addPass(this.crosshairOverlayPass);
 
+            // Add circular vignette pass (disabled by default)
+            this.circularVignettePass = new CircularVignettePass(0.7, 0.05);
+            this.circularVignettePass.enabled = false;
+            this.composer.addPass(this.circularVignettePass);
+
             // OutputPass ensures proper tone mapping and prevents darkening
             this.outputPass = new OutputPass();
             this.composer.addPass(this.outputPass);
@@ -74,6 +81,7 @@ class PostProcessingManager {
             this.colorTintPass = null;
             this.scratchOverlayPass = null;
             this.crosshairOverlayPass = null;
+            this.circularVignettePass = null;
             this.outputPass = null;
         }
     }
@@ -156,10 +164,23 @@ class PostProcessingManager {
             this.crosshairOverlayPass.enabled = enabled;
         }
     }
+    
+    /**
+     * Enable or disable the circular vignette effect
+     * @param {boolean} enabled
+     */
+    enableCircularVignette(enabled) {
+        if (this.circularVignettePass) {
+            this.circularVignettePass.enabled = enabled;
+        }
+    }
 
     resize(width, height) {
         if (this.composer) {
             this.composer.setSize(width, height);
+        }
+        if (this.circularVignettePass) {
+            this.circularVignettePass.updateAspectRatio(width, height);
         }
         this.updateCamera(this.camera);
     }

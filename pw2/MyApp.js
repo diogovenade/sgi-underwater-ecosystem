@@ -402,6 +402,11 @@ class MyApp  {
                 this.postProcessing.enableCrosshairOverlay(this.activeCameraName === 'Free-Fly');
             }
 
+            // Enable/disable circular vignette for free-fly mode
+            if (this.postProcessing) {
+                this.postProcessing.enableCircularVignette(this.activeCameraName === 'Free-Fly');
+            }
+
             
             if (this.isFirstPersonMode()) {
                 
