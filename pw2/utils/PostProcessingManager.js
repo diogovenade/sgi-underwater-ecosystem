@@ -4,6 +4,7 @@ import { BokehPass } from 'three/addons/postprocessing/BokehPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { ColorTintPass } from './ColorTintPass.js';
 import { ScratchOverlayPass } from './ScratchOverlayPass.js';
+import { CrosshairOverlayPass } from './CrosshairOverlayPass.js';
 
 class PostProcessingManager {
     constructor(renderer, scene, camera) {
@@ -17,6 +18,7 @@ class PostProcessingManager {
         this.bokehPass = null;
         this.colorTintPass = null;
         this.scratchOverlayPass = null;
+        this.crosshairOverlayPass = null;
         this.outputPass = null;
         
         // DOF parameters
@@ -56,6 +58,11 @@ class PostProcessingManager {
             this.scratchOverlayPass.enabled = false;
             this.composer.addPass(this.scratchOverlayPass);
 
+            // Add crosshair overlay pass (disabled by default)
+            this.crosshairOverlayPass = new CrosshairOverlayPass('./textures/crosshair.png', 1.0, 0.9);
+            this.crosshairOverlayPass.enabled = false;
+            this.composer.addPass(this.crosshairOverlayPass);
+
             // OutputPass ensures proper tone mapping and prevents darkening
             this.outputPass = new OutputPass();
             this.composer.addPass(this.outputPass);
@@ -66,6 +73,7 @@ class PostProcessingManager {
             this.bokehPass = null;
             this.colorTintPass = null;
             this.scratchOverlayPass = null;
+            this.crosshairOverlayPass = null;
             this.outputPass = null;
         }
     }
@@ -136,6 +144,16 @@ class PostProcessingManager {
     enableScratchOverlay(enabled) {
         if (this.scratchOverlayPass) {
             this.scratchOverlayPass.enabled = enabled;
+        }
+    }
+    
+    /**
+     * Enable or disable the crosshair overlay effect
+     * @param {boolean} enabled
+     */
+    enableCrosshairOverlay(enabled) {
+        if (this.crosshairOverlayPass) {
+            this.crosshairOverlayPass.enabled = enabled;
         }
     }
 

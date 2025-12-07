@@ -397,14 +397,13 @@ class MyApp  {
                 this.postProcessing.enableScratchOverlay(this.activeCameraName === 'Free-Fly');
             }
 
-            // Update UI elements based on camera mode
-            const crosshair = document.getElementById('crosshair');
-            const controlsInfo = document.getElementById('controls-info');
+            // Enable/disable crosshair overlay for free-fly mode
+            if (this.postProcessing) {
+                this.postProcessing.enableCrosshairOverlay(this.activeCameraName === 'Free-Fly');
+            }
+
             
             if (this.isFirstPersonMode()) {
-                // Show crosshair and controls for first-person modes
-                if (crosshair) crosshair.style.display = 'block';
-                if (controlsInfo) controlsInfo.style.display = 'block';
                 
                 // Disable orbit controls for first-person modes
                 if (this.controls) {
@@ -442,9 +441,6 @@ class MyApp  {
                 
                 console.log('First-person mode activated - requesting pointer lock');
             } else {
-                // Hide crosshair and controls for orbit modes
-                if (crosshair) crosshair.style.display = 'none';
-                if (controlsInfo) controlsInfo.style.display = 'none';
                 
                 // Release pointer lock if it was active
                 if (document.pointerLockElement === document.body) {

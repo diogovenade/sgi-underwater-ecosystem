@@ -46,35 +46,3 @@ body {
     margin: 0;
     padding-left: 20px;
 }
-
-.crosshair {
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-    width: 20px;
-    height: 20px;
-    pointer-events: none;
-    z-index: 1000;
-}
-
-.crosshair::before,
-.crosshair::after {
-    content: '';
-    position: absolute;
-    background: rgba(255, 255, 255, 0.8);
-}
-
-.crosshair::before {
-    width: 2px;
-    height: 20px;
-    left: 9px;
-    top: 0;
-}
-
-.crosshair::after {
-    width: 20px;
-    height: 2px;
-    left: 0;
-    top: 9px;
-}
