@@ -392,6 +392,11 @@ class MyApp  {
                 this.postProcessing.enableColorTint(this.activeCameraName === 'Free-Fly');
             }
 
+            // Enable/disable scratch overlay for free-fly mode
+            if (this.postProcessing) {
+                this.postProcessing.enableScratchOverlay(this.activeCameraName === 'Free-Fly');
+            }
+
             // Update UI elements based on camera mode
             const crosshair = document.getElementById('crosshair');
             const controlsInfo = document.getElementById('controls-info');

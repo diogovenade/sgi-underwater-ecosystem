@@ -3,6 +3,7 @@ import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { BokehPass } from 'three/addons/postprocessing/BokehPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { ColorTintPass } from './ColorTintPass.js';
+import { ScratchOverlayPass } from './ScratchOverlayPass.js';
 
 class PostProcessingManager {
     constructor(renderer, scene, camera) {
@@ -15,6 +16,7 @@ class PostProcessingManager {
         this.renderPass = null;
         this.bokehPass = null;
         this.colorTintPass = null;
+        this.scratchOverlayPass = null;
         this.outputPass = null;
         
         // DOF parameters
@@ -49,6 +51,11 @@ class PostProcessingManager {
             this.colorTintPass.enabled = false;
             this.composer.addPass(this.colorTintPass);
 
+            // Add scratch overlay pass (disabled by default)
+            this.scratchOverlayPass = new ScratchOverlayPass('./textures/scratches.jpg', 0.3);
+            this.scratchOverlayPass.enabled = false;
+            this.composer.addPass(this.scratchOverlayPass);
+
             // OutputPass ensures proper tone mapping and prevents darkening
             this.outputPass = new OutputPass();
             this.composer.addPass(this.outputPass);
@@ -58,6 +65,7 @@ class PostProcessingManager {
             this.renderPass = null;
             this.bokehPass = null;
             this.colorTintPass = null;
+            this.scratchOverlayPass = null;
             this.outputPass = null;
         }
     }
@@ -118,6 +126,16 @@ class PostProcessingManager {
     enableColorTint(enabled) {
         if (this.colorTintPass) {
             this.colorTintPass.enabled = enabled;
+        }
+    }
+    
+    /**
+     * Enable or disable the scratch overlay effect
+     * @param {boolean} enabled
+     */
+    enableScratchOverlay(enabled) {
+        if (this.scratchOverlayPass) {
+            this.scratchOverlayPass.enabled = enabled;
         }
     }
 
