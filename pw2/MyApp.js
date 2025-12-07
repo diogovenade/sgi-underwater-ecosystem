@@ -387,12 +387,14 @@ class MyApp  {
                 this.postProcessing.updateCamera(this.activeCamera);
             }
 
+            // Enable/disable color tint for free-fly mode
+            if (this.postProcessing) {
+                this.postProcessing.enableColorTint(this.activeCameraName === 'Free-Fly');
+            }
+
             // Update UI elements based on camera mode
             const crosshair = document.getElementById('crosshair');
             const controlsInfo = document.getElementById('controls-info');
-            
-            console.log(`Switching to camera: ${this.activeCameraName}`);
-            console.log(`Is first person mode: ${this.isFirstPersonMode()}`);
             
             if (this.isFirstPersonMode()) {
                 // Show crosshair and controls for first-person modes

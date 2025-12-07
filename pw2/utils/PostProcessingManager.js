@@ -2,10 +2,8 @@ import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { BokehPass } from 'three/addons/postprocessing/BokehPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import { ColorTintPass } from './ColorTintPass.js';
 
-/**
- * Manages postprocessing effects including depth of field
- */
 class PostProcessingManager {
     constructor(renderer, scene, camera) {
         this.renderer = renderer;
@@ -16,12 +14,17 @@ class PostProcessingManager {
         this.composer = null;
         this.renderPass = null;
         this.bokehPass = null;
+        this.colorTintPass = null;
         this.outputPass = null;
         
         // DOF parameters
         this.dofAperture = 0.0005;
         this.dofFocus = 10.0;
         this.dofMaxBlur = 0.01;
+        
+        // Color tint parameters
+        this.tintColor = { x: 0.3, y: 0.4, z: 0.1 }; // greenish-yellow
+        this.tintStrength = 0.4;
         
         this.setupPostProcessing();
     }
@@ -41,6 +44,11 @@ class PostProcessingManager {
             });
             this.composer.addPass(this.bokehPass);
 
+            // Add color tint pass (disabled by default)
+            this.colorTintPass = new ColorTintPass(this.tintColor, this.tintStrength);
+            this.colorTintPass.enabled = false;
+            this.composer.addPass(this.colorTintPass);
+
             // OutputPass ensures proper tone mapping and prevents darkening
             this.outputPass = new OutputPass();
             this.composer.addPass(this.outputPass);
@@ -49,6 +57,7 @@ class PostProcessingManager {
             this.composer = null;
             this.renderPass = null;
             this.bokehPass = null;
+            this.colorTintPass = null;
             this.outputPass = null;
         }
     }
@@ -102,6 +111,16 @@ class PostProcessingManager {
         }
     }
     
+    /**
+     * Enable or disable the color tint effect
+     * @param {boolean} enabled
+     */
+    enableColorTint(enabled) {
+        if (this.colorTintPass) {
+            this.colorTintPass.enabled = enabled;
+        }
+    }
+
     resize(width, height) {
         if (this.composer) {
             this.composer.setSize(width, height);
