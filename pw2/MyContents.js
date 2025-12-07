@@ -331,6 +331,9 @@ class MyContents {
         
         // Update video texture on submarine windows
         this.submarine.updateVideoTexture();
+        
+        // Update shield effect
+        this.submarine.updateShield(this.time);
 
         if (this.app.activeCameraName === 'Submarine') {
             this.updateSubmarineCamera();

@@ -40,7 +40,12 @@ class Submarine extends THREE.Group {
             acceleration: 0.01
         };
         
+        // Shield properties
+        this.shieldActive = false;
+        this.shield = null;
+        
         this.createSubmarineParts();
+        this.createShield();
     }
     
     createSubmarineParts() {
@@ -100,29 +105,107 @@ class Submarine extends THREE.Group {
         this.hatch.position.z = this.params.bodyLength / 4; // Slightly towards the front
         
         this.add(this.hatch);
+    }
+    
+    createShield() {
+        const shieldRadius = Math.max(this.params.bodyLength, this.params.bodyRadius * 2) * 0.8;
+        const shieldGeometry = new THREE.SphereGeometry(shieldRadius, 64, 64);
         
-        // Add a dome/cap on top of the hatch
-        const capGeometry = new THREE.SphereGeometry(
-            this.params.hatchRadius,
-            16,
-            8,
-            0,
-            Math.PI * 2,
-            0,
-            Math.PI / 2
-        );
-        
-        const capMaterial = new THREE.MeshStandardMaterial({
-            color: this.params.hatchColor,
-            metalness: this.params.metalness,
-            roughness: this.params.roughness
+        const shieldMaterial = new THREE.ShaderMaterial({
+            uniforms: {
+                time: { value: 0 },
+                color: { value: new THREE.Color(0xffff00) }, // Yellow like in the image
+                glowIntensity: { value: 1.4 }
+            },
+            vertexShader: `
+                varying vec3 vNormal;
+                varying vec3 vPosition;
+                
+                void main() {
+                    vNormal = normalize(normalMatrix * normal);
+                    vPosition = position;
+                    gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+                }
+            `,
+            fragmentShader: `
+                uniform float time;
+                uniform vec3 color;
+                uniform float glowIntensity;
+                
+                varying vec3 vNormal;
+                varying vec3 vPosition;
+                
+                // Hexagonal grid pattern
+                float hexDist(vec2 p) {
+                    p = abs(p);
+                    float c = dot(p, normalize(vec2(1.0, 1.73)));
+                    c = max(c, p.x);
+                    return c;
+                }
+                
+                float hexPattern(vec2 p, float scale) {
+                    vec2 grid = vec2(0.692, 0.4) * scale;
+                    vec2 p1 = mod(p, grid) - grid * 0.5;
+                    vec2 p2 = mod(p + grid * 0.5, grid) - grid * 0.5;
+                    
+                    float d1 = hexDist(p1);
+                    float d2 = hexDist(p2);
+                    
+                    return min(d1, d2);
+                }
+                
+                void main() {
+                    // Create UV coordinates from position
+                    vec2 uv = vPosition.xy * 3.0 + vPosition.yz * 2.0;
+                    
+                    // Hexagonal pattern
+                    float hex = hexPattern(uv, 0.5);
+                    float hexEdge = smoothstep(0.08, 0.12, hex);
+                    
+                    // Edge glow effect (Fresnel)
+                    vec3 viewDirection = normalize(cameraPosition - vPosition);
+                    float fresnel = 1.0 - abs(dot(viewDirection, vNormal));
+                    fresnel = pow(fresnel, 2.5);
+                    
+                    // Pulsing animation
+                    float pulse = sin(time * 0.002) * 0.3 + 0.7;
+                    
+                    // Combine effects
+                    float alpha = (1.0 - hexEdge) * 0.6 + fresnel * 0.8;
+                    alpha *= pulse;
+                    
+                    vec3 finalColor = color * (glowIntensity * (fresnel + 0.5));
+                    
+                    gl_FragColor = vec4(finalColor, alpha * 0.7);
+                }
+            `,
+            transparent: true,
+            side: THREE.DoubleSide,
+            blending: THREE.AdditiveBlending,
+            depthWrite: false
         });
         
-        this.hatchCap = new THREE.Mesh(capGeometry, capMaterial);
-        this.hatchCap.position.y = this.params.bodyRadius + this.params.hatchHeight;
-        this.hatchCap.position.z = this.params.bodyLength / 4;
-        
-        this.add(this.hatchCap);
+        this.shield = new THREE.Mesh(shieldGeometry, shieldMaterial);
+        this.shield.visible = false; 
+        this.add(this.shield);
+    }
+    
+    toggleShield(active) {
+        this.shieldActive = active;
+        if (this.shield) {
+            this.shield.visible = active;
+        }
+    }
+    
+    updateShield(time) {
+        if (this.shield && this.shieldActive) {
+            if (this.shield.material.uniforms) {
+                this.shield.material.uniforms.time.value = time;
+            }
+            
+            // Subtle rotation for energy field effect
+            this.shield.rotation.y += 0.005;
+        }
     }
     
     // L

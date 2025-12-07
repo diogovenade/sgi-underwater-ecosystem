@@ -102,6 +102,13 @@ class MyGuiInterface  {
                     this.app.bokehPass.uniforms['aperture'].value = value;
                 }
             });
+        
+        // Submarine shield control
+        postFolder.add(this.contents.submarine, 'shieldActive')
+            .name('Submarine Shield')
+            .onChange((value) => {
+                this.contents.submarine.toggleShield(value);
+            });
         postFolder.open();
 
         // Add BVH options folder
