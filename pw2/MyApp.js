@@ -387,24 +387,24 @@ class MyApp  {
                 this.postProcessing.updateCamera(this.activeCamera);
             }
 
-            // Enable/disable color tint for free-fly mode
+            // Enable/disable color tint for submarine mode
             if (this.postProcessing) {
-                this.postProcessing.enableColorTint(this.activeCameraName === 'Free-Fly');
+                this.postProcessing.enableColorTint(this.activeCameraName === 'Submarine');
             }
 
-            // Enable/disable scratch overlay for free-fly mode
+            // Enable/disable scratch overlay for submarine mode
             if (this.postProcessing) {
-                this.postProcessing.enableScratchOverlay(this.activeCameraName === 'Free-Fly');
+                this.postProcessing.enableScratchOverlay(this.activeCameraName === 'Submarine');
             }
 
-            // Enable/disable crosshair overlay for free-fly mode
+            // Enable/disable crosshair overlay for submarine mode
             if (this.postProcessing) {
-                this.postProcessing.enableCrosshairOverlay(this.activeCameraName === 'Free-Fly');
+                this.postProcessing.enableCrosshairOverlay(this.activeCameraName === 'Submarine');
             }
 
-            // Enable/disable circular vignette for free-fly mode
+            // Enable/disable circular vignette for submarine mode
             if (this.postProcessing) {
-                this.postProcessing.enableCircularVignette(this.activeCameraName === 'Free-Fly');
+                this.postProcessing.enableCircularVignette(this.activeCameraName === 'Submarine');
             }
 
             
@@ -515,8 +515,8 @@ class MyApp  {
             this.controls.update();
         }
 
-        // render the scene. Use composer with DOF for Free-Fly camera when available
-        if (this.activeCameraName === 'Free-Fly' && this.postProcessing && this.postProcessing.isAvailable()) {
+        // render the scene. Use composer with effects for Free-Fly (DOF only) and Submarine (all effects) cameras when available
+        if ((this.activeCameraName === 'Free-Fly' || this.activeCameraName === 'Submarine') && this.postProcessing && this.postProcessing.isAvailable()) {
             this.postProcessing.render();
         } else {
             this.renderer.render(this.scene, this.activeCamera);
