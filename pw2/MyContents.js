@@ -331,6 +331,9 @@ class MyContents {
         
         // Update video texture on submarine windows
         this.submarine.updateVideoTexture();
+        
+        // Update shield effect
+        this.submarine.updateShield(this.time);
 
         if (this.app.activeCameraName === 'Submarine') {
             this.updateSubmarineCamera();
@@ -371,8 +374,13 @@ class MyContents {
       this.submarine.getWorldPosition(submarineWorldPosition);
       this.submarine.getWorldQuaternion(submarineWorldQuaternion);
 
-      // Position camera slightly forward and up from center
-      const cameraOffset = new THREE.Vector3(0, 0.3, 1.5); // random offset from submarine center
+      // Position camera at the periscope lens location
+      const params = this.submarine.params;
+      const cameraOffset = new THREE.Vector3(
+        0,
+        params.bodyRadius + params.hatchHeight + params.periscopeVerticalHeight,
+        params.bodyLength / 4 + params.hatchRadius * 0.6 - params.periscopeHorizontalLength
+      );
       cameraOffset.applyQuaternion(submarineWorldQuaternion);
 
       submarineCamera.position.copy(submarineWorldPosition).add(cameraOffset);

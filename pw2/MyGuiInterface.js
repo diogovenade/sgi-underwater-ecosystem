@@ -92,6 +92,25 @@ class MyGuiInterface  {
             });
         renderFolder.open();
 
+        // Postprocessing controls (Depth of Field)
+        const postFolder = this.datgui.addFolder('Postprocessing');
+        
+        if (this.app.postProcessing) {
+            postFolder.add(this.app.postProcessing, 'dofAperture', 0.0005, 0.002, 0.0001)
+                .name('Aperture')
+                .onChange((value) => {
+                    this.app.postProcessing.setAperture(value);
+                });
+        }
+        
+        // Submarine shield control
+        postFolder.add(this.contents.submarine, 'shieldActive')
+            .name('Submarine Shield')
+            .onChange((value) => {
+                this.contents.submarine.toggleShield(value);
+            });
+        postFolder.open();
+
         // Add BVH options folder
         const bvhFolder = this.datgui.addFolder('BVH Optimization');
         bvhFolder.add(this.contents.bvhManager, 'enabled')

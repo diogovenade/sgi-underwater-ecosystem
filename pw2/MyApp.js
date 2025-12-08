@@ -3,6 +3,8 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { MyContents } from './MyContents.js';
 import { MyGuiInterface } from './MyGuiInterface.js';
+import { PostProcessingManager } from './utils/PostProcessingManager.js';
+import { CoordinateDisplay } from './utils/CoordinateDisplay.js';
 import Stats from 'three/addons/libs/stats.module.js'
 
 /**
@@ -42,6 +44,12 @@ class MyApp  {
         this.gui = null
         this.axis = null
         this.contents == null
+        
+        // postprocessing manager
+        this.postProcessing = null
+        
+        // coordinate display for submarine camera
+        this.coordinateDisplay = null
     }
     /**
      * initializes the application
@@ -76,6 +84,12 @@ class MyApp  {
 
         // Set up event listeners for camera controls
         this.setupEventListeners();
+
+        // set up postprocessing (EffectComposer + Bokeh DOF)
+        this.postProcessing = new PostProcessingManager(this.renderer, this.scene, this.activeCamera);
+
+        // set up coordinate display for submarine camera
+        this.coordinateDisplay = new CoordinateDisplay();
 
         // manage window resizes
         window.addEventListener('resize', this.onResize.bind(this), false );
@@ -375,17 +389,33 @@ class MyApp  {
             // among other things
             this.onResize()
 
-            // Update UI elements based on camera mode
-            const crosshair = document.getElementById('crosshair');
-            const controlsInfo = document.getElementById('controls-info');
-            
-            console.log(`Switching to camera: ${this.activeCameraName}`);
-            console.log(`Is first person mode: ${this.isFirstPersonMode()}`);
+            // update postprocessing camera references when camera changes
+            if (this.postProcessing) {
+                this.postProcessing.updateCamera(this.activeCamera);
+            }
+
+            // Enable/disable color tint for submarine mode
+            if (this.postProcessing) {
+                this.postProcessing.enableColorTint(this.activeCameraName === 'Submarine');
+            }
+
+            // Enable/disable scratch overlay for submarine mode
+            if (this.postProcessing) {
+                this.postProcessing.enableScratchOverlay(this.activeCameraName === 'Submarine');
+            }
+
+            // Enable/disable crosshair overlay for submarine mode
+            if (this.postProcessing) {
+                this.postProcessing.enableCrosshairOverlay(this.activeCameraName === 'Submarine');
+            }
+
+            // Enable/disable circular vignette for submarine mode
+            if (this.postProcessing) {
+                this.postProcessing.enableCircularVignette(this.activeCameraName === 'Submarine');
+            }
+
             
             if (this.isFirstPersonMode()) {
-                // Show crosshair and controls for first-person modes
-                if (crosshair) crosshair.style.display = 'block';
-                if (controlsInfo) controlsInfo.style.display = 'block';
                 
                 // Disable orbit controls for first-person modes
                 if (this.controls) {
@@ -423,9 +453,6 @@ class MyApp  {
                 
                 console.log('First-person mode activated - requesting pointer lock');
             } else {
-                // Hide crosshair and controls for orbit modes
-                if (crosshair) crosshair.style.display = 'none';
-                if (controlsInfo) controlsInfo.style.display = 'none';
                 
                 // Release pointer lock if it was active
                 if (document.pointerLockElement === document.body) {
@@ -447,7 +474,6 @@ class MyApp  {
             }
         }
     }
-
     /**
      * the window resize handler
      */
@@ -456,6 +482,9 @@ class MyApp  {
             this.activeCamera.aspect = window.innerWidth / window.innerHeight;
             this.activeCamera.updateProjectionMatrix();
             this.renderer.setSize( window.innerWidth, window.innerHeight );
+            if (this.postProcessing) {
+                this.postProcessing.resize(window.innerWidth, window.innerHeight);
+            }
         }
     }
     /**
@@ -493,8 +522,18 @@ class MyApp  {
             this.controls.update();
         }
 
-        // render the scene
-        this.renderer.render(this.scene, this.activeCamera);
+        // render the scene. Use composer with effects for Free-Fly (DOF only) and Submarine (all effects) cameras when available
+        if ((this.activeCameraName === 'Free-Fly' || this.activeCameraName === 'Submarine') && this.postProcessing && this.postProcessing.isAvailable()) {
+            this.postProcessing.render();
+        } else {
+            this.renderer.render(this.scene, this.activeCamera);
+        }
+
+        // Render coordinate display for submarine camera (sprites)
+        if (this.activeCameraName === 'Submarine' && this.coordinateDisplay && this.contents && this.contents.submarine) {
+            this.coordinateDisplay.updateCoordinates(this.contents.submarine.position);
+            this.coordinateDisplay.render(this.renderer);
+        }
 
         // subsequent async calls to the render loop
         requestAnimationFrame( this.render.bind(this) );
