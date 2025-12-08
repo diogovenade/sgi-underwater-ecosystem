@@ -4,6 +4,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { MyContents } from './MyContents.js';
 import { MyGuiInterface } from './MyGuiInterface.js';
 import { PostProcessingManager } from './utils/PostProcessingManager.js';
+import { CoordinateDisplay } from './utils/CoordinateDisplay.js';
 import Stats from 'three/addons/libs/stats.module.js'
 
 /**
@@ -46,6 +47,9 @@ class MyApp  {
         
         // postprocessing manager
         this.postProcessing = null
+        
+        // coordinate display for submarine camera
+        this.coordinateDisplay = null
     }
     /**
      * initializes the application
@@ -83,6 +87,9 @@ class MyApp  {
 
         // set up postprocessing (EffectComposer + Bokeh DOF)
         this.postProcessing = new PostProcessingManager(this.renderer, this.scene, this.activeCamera);
+
+        // set up coordinate display for submarine camera
+        this.coordinateDisplay = new CoordinateDisplay();
 
         // manage window resizes
         window.addEventListener('resize', this.onResize.bind(this), false );
@@ -520,6 +527,12 @@ class MyApp  {
             this.postProcessing.render();
         } else {
             this.renderer.render(this.scene, this.activeCamera);
+        }
+
+        // Render coordinate display for submarine camera (sprites)
+        if (this.activeCameraName === 'Submarine' && this.coordinateDisplay && this.contents && this.contents.submarine) {
+            this.coordinateDisplay.updateCoordinates(this.contents.submarine.position);
+            this.coordinateDisplay.render(this.renderer);
         }
 
         // subsequent async calls to the render loop
