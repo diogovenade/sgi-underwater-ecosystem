@@ -145,14 +145,14 @@ class FishGroup extends THREE.Group {
           );
           
           // Use BVH to find nearby entities by querying indexed objects
-          const nearbyEntities = (this.bvhManager && this.bvhManager.enabled)
+          const nearbyEntities = (this.bvhManager.enabled)
             ? this.bvhManager.findNearbyEntities(
                 position,
                 maxRange,
                 ['fish', 'shark', 'submarine'],
                 fishData.lod.uuid
               )
-            : this.bvhManager.getFallbackNearbyEntities(fishData.lod, position, maxRange);
+            : this.bvhManager.getFallbackNearbyEntities(this, fishData.lod, position, maxRange);
           
           // Combine shark and submarine into dangers array for avoidance
           nearbyEntities.dangers = [

@@ -242,10 +242,10 @@ class BVHManager {
   /**
    * Fallback method when BVH is disabled - manually collect nearby entities
    */
-  getFallbackNearbyEntities(currentLod, position, maxRange) {
+  getFallbackNearbyEntities(fishGroup, currentLod, position, maxRange) {
     const radiusSquared = maxRange * maxRange;
     const allFish = [];
-    const groupsToCheck = this.allFishGroups.length > 0 ? this.allFishGroups : [this];
+    const groupsToCheck = fishGroup.allFishGroups.length > 0 ? fishGroup.allFishGroups : [];
     
     // Collect all fish within range
     groupsToCheck.forEach(group => {
@@ -260,7 +260,7 @@ class BVHManager {
     });
     
     // Check dangerous entities within range
-    const nearbyDangers = this.dangerousEntities.filter(danger => {
+    const nearbyDangers = fishGroup.dangerousEntities.filter(danger => {
       const distSq = position.distanceToSquared(danger.position);
       return distSq <= radiusSquared;
     });
