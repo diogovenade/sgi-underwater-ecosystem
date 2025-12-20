@@ -64,6 +64,12 @@ class MarineSnow extends THREE.Points {
             positions.array[index + 1] += velocities[index + 1] * delta;
             positions.array[index + 2] += velocities[index + 2] * delta;
 
+            // horizontal meandering
+            velocities[index] += (Math.random() - 0.5) * 0.05;
+            velocities[index] = Math.max(-0.15, Math.min(0.15, velocities[index]));
+            velocities[index + 2] += (Math.random() - 0.5) * 0.05;
+            velocities[index + 2] = Math.max(-0.15, Math.min(0.15, velocities[index + 2]));
+
             // recycle particles
             if (positions.array[index + 1] < this.seabedY) {
                 positions.array[index] = (Math.random() - 0.5) * this.spawnRegion.x;
