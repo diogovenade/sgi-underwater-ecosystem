@@ -57,6 +57,10 @@ class MarineSnow extends THREE.Points {
         const positions = this.geometry.getAttribute('position');
         const velocities = this.velocities;
 
+        const halfX = this.spawnRegion.x / 2;
+        const halfY = this.spawnRegion.y / 2;
+        const halfZ = this.spawnRegion.z / 2;
+
         for (let i = 0; i < this.particleCount; i++) {
             const index = i * 3;
 
@@ -70,10 +74,18 @@ class MarineSnow extends THREE.Points {
             velocities[index + 2] += (Math.random() - 0.5) * 0.05;
             velocities[index + 2] = Math.max(-0.15, Math.min(0.15, velocities[index + 2]));
 
-            // recycle particles
-            if (positions.array[index + 1] < this.seabedY) {
+            // recycle particles if out of bounds
+            const x = positions.array[index];
+            const y = positions.array[index + 1];
+            const z = positions.array[index + 2];
+
+            if (
+                y < this.seabedY ||
+                x < -halfX || x > halfX ||
+                z < -halfZ || z > halfZ
+            ) {
                 positions.array[index] = (Math.random() - 0.5) * this.spawnRegion.x;
-                positions.array[index + 1] = this.spawnRegion.y / 2;
+                positions.array[index + 1] = halfY;
                 positions.array[index + 2] = (Math.random() - 0.5) * this.spawnRegion.z;
 
                 velocities[index] = (Math.random() - 0.5) * 0.1;
