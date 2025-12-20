@@ -28,7 +28,7 @@ class MarineSnow extends THREE.Points {
             positions[index + 1] = (Math.random() - 0.5) * this.spawnRegion.y;
             positions[index + 2] = (Math.random() - 0.5) * this.spawnRegion.z;
             
-            // x and z speeds to look more natural
+            // x and z speeds for horizontal meandering
             velocities[index] = (Math.random() - 0.5) * 0.1;
             velocities[index + 1] = -0.2 - Math.random() * 0.3;
             velocities[index + 2] = (Math.random() - 0.5) * 0.1;
@@ -54,6 +54,28 @@ class MarineSnow extends THREE.Points {
     }
     
     update(delta) {
+        const positions = this.geometry.getAttribute('position');
+        const velocities = this.velocities;
+
+        for (let i = 0; i < this.particleCount; i++) {
+            const index = i * 3;
+
+            positions.array[index] += velocities[index] * delta;
+            positions.array[index + 1] += velocities[index + 1] * delta;
+            positions.array[index + 2] += velocities[index + 2] * delta;
+
+            // recycle particles
+            if (positions.array[index + 1] < this.seabedY) {
+                positions.array[index] = (Math.random() - 0.5) * this.spawnRegion.x;
+                positions.array[index + 1] = this.spawnRegion.y / 2;
+                positions.array[index + 2] = (Math.random() - 0.5) * this.spawnRegion.z;
+
+                velocities[index] = (Math.random() - 0.5) * 0.1;
+                velocities[index + 1] = -0.2 - Math.random() * 0.3;
+                velocities[index + 2] = (Math.random() - 0.5) * 0.1;
+            }
+        }
+        positions.needsUpdate = true;
     }
 }
 
