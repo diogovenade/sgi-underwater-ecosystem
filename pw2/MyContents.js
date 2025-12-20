@@ -12,6 +12,7 @@ import { Shark } from './objects/Shark.js';
 import { KeyframeAnimator } from './utils/KeyframeAnimator.js';
 import { BVHManager } from './utils/BVHManager.js';
 import { SelectionManager } from './utils/SelectionManager.js';
+import { MarineSnow } from './objects/MarineSnow.js';
 
 /**
  *  This class contains the contents of out application
@@ -165,6 +166,14 @@ class MyContents {
     });
     this.submarine.position.set(0, 0, 0); // Center of the scene
     this.app.scene.add(this.submarine);
+
+    this.marineSnow = new MarineSnow(
+      2000, // particle count
+      { x: this.worldSize * 2, y: this.worldSize, z: this.worldSize * 2 }, // spawn region
+      -this.worldSize / 2 // seabed Y
+    );
+    this.app.scene.add(this.marineSnow);
+
     
     // Setup video texture for submarine windows
     this.submarine.setupVideoTexture('./textures/water_video.mp4');
@@ -358,6 +367,8 @@ class MyContents {
         if (this.showBVHHelpers && this.bvhHelpers.length > 0) {
             this.bvhManager.updateBoundingBoxHelpers(this.bvhHelpers);
         }
+
+        this.marineSnow.update(delta);
   }
 
 
