@@ -65,22 +65,22 @@ class MyContents {
     }
 
     // sunlight
-    const sunLight = new THREE.DirectionalLight(0xd0e8ff, 8);
-    sunLight.position.set(20, 40, 20);
-    sunLight.castShadow = true;
+    const sunlight = new THREE.DirectionalLight(0xd0e8ff, 8);
+    sunlight.position.set(20, 40, 20);
+    sunlight.castShadow = true;
     
     // shadow properties for the sunlight
-    sunLight.shadow.mapSize.width = 2048;
-    sunLight.shadow.mapSize.height = 2048;
-    sunLight.shadow.camera.near = 0.5;
-    sunLight.shadow.camera.far = 100;
-    sunLight.shadow.camera.left = -this.worldSize * 1.5;
-    sunLight.shadow.camera.right = this.worldSize * 1.5;
-    sunLight.shadow.camera.top = this.worldSize * 1.5;
-    sunLight.shadow.camera.bottom = -this.worldSize * 1.5;
+    sunlight.shadow.mapSize.width = 1024;
+    sunlight.shadow.mapSize.height = 1024;
+    sunlight.shadow.camera.near = 0.5;
+    sunlight.shadow.camera.far = 100;
+    sunlight.shadow.camera.left = -this.worldSize * 1.5;
+    sunlight.shadow.camera.right = this.worldSize * 1.5;
+    sunlight.shadow.camera.top = this.worldSize * 1.5;
+    sunlight.shadow.camera.bottom = -this.worldSize * 1.5;
     
-    this.app.scene.add(sunLight);
-    this.sunLight = sunLight;
+    this.app.scene.add(sunlight);
+    this.sunlight = sunlight;
 
     // Create aquarium environment
     this.aquarium = new Aquarium(this.aquariumDimensions);
@@ -98,6 +98,12 @@ class MyContents {
         -(this.worldSize / 2) + 0.6, 
         (Math.random() - 0.5) * 2 * (this.worldSize - 3)
       );
+      rockCluster.traverse((child) => {
+        if (child.isMesh) {
+          child.castShadow = true;
+          child.receiveShadow = true;
+        }
+      });
       this.app.scene.add(rockCluster);
       return rockCluster;
     });
@@ -106,16 +112,20 @@ class MyContents {
     this.app.scene.add(this.corals);
 
     this.tallCorals = new TallCorals(this.worldSize, (tallCorals) => {
-      // Index tall corals after they're loaded
       tallCorals.children.forEach(coral => {
         this.bvhManager.indexObject(coral, 'coral');
+        coral.traverse((child) => {
+          if (child.isMesh) {
+            child.castShadow = true;
+            child.receiveShadow = true;
+          }
+        });
       });
       console.log('Indexed', tallCorals.children.length, 'tall corals');
     });
     this.app.scene.add(this.tallCorals);
 
     this.seaweeds = new Seaweed(this.worldSize, (seaweeds) => {
-      // Index seaweeds after they're loaded
       seaweeds.children.forEach(seaweed => {
         this.bvhManager.indexObject(seaweed, 'seaweed');
       });
@@ -140,7 +150,14 @@ class MyContents {
       depth: this.worldSize * 2,
       height: - (this.worldSize / 2) + 0.7,
     });
+    this.terrain.traverse((child) => {
+      if (child.isMesh) {
+        child.receiveShadow = true;
+      }
+    });
     this.app.scene.add(this.terrain);
+
+
     // Add submarine at the center of the scene
     this.submarine = new Submarine({
       bodyLength: 4.0,
@@ -148,6 +165,12 @@ class MyContents {
       periscopeEnabled: true
     });
     this.submarine.position.set(0, 0, 0); // Center of the scene
+    this.submarine.traverse((child) => {
+      if (child.isMesh) {
+        child.castShadow = true;
+        child.receiveShadow = true;
+      }
+    });
     this.app.scene.add(this.submarine);
 
     this.marineSnow = new MarineSnow(
