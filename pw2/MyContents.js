@@ -369,6 +369,10 @@ class MyContents {
           this.normalSeaweeds.update(this.time);
         }
 
+        if (this.corals) {
+            this.corals.update(this.time);
+        }
+
         this.count += 1
         this.animationTime += 0.016; // ~60fps
 

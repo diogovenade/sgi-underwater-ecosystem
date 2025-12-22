@@ -5,6 +5,7 @@ class Corals extends THREE.Object3D {
     constructor(worldSize) {
         super();
         this.worldSize = worldSize;
+        this.coralData = []; // for the animation
         
         // Symbols:
         // F - draw forward and create branch segment
@@ -116,6 +117,14 @@ class Corals extends THREE.Object3D {
                 (Math.random() - 0.5) * 2 * (this.worldSize - 5)
             );
             coral.rotation.y = Math.random() * Math.PI * 2;
+            
+            this.coralData.push({
+                group: coral,
+                offset: Math.random() * Math.PI * 2,
+                speed: 0.3 + Math.random() * 0.3,
+                swayAmount: 0.12 + Math.random() * 0.08
+            });
+            
             this.add(coral);
         }
         
@@ -156,8 +165,18 @@ class Corals extends THREE.Object3D {
                 (Math.random() - 0.5) * 2 * (this.worldSize - 5)
             );
             coral.rotation.y = Math.random() * Math.PI * 2;
+            
+            this.coralData.push({
+                group: coral,
+                offset: Math.random() * Math.PI * 2,
+                speed: 0.3 + Math.random() * 0.3,
+                swayAmount: 0.12 + Math.random() * 0.08
+            });
+            
             this.add(coral);
         }
+        
+        this.storeOriginalPositions();
     }
 
     interpretLSystem(lString, params) {
@@ -215,9 +234,12 @@ class Corals extends THREE.Object3D {
                         branch.quaternion.setFromAxisAngle(axis, angle);
                     }
                     
+                    branch.userData.originalPosition = midpoint.clone();
+                    branch.userData.branchDirection = state.direction.clone();
+                    branch.userData.branchHeight = midpoint.y;
+                    
                     coral.add(branch);
                     
-                    // Move forward
                     state.position.add(state.direction.clone().multiplyScalar(length));
                     state.radius = radiusTop;
                     break;
@@ -303,6 +325,55 @@ class Corals extends THREE.Object3D {
         }
         
         return coral;
+    }
+
+    storeOriginalPositions() {
+        this.coralData.forEach(data => {
+            data.group.children.forEach(branch => {
+                if (branch.userData.originalPosition) {
+                    branch.userData.originalWorldPosition = new THREE.Vector3();
+                    branch.getWorldPosition(branch.userData.originalWorldPosition);
+                }
+            });
+        });
+    }
+
+    update(time) {
+        this.coralData.forEach(coralData => {
+            const { group, offset, speed, swayAmount } = coralData;
+            
+            group.children.forEach(branch => {
+                if (!branch.userData.originalPosition) return;
+                
+                const baseHeight = branch.userData.branchHeight;
+                const groupBaseY = group.position.y;
+                const relativeHeight = baseHeight - groupBaseY;
+                const maxHeight = Math.max(...group.children
+                    .filter(b => b.userData.branchHeight)
+                    .map(b => b.userData.branchHeight - groupBaseY));
+                
+                const heightFactor = Math.max(0, relativeHeight / maxHeight) * 1.5;
+                
+                const wave1 = Math.sin(time * speed + offset - heightFactor * Math.PI * 2);
+                const wave2 = Math.sin(time * speed * 0.8 + offset - heightFactor * Math.PI * 1.5);
+                const wave3 = Math.cos(time * speed * 0.5 + offset);
+                
+                const xDisplacement = (
+                    wave1 * swayAmount * 0.6 +
+                    wave2 * swayAmount * 0.3 +
+                    wave3 * swayAmount * 0.1
+                ) * heightFactor;
+                
+                const zDisplacement = (
+                    Math.cos(time * speed + offset - heightFactor * Math.PI * 2) * swayAmount * 0.4 +
+                    Math.sin(time * speed * 0.7 + offset - heightFactor * Math.PI * 1.2) * swayAmount * 0.2
+                ) * heightFactor;
+                
+                branch.position.copy(branch.userData.originalPosition);
+                branch.position.x += xDisplacement;
+                branch.position.z += zDisplacement;
+            });
+        });
     }
 
 }
