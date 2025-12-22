@@ -134,6 +134,69 @@ class MyGuiInterface  {
             console.log('Enabled:', stats.enabled);
         }}, 'Log BVH Stats');
         bvhFolder.open();
+
+        const sunlightFolder = this.datgui.addFolder('Sunlight');
+        
+        sunlightFolder.add(this.contents, 'sunlightHelperVisible')
+            .name('Show Shadow Camera')
+            .onChange((value) => {
+                if (this.contents.sunlightHelper) {
+                    this.contents.sunlightHelper.visible = value;
+                }
+            });
+        
+        sunlightFolder.add(this.contents.sunlight.shadow.camera, 'near', 1, 100)
+            .name('Shadow Near')
+            .onChange(() => {
+                this.contents.sunlight.shadow.camera.updateProjectionMatrix();
+                if (this.contents.sunlightHelper) this.contents.sunlightHelper.update();
+            });
+        
+        sunlightFolder.add(this.contents.sunlight.shadow.camera, 'far', 50, 200)
+            .name('Shadow Far')
+            .onChange(() => {
+                this.contents.sunlight.shadow.camera.updateProjectionMatrix();
+                if (this.contents.sunlightHelper) this.contents.sunlightHelper.update();
+            });
+        
+        sunlightFolder.add(this.contents.sunlight.shadow.camera, 'left', -100, 0)
+            .name('Shadow Left')
+            .onChange(() => {
+                this.contents.sunlight.shadow.camera.updateProjectionMatrix();
+                if (this.contents.sunlightHelper) this.contents.sunlightHelper.update();
+            });
+        
+        sunlightFolder.add(this.contents.sunlight.shadow.camera, 'right', 0, 100)
+            .name('Shadow Right')
+            .onChange(() => {
+                this.contents.sunlight.shadow.camera.updateProjectionMatrix();
+                if (this.contents.sunlightHelper) this.contents.sunlightHelper.update();
+            });
+        
+        sunlightFolder.add(this.contents.sunlight.shadow.camera, 'top', 0, 100)
+            .name('Shadow Top')
+            .onChange(() => {
+                this.contents.sunlight.shadow.camera.updateProjectionMatrix();
+                if (this.contents.sunlightHelper) this.contents.sunlightHelper.update();
+            });
+        
+        sunlightFolder.add(this.contents.sunlight.shadow.camera, 'bottom', -100, 0)
+            .name('Shadow Bottom')
+            .onChange(() => {
+                this.contents.sunlight.shadow.camera.updateProjectionMatrix();
+                if (this.contents.sunlightHelper) this.contents.sunlightHelper.update();
+            });
+        
+        sunlightFolder.add(this.contents.sunlight, 'intensity', 0, 20)
+            .name('Light Intensity');
+        
+        sunlightFolder.addColor({ color: this.contents.sunlight.color.getHex() }, 'color')
+            .name('Light Color')
+            .onChange((value) => {
+                this.contents.sunlight.color.setHex(value);
+            });
+
+        sunlightFolder.close();
     }
 }
 

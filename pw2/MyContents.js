@@ -77,11 +77,14 @@ class MyContents {
     sunlight.shadow.camera.left = -this.worldSize * 1.5;
     sunlight.shadow.camera.right = this.worldSize * 1.5;
     sunlight.shadow.camera.top = this.worldSize;
-    sunlight.shadow.camera.bottom = -this.worldSize;
+    sunlight.shadow.camera.bottom = -this.worldSize - 10;
     
     this.app.scene.add(sunlight);
-    this.app.scene.add(new THREE.CameraHelper(sunlight.shadow.camera)); 
+    this.sunlightHelper = new THREE.CameraHelper(sunlight.shadow.camera);
+    this.sunlightHelper.visible = false;
+    this.app.scene.add(this.sunlightHelper); 
     this.sunlight = sunlight;
+    this.sunlightHelperVisible = false;
 
     // Create aquarium environment
     this.aquarium = new Aquarium(this.aquariumDimensions);
@@ -376,6 +379,11 @@ class MyContents {
         }
 
         this.marineSnow.update(delta);
+        
+        // Update sunlight camera helper to reflect any changes
+        if (this.sunlightHelper) {
+            this.sunlightHelper.update();
+        }
   }
 
 
