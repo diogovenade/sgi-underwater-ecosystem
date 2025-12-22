@@ -279,15 +279,15 @@ class MyApp  {
         // Use BVH-accelerated raycasting from contents
         if (this.contents && this.contents.bvhManager) {
             
-            const intersects = this.contents.bvhManager.performRaycast(this.raycaster, ['fish', 'shark', 'coral', 'seaweed', 'submarine', 'rock']);
+            const intersects = this.contents.bvhManager.performRaycast(this.raycaster, ['terrain', 'fish', 'shark', 'coral', 'seaweed', 'submarine', 'rock']);
 
             if (intersects.length > 0) {
                 const firstIntersect = intersects[0];
-                console.log(`Picked object: ${firstIntersect.objectType}`, firstIntersect.indexedObject);
+                console.log(`Picked object: ${firstIntersect.objectType}`, firstIntersect.indexedObject, firstIntersect.normal);
                 
                 // Select the object in contents
                 if (this.contents.selectObject) {
-                    this.contents.selectObject(firstIntersect.indexedObject, firstIntersect.objectType);
+                    this.contents.selectObject(firstIntersect.indexedObject, firstIntersect.objectType, firstIntersect.point);
                 }
             } else {
                 // Click on empty space - deselect

@@ -15,6 +15,7 @@ import { BVHManager } from './utils/BVHManager.js';
 import { SelectionManager } from './utils/SelectionManager.js';
 import { MarineSnow } from './objects/MarineSnow.js';
 import Bubbles from './objects/Bubbles.js';
+import SandParticles from './objects/SandParticles.js';
 
 /**
  *  This class contains the contents of out application
@@ -209,6 +210,10 @@ class MyContents {
 
     this.app.scene.add(this.bubbles)
 
+    this.sandParticles = new SandParticles(-this.worldSize / 2)
+    this.app.scene.add(this.sandParticles)
+    this.selectionManager.addSandParticleSystem(this.sandParticles)
+
     
     // Setup video texture for submarine windows
     this.submarine.setupVideoTexture('./textures/water_video.mp4');
@@ -241,6 +246,7 @@ class MyContents {
     this.bvhManager.indexObject(this.aquarium, 'aquarium');
     this.bvhManager.indexObject(this.submarine, 'submarine');
     this.bvhManager.indexObject(this.shark, 'shark');
+    this.bvhManager.indexObject(this.terrain, 'terrain');
     
     this.rockClusters.forEach(rockCluster => {
       rockCluster.children.forEach(rock => {
@@ -289,8 +295,8 @@ class MyContents {
    * @param {THREE.Object3D} object - The object to select (null to deselect)
    * @param {string} objectType - The type of the selected object
    */
-  selectObject(object, objectType = null) {
-    this.selectionManager.selectObject(object, objectType);
+  selectObject(object, objectType = null, intersectionPoint) {
+    this.selectionManager.selectObject(object, objectType, intersectionPoint);
   }
 
   /**
@@ -417,6 +423,7 @@ class MyContents {
 
         this.marineSnow.update(delta);
         this.bubbles.update(delta);
+        this.sandParticles.update(delta)
         
         // Update sunlight camera helper to reflect any changes
         if (this.sunlightHelper) {

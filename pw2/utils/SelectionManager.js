@@ -25,14 +25,23 @@ export class SelectionManager {
    * @param {THREE.Object3D} object - The object to select (null to deselect)
    * @param {string} objectType - The type of the selected object
    */
-  selectObject(object, objectType = null) {
+  selectObject(object, objectType = null, intersectionPoint) {
     // Deselect previous object
     if (this.selectedObject) {
       this.restoreObjectMaterial(this.selectedObject);
     }
 
     // Select new object
-    if (object) {
+
+    if (objectType === 'terrain') {
+      // deal with terrain click
+      if (this.sandParticleSystem) {
+        console.log("intersection: ", intersectionPoint)
+        this.sandParticleSystem.addSandCloud(intersectionPoint)
+      }
+    }
+
+    else if (object) {
       this.selectedObject = object;
       this.selectedObjectType = objectType;
       this.highlightObject(object);
@@ -94,5 +103,9 @@ export class SelectionManager {
       this.selectedObjectType = null;
     }
     this.originalMaterials.clear();
+  }
+
+  addSandParticleSystem(sandParticleSystem) {
+    this.sandParticleSystem = sandParticleSystem
   }
 }
