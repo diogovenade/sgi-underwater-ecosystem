@@ -212,6 +212,16 @@ class Submarine extends THREE.Group {
             this.shield.rotation.y += 0.005;
         }
     }
+
+    updateWarningLight(time) {
+        if (this.warningLight && this.warningLightMaterial && this.warningPointLight) {
+            const flashCycle = Math.sin(time * 5);
+            const intensity = flashCycle > 0 ? 1.0 : 0.1;
+
+            this.warningLightMaterial.emissiveIntensity = intensity;
+            this.warningPointLight.intensity = intensity * 5;
+        }
+    }
     
     // L
     createPeriscope() {

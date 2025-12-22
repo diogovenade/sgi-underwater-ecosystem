@@ -354,6 +354,10 @@ class MyContents {
         // Update shield effect
         this.submarine.updateShield(this.time);
 
+        // Update warning light
+        this.submarine.updateWarningLight(this.time);
+
+
         if (this.app.activeCameraName === 'Submarine') {
             this.updateSubmarineCamera();
         }
