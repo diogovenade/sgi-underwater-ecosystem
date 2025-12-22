@@ -290,7 +290,7 @@ class Submarine extends THREE.Group {
         this.add(this.warningLight);
         
         
-        this.warningPointLight = new THREE.PointLight(0xff0000, 0, 3);
+        this.warningPointLight = new THREE.PointLight(0xff0000, 0, 3, 3);
         this.warningPointLight.position.copy(this.warningLight.position);
         this.add(this.warningPointLight);
         
@@ -391,10 +391,10 @@ class Submarine extends THREE.Group {
         this.frontLight = new THREE.SpotLight(
             0xffdd88, // yellowish color
             150, // intensity
-            30, // distance
+            20, // distance
             Math.PI / 6, // angle (30 degrees)
-            0.3, // penumbra
-            1.5 // decay
+            0.2, // penumbra
+            2.5 // decay
         );
         
         this.frontLight.position.set(
