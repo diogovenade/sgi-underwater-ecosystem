@@ -13,6 +13,7 @@ import { KeyframeAnimator } from './utils/KeyframeAnimator.js';
 import { BVHManager } from './utils/BVHManager.js';
 import { SelectionManager } from './utils/SelectionManager.js';
 import { MarineSnow } from './objects/MarineSnow.js';
+import Bubbles from './objects/Bubbles.js';
 
 /**
  *  This class contains the contents of out application
@@ -183,6 +184,19 @@ class MyContents {
       -this.worldSize / 2 // seabed Y
     );
     this.app.scene.add(this.marineSnow);
+
+
+    this.bubbles = new Bubbles(
+      {
+        count: 200,
+        aquariumBottomY: -this.worldSize / 2,
+        aquariumTopY: this.worldSize,
+        spread: 2,
+        activeCamera: this.app.activeCamera
+      }
+    )
+
+    this.app.scene.add(this.bubbles)
 
     
     // Setup video texture for submarine windows
@@ -383,6 +397,7 @@ class MyContents {
         }
 
         this.marineSnow.update(delta);
+        this.bubbles.update(delta);
         
         // Update sunlight camera helper to reflect any changes
         if (this.sunlightHelper) {
