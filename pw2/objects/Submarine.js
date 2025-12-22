@@ -262,7 +262,30 @@ class Submarine extends THREE.Group {
         this.periscopeLens = new THREE.Mesh(lensGeometry, lensMaterial);
         this.periscopeLens.position.y = this.params.bodyRadius + this.params.hatchHeight + this.params.periscopeVerticalHeight;
         this.periscopeLens.position.z = this.params.bodyLength / 4 + this.params.hatchRadius * 0.6 - this.params.periscopeHorizontalLength;
+       
+        // warning light at top of periscope, in the back
+        const warningLightGeometry = new THREE.SphereGeometry(this.params.periscopeRadius, 16, 16);
+        this.warningLightMaterial = new THREE.MeshStandardMaterial({
+            color: 0xff0000,
+            emissive: 0xff0000,
+            emissiveIntensity: 1.0,
+            metalness: 0.3,
+            roughness: 0.4
+        });
         
+        this.warningLight = new THREE.Mesh(warningLightGeometry, this.warningLightMaterial);
+        this.warningLight.position.y = this.params.bodyRadius + this.params.hatchHeight + this.params.periscopeVerticalHeight;
+        this.warningLight.position.z = this.params.bodyLength / 4 + this.params.hatchRadius;
+        
+        this.add(this.warningLight);
+        
+        
+        this.warningPointLight = new THREE.PointLight(0xff0000, 0, 3);
+        this.warningPointLight.position.copy(this.warningLight.position);
+        this.add(this.warningPointLight);
+        
+        this.warningLightTime = 0;
+
         this.add(this.periscopeLens);
     }
     
