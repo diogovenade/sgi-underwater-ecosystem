@@ -43,9 +43,23 @@ class Submarine extends THREE.Group {
         // Shield properties
         this.shieldActive = false;
         this.shield = null;
+
+        // Front spotlight
+        this.frontLight = null;
+        this.frontLightTarget = null;
+        this.frontLightColor = 0xffdd88;
+        this.frontLightIntensity = 150;
+        this.frontLightDistance = 20;
+        this.frontLightDecay = 2.5;
+        this.frontLightAngle = Math.PI / 6; // 30 degrees
+        this.frontLightPenumbra = 0.2;
+
+        // Warning light
+        this.warningLightFrequency = 5.0;
         
         this.createSubmarineParts();
         this.createShield();
+        this.createFrontLight();
     }
     
     createSubmarineParts() {
@@ -207,6 +221,62 @@ class Submarine extends THREE.Group {
             this.shield.rotation.y += 0.005;
         }
     }
+
+    updateWarningLight(time) {
+        if (this.warningLight && this.warningLightMaterial && this.warningPointLight) {
+            const flashCycle = Math.sin(time * this.warningLightFrequency);
+            const intensity = flashCycle > 0 ? 1.0 : 0.1;
+
+            this.warningLightMaterial.emissiveIntensity = intensity;
+            this.warningPointLight.intensity = intensity * 5;
+        }
+    }
+
+    setFrontLightColor(color) {
+        this.frontLightColor = color;
+        if (this.frontLight) {
+            this.frontLight.color.setHex(color);
+        }
+    }
+    
+    setFrontLightIntensity(intensity) {
+        this.frontLightIntensity = intensity;
+        if (this.frontLight) {
+            this.frontLight.intensity = intensity;
+        }
+    }
+
+    setFrontLightDistance(distance) {
+        this.frontLightDistance = distance;
+        if (this.frontLight) {
+            this.frontLight.distance = distance;
+        }
+    }
+    
+    setFrontLightDecay(decay) {
+        this.frontLightDecay = decay;
+        if (this.frontLight) {
+            this.frontLight.decay = decay;
+        }
+    }
+    
+    setWarningLightFrequency(frequency) {
+        this.warningLightFrequency = frequency;
+    }
+
+    setFrontLightAngle(angle) {
+        this.frontLightAngle = angle;
+        if (this.frontLight) {
+            this.frontLight.angle = angle;
+        }
+    }
+    
+    setFrontLightPenumbra(penumbra) {
+        this.frontLightPenumbra = penumbra;
+        if (this.frontLight) {
+            this.frontLight.penumbra = penumbra;
+        }
+    }
     
     // L
     createPeriscope() {
@@ -257,7 +327,30 @@ class Submarine extends THREE.Group {
         this.periscopeLens = new THREE.Mesh(lensGeometry, lensMaterial);
         this.periscopeLens.position.y = this.params.bodyRadius + this.params.hatchHeight + this.params.periscopeVerticalHeight;
         this.periscopeLens.position.z = this.params.bodyLength / 4 + this.params.hatchRadius * 0.6 - this.params.periscopeHorizontalLength;
+       
+        // warning light at top of periscope, in the back
+        const warningLightGeometry = new THREE.SphereGeometry(this.params.periscopeRadius, 16, 16);
+        this.warningLightMaterial = new THREE.MeshStandardMaterial({
+            color: 0xff0000,
+            emissive: 0xff0000,
+            emissiveIntensity: 1.0,
+            metalness: 0.3,
+            roughness: 0.4
+        });
         
+        this.warningLight = new THREE.Mesh(warningLightGeometry, this.warningLightMaterial);
+        this.warningLight.position.y = this.params.bodyRadius + this.params.hatchHeight + this.params.periscopeVerticalHeight;
+        this.warningLight.position.z = this.params.bodyLength / 4 + this.params.hatchRadius;
+        
+        this.add(this.warningLight);
+        
+        
+        this.warningPointLight = new THREE.PointLight(0xff0000, 0, 3, 3);
+        this.warningPointLight.position.copy(this.warningLight.position);
+        this.add(this.warningPointLight);
+        
+        this.warningLightTime = 0;
+
         this.add(this.periscopeLens);
     }
     
@@ -347,6 +440,41 @@ class Submarine extends THREE.Group {
             this.add(rightWindow);
             this.windows.push(rightWindow);
         }
+    }
+
+    createFrontLight() {
+        this.frontLight = new THREE.SpotLight(
+            this.frontLightColor,
+            this.frontLightIntensity,
+            this.frontLightDistance,
+            this.frontLightAngle,
+            this.frontLightPenumbra,
+            this.frontLightDecay
+        );
+        
+        this.frontLight.position.set(
+            0,
+            0,
+            -this.params.bodyLength / 2 - 0.5
+        );
+        
+        // shadow casting
+        this.frontLight.castShadow = true;
+        this.frontLight.shadow.mapSize.width = 512;
+        this.frontLight.shadow.mapSize.height = 512;
+        this.frontLight.shadow.camera.near = 0.5;
+        this.frontLight.shadow.camera.far = 30;
+        
+        this.frontLightTarget = new THREE.Object3D();
+        this.frontLightTarget.position.set(
+            0,
+            -3, // pointing downwards
+            -this.params.bodyLength / 2 - 10
+        );
+        
+        this.add(this.frontLight);
+        this.add(this.frontLightTarget);
+        this.frontLight.target = this.frontLightTarget;
     }
 
     updateMovement(keys) {

@@ -12,6 +12,7 @@ import { Shark } from './objects/Shark.js';
 import { KeyframeAnimator } from './utils/KeyframeAnimator.js';
 import { BVHManager } from './utils/BVHManager.js';
 import { SelectionManager } from './utils/SelectionManager.js';
+import { MarineSnow } from './objects/MarineSnow.js';
 
 /**
  *  This class contains the contents of out application
@@ -63,40 +64,27 @@ class MyContents {
       this.app.scene.add(this.axis)
     }
 
-    // === Underwater Lighting Setup ===
+    // sunlight
+    const sunlight = new THREE.DirectionalLight(0xd0e8ff, 6);
+    sunlight.position.set(20, 40, 20);
+    sunlight.castShadow = true;
     
-    // Main directional light from above - simulates sun rays penetrating water
-    // Using a subtle blueish tone to match underwater environment
-    const sunLight = new THREE.DirectionalLight(0xd0e8ff, 2.0);
-    sunLight.position.set(10, 30, 10);
-    sunLight.castShadow = true;
+    // shadow properties for the sunlight
+    sunlight.shadow.mapSize.width = 512;
+    sunlight.shadow.mapSize.height = 512;
+    sunlight.shadow.camera.near = 35;
+    sunlight.shadow.camera.far = 80;
+    sunlight.shadow.camera.left = -this.worldSize * 1.5;
+    sunlight.shadow.camera.right = this.worldSize * 1.5;
+    sunlight.shadow.camera.top = this.worldSize;
+    sunlight.shadow.camera.bottom = -this.worldSize - 10;
     
-    // Configure shadow properties for the sun light
-    sunLight.shadow.mapSize.width = 2048;
-    sunLight.shadow.mapSize.height = 2048;
-    sunLight.shadow.camera.near = 0.5;
-    sunLight.shadow.camera.far = 100;
-    sunLight.shadow.camera.left = -this.worldSize * 1.5;
-    sunLight.shadow.camera.right = this.worldSize * 1.5;
-    sunLight.shadow.camera.top = this.worldSize * 1.5;
-    sunLight.shadow.camera.bottom = -this.worldSize * 1.5;
-    
-    this.app.scene.add(sunLight);
-    this.sunLight = sunLight;
-
-    // Secondary point light from above - adds highlights and brightness
-    const pointLight = new THREE.PointLight(0xe0f0ff, 800, this.worldSize * 3);
-    pointLight.position.set(0, 20, 0);
-    this.app.scene.add(pointLight);
-
-    // add a point light helper for the previous point light
-    const sphereSize = 0.5;
-    const pointLightHelper = new THREE.PointLightHelper(pointLight, sphereSize);
-    this.app.scene.add(pointLightHelper);
-
-    // Ambient light with subtle underwater tone - brighter for better visibility
-    const ambientLight = new THREE.AmbientLight(0x88a0b0, 1.2);
-    this.app.scene.add(ambientLight);
+    this.app.scene.add(sunlight);
+    this.sunlightHelper = new THREE.CameraHelper(sunlight.shadow.camera);
+    this.sunlightHelper.visible = false;
+    this.app.scene.add(this.sunlightHelper); 
+    this.sunlight = sunlight;
+    this.sunlightHelperVisible = false;
 
     // Create aquarium environment
     this.aquarium = new Aquarium(this.aquariumDimensions);
@@ -114,6 +102,12 @@ class MyContents {
         -(this.worldSize / 2) + 0.6, 
         (Math.random() - 0.5) * 2 * (this.worldSize - 3)
       );
+      rockCluster.traverse((child) => {
+        if (child.isMesh) {
+          child.castShadow = true;
+          child.receiveShadow = true;
+        }
+      });
       this.app.scene.add(rockCluster);
       return rockCluster;
     });
@@ -122,16 +116,20 @@ class MyContents {
     this.app.scene.add(this.corals);
 
     this.tallCorals = new TallCorals(this.worldSize, (tallCorals) => {
-      // Index tall corals after they're loaded
       tallCorals.children.forEach(coral => {
         this.bvhManager.indexObject(coral, 'coral');
+        coral.traverse((child) => {
+          if (child.isMesh) {
+            child.castShadow = true;
+            child.receiveShadow = true;
+          }
+        });
       });
       console.log('Indexed', tallCorals.children.length, 'tall corals');
     });
     this.app.scene.add(this.tallCorals);
 
     this.seaweeds = new Seaweed(this.worldSize, (seaweeds) => {
-      // Index seaweeds after they're loaded
       seaweeds.children.forEach(seaweed => {
         this.bvhManager.indexObject(seaweed, 'seaweed');
       });
@@ -156,7 +154,14 @@ class MyContents {
       depth: this.worldSize * 2,
       height: - (this.worldSize / 2) + 0.7,
     });
+    this.terrain.traverse((child) => {
+      if (child.isMesh) {
+        child.receiveShadow = true;
+      }
+    });
     this.app.scene.add(this.terrain);
+
+
     // Add submarine at the center of the scene
     this.submarine = new Submarine({
       bodyLength: 4.0,
@@ -164,7 +169,21 @@ class MyContents {
       periscopeEnabled: true
     });
     this.submarine.position.set(0, 0, 0); // Center of the scene
+    this.submarine.traverse((child) => {
+      if (child.isMesh) {
+        child.castShadow = true;
+        child.receiveShadow = true;
+      }
+    });
     this.app.scene.add(this.submarine);
+
+    this.marineSnow = new MarineSnow(
+      2000, // particle count
+      { x: this.worldSize * 2, y: this.worldSize, z: this.worldSize * 2 }, // spawn region
+      -this.worldSize / 2 // seabed Y
+    );
+    this.app.scene.add(this.marineSnow);
+
     
     // Setup video texture for submarine windows
     this.submarine.setupVideoTexture('./textures/water_video.mp4');
@@ -335,6 +354,10 @@ class MyContents {
         // Update shield effect
         this.submarine.updateShield(this.time);
 
+        // Update warning light
+        this.submarine.updateWarningLight(this.time);
+
+
         if (this.app.activeCameraName === 'Submarine') {
             this.updateSubmarineCamera();
         }
@@ -357,6 +380,13 @@ class MyContents {
 
         if (this.showBVHHelpers && this.bvhHelpers.length > 0) {
             this.bvhManager.updateBoundingBoxHelpers(this.bvhHelpers);
+        }
+
+        this.marineSnow.update(delta);
+        
+        // Update sunlight camera helper to reflect any changes
+        if (this.sunlightHelper) {
+            this.sunlightHelper.update();
         }
   }
 

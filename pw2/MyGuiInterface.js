@@ -111,6 +111,112 @@ class MyGuiInterface  {
             });
         postFolder.open();
 
+        const submarineLightsFolder = this.datgui.addFolder('Submarine Lights');
+        
+        submarineLightsFolder.addColor({ color: this.contents.submarine.frontLightColor }, 'color')
+            .name('Front Light Color')
+            .onChange((value) => {
+                this.contents.submarine.setFrontLightColor(value);
+            });
+        
+        submarineLightsFolder.add(this.contents.submarine, 'frontLightIntensity', 0, 300)
+            .name('Front Light Intensity')
+            .onChange((value) => {
+                this.contents.submarine.setFrontLightIntensity(value);
+            });
+        
+        submarineLightsFolder.add(this.contents.submarine, 'frontLightDistance', 5, 50)
+            .name('Front Light Distance')
+            .onChange((value) => {
+                this.contents.submarine.setFrontLightDistance(value);
+            });
+        
+        submarineLightsFolder.add(this.contents.submarine, 'frontLightDecay', 0, 5, 0.1)
+            .name('Front Light Decay')
+            .onChange((value) => {
+                this.contents.submarine.setFrontLightDecay(value);
+            });
+        
+        submarineLightsFolder.add(this.contents.submarine, 'frontLightAngle', 0, Math.PI / 2, 0.01)
+            .name('Front Light Angle')
+            .onChange((value) => {
+                this.contents.submarine.setFrontLightAngle(value);
+            });
+        
+        submarineLightsFolder.add(this.contents.submarine, 'frontLightPenumbra', 0, 1, 0.01)
+            .name('Front Light Penumbra')
+            .onChange((value) => {
+                this.contents.submarine.setFrontLightPenumbra(value);
+            });
+        
+        submarineLightsFolder.add(this.contents.submarine, 'warningLightFrequency', 1, 20, 0.5)
+            .name('Warning Flash Freq.');
+        
+        submarineLightsFolder.open();
+
+        const sunlightFolder = this.datgui.addFolder('Sunlight');
+        
+        sunlightFolder.add(this.contents, 'sunlightHelperVisible')
+            .name('Show Shadow Camera')
+            .onChange((value) => {
+                if (this.contents.sunlightHelper) {
+                    this.contents.sunlightHelper.visible = value;
+                }
+            });
+        
+        sunlightFolder.add(this.contents.sunlight, 'intensity', 0, 20)
+            .name('Light Intensity');
+        
+        sunlightFolder.addColor({ color: this.contents.sunlight.color.getHex() }, 'color')
+            .name('Light Color')
+            .onChange((value) => {
+                this.contents.sunlight.color.setHex(value);
+            });
+        
+        sunlightFolder.add(this.contents.sunlight.shadow.camera, 'near', 1, 100)
+            .name('Shadow Near')
+            .onChange(() => {
+                this.contents.sunlight.shadow.camera.updateProjectionMatrix();
+                if (this.contents.sunlightHelper) this.contents.sunlightHelper.update();
+            });
+        
+        sunlightFolder.add(this.contents.sunlight.shadow.camera, 'far', 50, 200)
+            .name('Shadow Far')
+            .onChange(() => {
+                this.contents.sunlight.shadow.camera.updateProjectionMatrix();
+                if (this.contents.sunlightHelper) this.contents.sunlightHelper.update();
+            });
+        
+        sunlightFolder.add(this.contents.sunlight.shadow.camera, 'left', -100, 0)
+            .name('Shadow Left')
+            .onChange(() => {
+                this.contents.sunlight.shadow.camera.updateProjectionMatrix();
+                if (this.contents.sunlightHelper) this.contents.sunlightHelper.update();
+            });
+        
+        sunlightFolder.add(this.contents.sunlight.shadow.camera, 'right', 0, 100)
+            .name('Shadow Right')
+            .onChange(() => {
+                this.contents.sunlight.shadow.camera.updateProjectionMatrix();
+                if (this.contents.sunlightHelper) this.contents.sunlightHelper.update();
+            });
+        
+        sunlightFolder.add(this.contents.sunlight.shadow.camera, 'top', 0, 100)
+            .name('Shadow Top')
+            .onChange(() => {
+                this.contents.sunlight.shadow.camera.updateProjectionMatrix();
+                if (this.contents.sunlightHelper) this.contents.sunlightHelper.update();
+            });
+        
+        sunlightFolder.add(this.contents.sunlight.shadow.camera, 'bottom', -100, 0)
+            .name('Shadow Bottom')
+            .onChange(() => {
+                this.contents.sunlight.shadow.camera.updateProjectionMatrix();
+                if (this.contents.sunlightHelper) this.contents.sunlightHelper.update();
+            });
+
+        sunlightFolder.open();
+
         // Add BVH options folder
         const bvhFolder = this.datgui.addFolder('BVH Optimization');
         bvhFolder.add(this.contents.bvhManager, 'enabled')
