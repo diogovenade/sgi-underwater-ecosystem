@@ -16,6 +16,9 @@ class LODManager {
   createLOD(levels) {
     const lod = new THREE.LOD();
 
+    // autoUpdate disabled by default!
+    lod.autoUpdate = false
+
     levels.forEach((level, index) => {
       if (level && this.distances[index] !== undefined) {
         lod.addLevel(level, this.distances[index]);

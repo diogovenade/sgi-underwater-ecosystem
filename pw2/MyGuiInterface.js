@@ -240,6 +240,13 @@ class MyGuiInterface  {
             console.log('Enabled:', stats.enabled);
         }}, 'Log BVH Stats');
         bvhFolder.open();
+
+        const bubblesFolder = this.datgui.addFolder('Bubbles');
+        bubblesFolder.add(this.contents.bubbles, 'enabled')
+            .name("Enable Bubbles LOD")
+            .onChange((value) => {
+                this.contents.bubbles.enabled = value
+            })
     }
 }
 

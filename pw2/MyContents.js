@@ -188,12 +188,14 @@ class MyContents {
 
     this.bubbles = new Bubbles(
       {
-        count: 100,
+        count: 200,
         aquariumBottomY: -this.worldSize / 2,
         aquariumTopY: this.worldSize,
-        spread: 2
+        spread: 2,
+        activeCamera: this.app.activeCamera
       }
     )
+
     this.app.scene.add(this.bubbles)
 
     
