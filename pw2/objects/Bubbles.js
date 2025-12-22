@@ -25,7 +25,7 @@ export default class Bubbles extends THREE.Group {
         const geometry = new THREE.SphereGeometry(this.radius, 12, 12)
 
         const material = new THREE.MeshStandardMaterial({
-            color: 0xffffff,
+            color: 0xb3d9ff,
             transparent: true,
             opacity: 0.40,
             roughness: 0.1,
@@ -89,7 +89,8 @@ export default class Bubbles extends THREE.Group {
             const bubble = this.bubbles[i]
 
             if (bubble.expired) {
-                bubble.fade -= 0.5 * delta
+                bubble.fade -= 0.2 * delta
+
                 if (bubble.fade <= 0) {
                     this.resetBubble(i)
                     continue
@@ -113,7 +114,7 @@ export default class Bubbles extends THREE.Group {
                     continue
                 }
 
-                if (bubble.y + bubble.size * 5 >= this.topY) {
+                if (bubble.y + bubble.size * 10 >= this.topY) {
                     bubble.expired = true
                     continue
                 }
@@ -131,7 +132,7 @@ export default class Bubbles extends THREE.Group {
             this.dummy.position.x = bubble.x + swayX
             this.dummy.position.y = bubble.y
             this.dummy.position.z = bubble.z + swayZ
-            // this.dummy.scale.setScalar(bubble.fade)
+
             this.mesh.setColorAt(
                 i,
                 new THREE.Color(1, 1, 1).multiplyScalar(bubble.fade)
