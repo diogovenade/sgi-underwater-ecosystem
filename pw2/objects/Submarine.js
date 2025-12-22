@@ -18,7 +18,8 @@ class Submarine extends THREE.Group {
             hatchColor: options.hatchColor || 0x2C2C2C, // Darker gray
             periscopeColor: options.periscopeColor || 0x333333, // Medium gray
             metalness: options.metalness !== undefined ? options.metalness : 0.8,
-            roughness: options.roughness !== undefined ? options.roughness : 0.3
+            roughness: options.roughness !== undefined ? options.roughness : 0.3,
+            worldSize: options.worldSize // no fallback here, crash if world size isn't provided
         };
         
         // Store windows for video texture application
@@ -122,7 +123,7 @@ class Submarine extends THREE.Group {
     }
     
     createShield() {
-        const shieldRadius = Math.max(this.params.bodyLength, this.params.bodyRadius * 2) * 0.8;
+        const shieldRadius = Math.max(this.params.bodyLength, this.params.bodyRadius * 2) * 0.9;
         const shieldGeometry = new THREE.SphereGeometry(shieldRadius, 64, 64);
         
         const shieldMaterial = new THREE.ShaderMaterial({
@@ -149,48 +150,29 @@ class Submarine extends THREE.Group {
                 varying vec3 vNormal;
                 varying vec3 vPosition;
                 
-                // Hexagonal grid pattern
-                float hexDist(vec2 p) {
-                    p = abs(p);
-                    float c = dot(p, normalize(vec2(1.0, 1.73)));
-                    c = max(c, p.x);
-                    return c;
-                }
-                
-                float hexPattern(vec2 p, float scale) {
-                    vec2 grid = vec2(0.692, 0.4) * scale;
-                    vec2 p1 = mod(p, grid) - grid * 0.5;
-                    vec2 p2 = mod(p + grid * 0.5, grid) - grid * 0.5;
-                    
-                    float d1 = hexDist(p1);
-                    float d2 = hexDist(p2);
-                    
-                    return min(d1, d2);
-                }
-                
                 void main() {
-                    // Create UV coordinates from position
-                    vec2 uv = vPosition.xy * 3.0 + vPosition.yz * 2.0;
-                    
-                    // Hexagonal pattern
-                    float hex = hexPattern(uv, 0.5);
-                    float hexEdge = smoothstep(0.08, 0.12, hex);
-                    
-                    // Edge glow effect (Fresnel)
+                    // Edge glow effect (Fresnel) - brighter edges
                     vec3 viewDirection = normalize(cameraPosition - vPosition);
                     float fresnel = 1.0 - abs(dot(viewDirection, vNormal));
-                    fresnel = pow(fresnel, 2.5);
+                    fresnel = pow(fresnel, 3.0); // Sharper edge
                     
-                    // Pulsing animation
-                    float pulse = sin(time * 0.002) * 0.3 + 0.7;
+                    // Subtle pulsing animation (time is in seconds)
+                    float pulse = sin(time * 2.0) * 0.15 + 0.85;
                     
-                    // Combine effects
-                    float alpha = (1.0 - hexEdge) * 0.6 + fresnel * 0.8;
-                    alpha *= pulse;
+                    // Subtle energy waves
+                    float wave = sin(vPosition.x * 2.0 + time * 0.5) * 
+                                 sin(vPosition.y * 2.0 + time * 0.75) * 
+                                 sin(vPosition.z * 2.0 + time * 0.6);
+                    wave = wave * 0.1 + 1.0; // Subtle variation
                     
-                    vec3 finalColor = color * (glowIntensity * (fresnel + 0.5));
+                    // Higher base visibility, enhanced at edges
+                    float alpha = fresnel * 0.7 + 0.4;
+                    alpha *= pulse * wave;
                     
-                    gl_FragColor = vec4(finalColor, alpha * 0.7);
+                    // Apply pulse to brightness for visible pulsation
+                    vec3 finalColor = color * (glowIntensity * (1.5 + fresnel * 1.5) * pulse);
+                    
+                    gl_FragColor = vec4(finalColor, alpha * 0.6);
                 }
             `,
             transparent: true,
@@ -512,13 +494,14 @@ class Submarine extends THREE.Group {
             direction.applyQuaternion(this.quaternion);
             this.position.add(direction);
 
-            // Limit movement to underwater area (within aquarium bounds)
-            this.position.y = Math.min(this.position.y, 8); // Keep below water surface
-            this.position.y = Math.max(this.position.y, -9); // Don't go too deep (above terrain at -9.5)
+            // Limit movement to underwater area (within aquarium bounds with offset)
+            const halfX = this.params.worldSize.x / 2 - this.params.bodyLength / 2 - 1;
+            const halfY = this.params.worldSize.y / 2 - this.params.bodyLength / 2;
+            const halfZ = this.params.worldSize.z / 2 - this.params.bodyLength / 2 - 1;
             
-            // Also limit X and Z movement to stay within aquarium bounds (35x35)
-            this.position.x = Math.max(-16, Math.min(16, this.position.x));
-            this.position.z = Math.max(-16, Math.min(16, this.position.z));
+            this.position.x = Math.max(-halfX, Math.min(halfX, this.position.x));
+            this.position.y = Math.max(-halfY, Math.min(halfY, this.position.y));
+            this.position.z = Math.max(-halfZ, Math.min(halfZ, this.position.z));
         }
 
         if (this.horizontal.speed > 0) {

@@ -29,7 +29,7 @@ class MyContents {
     this.app = app
     this.axis = null
 
-    this.worldSize = 25;
+    this.worldSize = 30;
 
     // aquarium related attributes
     this.aquariumEnabled = true;
@@ -177,6 +177,7 @@ class MyContents {
     this.submarine = new Submarine({
       bodyLength: 4.0,
       bodyRadius: 0.8,
+      worldSize: this.aquariumDimensions,
       periscopeEnabled: true
     });
     this.submarine.position.set(0, 0, 0); // Center of the scene
