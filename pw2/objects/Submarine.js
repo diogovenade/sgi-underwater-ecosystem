@@ -47,6 +47,15 @@ class Submarine extends THREE.Group {
         // Front spotlight
         this.frontLight = null;
         this.frontLightTarget = null;
+        this.frontLightColor = 0xffdd88;
+        this.frontLightIntensity = 150;
+        this.frontLightDistance = 20;
+        this.frontLightDecay = 2.5;
+        this.frontLightAngle = Math.PI / 6; // 30 degrees
+        this.frontLightPenumbra = 0.2;
+
+        // Warning light
+        this.warningLightFrequency = 5.0;
         
         this.createSubmarineParts();
         this.createShield();
@@ -215,11 +224,57 @@ class Submarine extends THREE.Group {
 
     updateWarningLight(time) {
         if (this.warningLight && this.warningLightMaterial && this.warningPointLight) {
-            const flashCycle = Math.sin(time * 5);
+            const flashCycle = Math.sin(time * this.warningLightFrequency);
             const intensity = flashCycle > 0 ? 1.0 : 0.1;
 
             this.warningLightMaterial.emissiveIntensity = intensity;
             this.warningPointLight.intensity = intensity * 5;
+        }
+    }
+
+    setFrontLightColor(color) {
+        this.frontLightColor = color;
+        if (this.frontLight) {
+            this.frontLight.color.setHex(color);
+        }
+    }
+    
+    setFrontLightIntensity(intensity) {
+        this.frontLightIntensity = intensity;
+        if (this.frontLight) {
+            this.frontLight.intensity = intensity;
+        }
+    }
+
+    setFrontLightDistance(distance) {
+        this.frontLightDistance = distance;
+        if (this.frontLight) {
+            this.frontLight.distance = distance;
+        }
+    }
+    
+    setFrontLightDecay(decay) {
+        this.frontLightDecay = decay;
+        if (this.frontLight) {
+            this.frontLight.decay = decay;
+        }
+    }
+    
+    setWarningLightFrequency(frequency) {
+        this.warningLightFrequency = frequency;
+    }
+
+    setFrontLightAngle(angle) {
+        this.frontLightAngle = angle;
+        if (this.frontLight) {
+            this.frontLight.angle = angle;
+        }
+    }
+    
+    setFrontLightPenumbra(penumbra) {
+        this.frontLightPenumbra = penumbra;
+        if (this.frontLight) {
+            this.frontLight.penumbra = penumbra;
         }
     }
     
@@ -389,12 +444,12 @@ class Submarine extends THREE.Group {
 
     createFrontLight() {
         this.frontLight = new THREE.SpotLight(
-            0xffdd88, // yellowish color
-            150, // intensity
-            20, // distance
-            Math.PI / 6, // angle (30 degrees)
-            0.2, // penumbra
-            2.5 // decay
+            this.frontLightColor,
+            this.frontLightIntensity,
+            this.frontLightDistance,
+            this.frontLightAngle,
+            this.frontLightPenumbra,
+            this.frontLightDecay
         );
         
         this.frontLight.position.set(
