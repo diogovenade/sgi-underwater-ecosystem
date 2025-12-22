@@ -365,6 +365,10 @@ class MyContents {
             this.seaweeds.update(this.time);
         }
 
+        if (this.normalSeaweeds) {
+          this.normalSeaweeds.update(this.time);
+        }
+
         this.count += 1
         this.animationTime += 0.016; // ~60fps
 

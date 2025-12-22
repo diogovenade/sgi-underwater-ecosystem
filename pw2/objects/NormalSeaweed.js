@@ -25,13 +25,11 @@ class NormalSeaweed extends THREE.Object3D {
         const plant = new THREE.Group();
         plant.position.copy(position);
         
-        // Create 3-5 blades per plant
         const numBlades = 3 + Math.floor(Math.random() * 3);
         
         for (let i = 0; i < numBlades; i++) {
             const blade = this.createSeaweedBlade();
             
-            // Position blades in a circle around the base
             const angle = (i / numBlades) * Math.PI * 2 + Math.random() * 0.3;
             const radius = 0.1 + Math.random() * 0.15;
             blade.position.set(
@@ -40,7 +38,6 @@ class NormalSeaweed extends THREE.Object3D {
                 Math.sin(angle) * radius
             );
             
-            // Slight rotation for more natural look
             blade.rotation.y = angle + Math.random() * 0.5;
             
             plant.add(blade);
@@ -55,7 +52,7 @@ class NormalSeaweed extends THREE.Object3D {
      */
     createSeaweedBlade() {
         // Randomize blade properties
-        const height = 1.5 + Math.random() * 2.5;
+        const height = 1 + Math.random() * 1.5;
         const segments = 8 + Math.floor(Math.random() * 8);
         const width = 0.08 + Math.random() * 0.08;
         
@@ -81,40 +78,33 @@ class NormalSeaweed extends THREE.Object3D {
         const tubeSegments = segments * 4;
         const radiusSegments = 4;
         
-        // Make the blade taper toward the top
-        class TaperedTubeGeometry extends THREE.TubeGeometry {
-            constructor(path, tubularSegments, radius, radialSegments) {
-                super(path, tubularSegments, radius, radialSegments);
-                
-                // Modify vertices to create taper effect
-                const positions = this.attributes.position;
-                for (let i = 0; i < positions.count; i++) {
-                    const t = Math.floor(i / (radialSegments + 1)) / tubularSegments;
-                    const taperedRadius = 1 - t * 0.7; // Taper to 30% of original width at top
-                    
-                    const vertex = new THREE.Vector3();
-                    vertex.fromBufferAttribute(positions, i);
-                    
-                    // Get the center point at this segment
-                    const centerIndex = Math.floor(i / (radialSegments + 1)) * (radialSegments + 1);
-                    const center = new THREE.Vector3();
-                    center.fromBufferAttribute(positions, centerIndex);
-                    
-                    // Scale vertex position relative to center
-                    const direction = vertex.clone().sub(center);
-                    vertex.copy(center).add(direction.multiplyScalar(taperedRadius));
-                    
-                    positions.setXYZ(i, vertex.x, vertex.y, vertex.z);
-                }
-                
-                positions.needsUpdate = true;
-                this.computeVertexNormals();
-            }
+        // Create the base tube geometry
+        const geometry = new THREE.TubeGeometry(curve, tubeSegments, width, radiusSegments);
+        
+        // Apply tapering effect directly to the geometry
+        const positions = geometry.attributes.position;
+        for (let i = 0; i < positions.count; i++) {
+            const t = Math.floor(i / (radiusSegments + 1)) / tubeSegments;
+            const taperedRadius = 1 - t * 0.7; // Taper to 30% of original width at top
+            
+            const vertex = new THREE.Vector3();
+            vertex.fromBufferAttribute(positions, i);
+            
+            // Get the center point at this segment
+            const centerIndex = Math.floor(i / (radiusSegments + 1)) * (radiusSegments + 1);
+            const center = new THREE.Vector3();
+            center.fromBufferAttribute(positions, centerIndex);
+            
+            // Scale vertex position relative to center
+            const direction = vertex.clone().sub(center);
+            vertex.copy(center).add(direction.multiplyScalar(taperedRadius));
+            
+            positions.setXYZ(i, vertex.x, vertex.y, vertex.z);
         }
         
-        const geometry = new TaperedTubeGeometry(curve, tubeSegments, width, radiusSegments);
+        positions.needsUpdate = true;
+        geometry.computeVertexNormals();
         
-        // Create material with green/brown gradient colors
         const hue = 0.25 + Math.random() * 0.15; // Green to yellow-green
         const saturation = 0.4 + Math.random() * 0.3;
         const lightness = 0.2 + Math.random() * 0.2;
@@ -138,9 +128,11 @@ class NormalSeaweed extends THREE.Object3D {
             points: points,
             originalPoints: points.map(p => p.clone()),
             offset: Math.random() * Math.PI * 2,
-            speed: 0.4 + Math.random() * 0.4,
-            swayAmount: 0.1 + Math.random() * 0.15,
-            frequency: 1 + Math.random() * 0.5
+            speed: 0.6 + Math.random() * 0.4,
+            swayAmount: 0.2 + Math.random() * 0.2,
+            waveFrequency1: 1.0 + Math.random() * 0.5,
+            waveFrequency2: 2.0 + Math.random() * 1.0,
+            wavePhase: Math.random() * Math.PI * 2
         };
         
         return blade;
@@ -180,103 +172,107 @@ class NormalSeaweed extends THREE.Object3D {
      * Updates seaweed animation with gentle swaying
      * @param {number} time - Current time in seconds
      */
-    // update(time) {
-    //     this.seaweedMeshes.forEach(plantData => {
-    //         const { group, baseY, offset, speed } = plantData;
-            
-    //         // Slight rotation of entire plant
-    //         const rotationAmount = 0.05;
-    //         group.rotation.y = Math.sin(time * speed * 0.3 + offset) * rotationAmount;
-            
-    //         // Very subtle vertical movement of entire plant
-    //         group.position.y = baseY + Math.sin(time * speed + offset) * 0.03;
-            
-    //         // Update individual blades
-    //         group.children.forEach(blade => {
-    //             if (blade.userData.animationData) {
-    //                 this.updateBlade(blade, time);
-    //             }
-    //         });
-    //     });
-    // }
-
-    // /**
-    //  * Updates the curve points of a single blade to create swaying animation
-    //  * @param {THREE.Mesh} blade - The blade mesh to update
-    //  * @param {number} time - Current time in seconds
-    //  */
-    // updateBlade(blade, time) {
-    //     const { curve, originalPoints, offset, speed, swayAmount, frequency } = blade.userData.animationData;
-        
-    //     // Update curve points to create swaying motion
-    //     const newPoints = originalPoints.map((point, index) => {
-    //         const t = index / (originalPoints.length - 1);
-            
-    //         // More sway at the top (t closer to 1)
-    //         const heightFactor = t * t; // Quadratic falloff
-            
-    //         // Create wave motion
-    //         const wave = Math.sin(time * speed + offset + t * frequency * Math.PI);
-    //         const wave2 = Math.cos(time * speed * 0.7 + offset + t * frequency * Math.PI);
-            
-    //         return new THREE.Vector3(
-    //             point.x + wave * swayAmount * heightFactor,
-    //             point.y,
-    //             point.z + wave2 * swayAmount * heightFactor * 0.5
-    //         );
-    //     });
-        
-    //     // Update the curve
-    //     curve.points = newPoints;
-        
-    //     // Rebuild geometry
-    //     const geometry = blade.geometry;
-    //     const tubeGeometry = new THREE.TubeGeometry(
-    //         curve,
-    //         geometry.parameters.tubularSegments,
-    //         geometry.parameters.radius,
-    //         geometry.parameters.radialSegments
-    //     );
-        
-    //     // Apply tapering
-    //     const positions = tubeGeometry.attributes.position;
-    //     const radialSegments = geometry.parameters.radialSegments;
-    //     const tubularSegments = geometry.parameters.tubularSegments;
-        
-    //     for (let i = 0; i < positions.count; i++) {
-    //         const t = Math.floor(i / (radialSegments + 1)) / tubularSegments;
-    //         const taperedRadius = 1 - t * 0.7;
-            
-    //         const vertex = new THREE.Vector3();
-    //         vertex.fromBufferAttribute(positions, i);
-            
-    //         const centerIndex = Math.floor(i / (radialSegments + 1)) * (radialSegments + 1);
-    //         const center = new THREE.Vector3();
-    //         center.fromBufferAttribute(positions, centerIndex);
-            
-    //         const direction = vertex.clone().sub(center);
-    //         vertex.copy(center).add(direction.multiplyScalar(taperedRadius));
-            
-    //         positions.setXYZ(i, vertex.x, vertex.y, vertex.z);
-    //     }
-        
-    //     positions.needsUpdate = true;
-    //     tubeGeometry.computeVertexNormals();
-        
-    //     blade.geometry.dispose();
-    //     blade.geometry = tubeGeometry;
-    // }
-
-    /**
-     * Dispose of all resources
-     */
-    dispose() {
+    update(time) {
         this.seaweedMeshes.forEach(plantData => {
-            plantData.group.children.forEach(blade => {
-                blade.geometry.dispose();
-                blade.material.dispose();
+            const { group, baseY, offset, speed } = plantData;
+            
+            // Slight rotation of entire plant
+            const rotationAmount = 0.05;
+            group.rotation.y = Math.sin(time * speed * 0.3 + offset) * rotationAmount;
+            
+            // Very subtle vertical movement of entire plant
+            group.position.y = baseY + Math.sin(time * speed + offset) * 0.03;
+            
+            // Update individual blades
+            group.children.forEach(blade => {
+                if (blade.userData.animationData) {
+                    this.updateBlade(blade, time);
+                }
             });
         });
+    }
+
+    /**
+     * Updates the curve points of a single blade to create swaying animation
+     * Uses traveling sine waves for realistic underwater motion
+     * @param {THREE.Mesh} blade - The blade mesh to update
+     * @param {number} time - Current time in seconds
+     */
+    updateBlade(blade, time) {
+        const { curve, originalPoints, offset, speed, swayAmount, waveFrequency1, waveFrequency2, wavePhase } = blade.userData.animationData;
+        
+        const newPoints = originalPoints.map((point, index) => {
+            const t = index / (originalPoints.length - 1);
+            
+            // Progressive height factor - more sway at the top
+            // cubic easing for more natural motion
+            const heightFactor = t * t * t;
+            
+            const wave1 = Math.sin(time * speed + offset - t * waveFrequency1 * Math.PI * 2);
+            
+            const wave2 = Math.sin(time * speed * 0.8 + wavePhase - t * waveFrequency2 * Math.PI);
+            
+            // slower 
+            const wave3 = Math.cos(time * speed * 0.5 + offset);
+            
+            const xDisplacement = (
+                wave1 * swayAmount * 0.6 +  // Main wave
+                wave2 * swayAmount * 0.3 +  // Secondary wave
+                wave3 * swayAmount * 0.1    // Base sway
+            ) * heightFactor;
+            
+            // Z-axis has phase-shifted wave for 3D motion
+            const zDisplacement = (
+                Math.cos(time * speed + offset - t * waveFrequency1 * Math.PI * 2) * swayAmount * 0.4 +
+                Math.sin(time * speed * 0.7 + wavePhase - t * waveFrequency2 * Math.PI * 0.8) * swayAmount * 0.2
+            ) * heightFactor;
+            
+            return new THREE.Vector3(
+                point.x + xDisplacement,
+                point.y,
+                point.z + zDisplacement
+            );
+        });
+        
+        // Update the curve
+        curve.points = newPoints;
+        
+        // Rebuild geometry
+        const geometry = blade.geometry;
+        const tubeGeometry = new THREE.TubeGeometry(
+            curve,
+            geometry.parameters.tubularSegments,
+            geometry.parameters.radius,
+            geometry.parameters.radialSegments
+        );
+        
+        // Apply tapering
+        const positions = tubeGeometry.attributes.position;
+        const radialSegments = geometry.parameters.radialSegments;
+        const tubularSegments = geometry.parameters.tubularSegments;
+        
+        for (let i = 0; i < positions.count; i++) {
+            const t = Math.floor(i / (radialSegments + 1)) / tubularSegments;
+            const taperedRadius = 1 - t * 0.7;
+            
+            const vertex = new THREE.Vector3();
+            vertex.fromBufferAttribute(positions, i);
+            
+            const centerIndex = Math.floor(i / (radialSegments + 1)) * (radialSegments + 1);
+            const center = new THREE.Vector3();
+            center.fromBufferAttribute(positions, centerIndex);
+            
+            const direction = vertex.clone().sub(center);
+            vertex.copy(center).add(direction.multiplyScalar(taperedRadius));
+            
+            positions.setXYZ(i, vertex.x, vertex.y, vertex.z);
+        }
+        
+        positions.needsUpdate = true;
+        tubeGeometry.computeVertexNormals();
+        
+        blade.geometry.dispose();
+        blade.geometry = tubeGeometry;
     }
 }
 
