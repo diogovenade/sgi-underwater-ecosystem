@@ -8,6 +8,7 @@ import { Terrain } from './objects/Terrain.js';
 import { RockGroup } from './objects/RockGroup.js';
 import { Submarine } from './objects/Submarine.js';
 import { Seaweed } from './objects/Seaweed.js';
+import { NormalSeaweed } from './objects/NormalSeaweed.js';
 import { Shark } from './objects/Shark.js';
 import { KeyframeAnimator } from './utils/KeyframeAnimator.js';
 import { BVHManager } from './utils/BVHManager.js';
@@ -137,6 +138,15 @@ class MyContents {
       console.log('Indexed', seaweeds.children.length, 'seaweeds');
     });
     this.app.scene.add(this.seaweeds);
+
+    // Add procedural seaweeds created with Three.js geometry
+    this.normalSeaweeds = new NormalSeaweed(this.worldSize, 6, (seaweeds) => {
+      seaweeds.children.forEach(seaweed => {
+        this.bvhManager.indexObject(seaweed, 'seaweed');
+      });
+      console.log('Indexed', seaweeds.children.length, 'procedural seaweeds');
+    });
+    this.app.scene.add(this.normalSeaweeds);
 
     this.shark = new Shark(this)
     this.shark.scale.setScalar(-5)
