@@ -43,9 +43,14 @@ class Submarine extends THREE.Group {
         // Shield properties
         this.shieldActive = false;
         this.shield = null;
+
+        // Front spotlight
+        this.frontLight = null;
+        this.frontLightTarget = null;
         
         this.createSubmarineParts();
         this.createShield();
+        this.createFrontLight();
     }
     
     createSubmarineParts() {
@@ -347,6 +352,42 @@ class Submarine extends THREE.Group {
             this.add(rightWindow);
             this.windows.push(rightWindow);
         }
+    }
+
+    createFrontLight() {
+        this.frontLight = new THREE.SpotLight(
+            0xffdd88, // yellowish color
+            150, // intensity
+            30, // distance
+            Math.PI / 6, // angle (30 degrees)
+            0.3, // penumbra
+            1.5 // decay
+        );
+        
+        // front of submarine
+        this.frontLight.position.set(
+            0,
+            0,
+            this.params.bodyLength / 2 + 0.5
+        );
+        
+        // shadow casting
+        this.frontLight.castShadow = true;
+        this.frontLight.shadow.mapSize.width = 512;
+        this.frontLight.shadow.mapSize.height = 512;
+        this.frontLight.shadow.camera.near = 0.5;
+        this.frontLight.shadow.camera.far = 30;
+        
+        this.frontLightTarget = new THREE.Object3D();
+        this.frontLightTarget.position.set(
+            0,
+            -3, // ponting downwards
+            this.params.bodyLength / 2 + 10
+        );
+        
+        this.add(this.frontLight);
+        this.add(this.frontLightTarget);
+        this.frontLight.target = this.frontLightTarget;
     }
 
     updateMovement(keys) {
