@@ -70,16 +70,17 @@ class MyContents {
     sunlight.castShadow = true;
     
     // shadow properties for the sunlight
-    sunlight.shadow.mapSize.width = 1024;
-    sunlight.shadow.mapSize.height = 1024;
-    sunlight.shadow.camera.near = 0.5;
-    sunlight.shadow.camera.far = 100;
+    sunlight.shadow.mapSize.width = 512;
+    sunlight.shadow.mapSize.height = 512;
+    sunlight.shadow.camera.near = 35;
+    sunlight.shadow.camera.far = 80;
     sunlight.shadow.camera.left = -this.worldSize * 1.5;
     sunlight.shadow.camera.right = this.worldSize * 1.5;
-    sunlight.shadow.camera.top = this.worldSize * 1.5;
-    sunlight.shadow.camera.bottom = -this.worldSize * 1.5;
+    sunlight.shadow.camera.top = this.worldSize;
+    sunlight.shadow.camera.bottom = -this.worldSize;
     
     this.app.scene.add(sunlight);
+    this.app.scene.add(new THREE.CameraHelper(sunlight.shadow.camera)); 
     this.sunlight = sunlight;
 
     // Create aquarium environment
