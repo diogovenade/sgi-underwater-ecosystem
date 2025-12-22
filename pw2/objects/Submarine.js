@@ -364,11 +364,10 @@ class Submarine extends THREE.Group {
             1.5 // decay
         );
         
-        // front of submarine
         this.frontLight.position.set(
             0,
             0,
-            this.params.bodyLength / 2 + 0.5
+            -this.params.bodyLength / 2 - 0.5
         );
         
         // shadow casting
@@ -381,8 +380,8 @@ class Submarine extends THREE.Group {
         this.frontLightTarget = new THREE.Object3D();
         this.frontLightTarget.position.set(
             0,
-            -3, // ponting downwards
-            this.params.bodyLength / 2 + 10
+            -3, // pointing downwards
+            -this.params.bodyLength / 2 - 10
         );
         
         this.add(this.frontLight);
