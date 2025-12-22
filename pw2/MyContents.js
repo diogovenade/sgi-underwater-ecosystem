@@ -65,7 +65,7 @@ class MyContents {
     }
 
     // sunlight
-    const sunlight = new THREE.DirectionalLight(0xd0e8ff, 8);
+    const sunlight = new THREE.DirectionalLight(0xd0e8ff, 6);
     sunlight.position.set(20, 40, 20);
     sunlight.castShadow = true;
     

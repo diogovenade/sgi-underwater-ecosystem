@@ -154,30 +154,6 @@ class MyGuiInterface  {
         
         submarineLightsFolder.open();
 
-        // Add BVH options folder
-        const bvhFolder = this.datgui.addFolder('BVH Optimization');
-        bvhFolder.add(this.contents.bvhManager, 'enabled')
-            .name('Enable BVH')
-            .onChange((value) => {
-                this.contents.bvhManager.setEnabled(value);
-                if (value) {
-                    this.contents.indexSceneObjects();
-                }
-            });
-        bvhFolder.add(this.contents, 'showBVHHelpers')
-            .name('Show Bounding Boxes')
-            .onChange((value) => {
-                this.contents.toggleBVHHelpers(value);
-            });
-        bvhFolder.add({ 'Log BVH Stats': () => {
-            const stats = this.contents.bvhManager.getStats();
-            console.log('=== BVH Statistics ===');
-            console.log('Total Objects:', stats.totalObjects);
-            console.log('Objects by Type:', stats.objectsByType);
-            console.log('Enabled:', stats.enabled);
-        }}, 'Log BVH Stats');
-        bvhFolder.open();
-
         const sunlightFolder = this.datgui.addFolder('Sunlight');
         
         sunlightFolder.add(this.contents, 'sunlightHelperVisible')
@@ -186,6 +162,15 @@ class MyGuiInterface  {
                 if (this.contents.sunlightHelper) {
                     this.contents.sunlightHelper.visible = value;
                 }
+            });
+        
+        sunlightFolder.add(this.contents.sunlight, 'intensity', 0, 20)
+            .name('Light Intensity');
+        
+        sunlightFolder.addColor({ color: this.contents.sunlight.color.getHex() }, 'color')
+            .name('Light Color')
+            .onChange((value) => {
+                this.contents.sunlight.color.setHex(value);
             });
         
         sunlightFolder.add(this.contents.sunlight.shadow.camera, 'near', 1, 100)
@@ -229,17 +214,32 @@ class MyGuiInterface  {
                 this.contents.sunlight.shadow.camera.updateProjectionMatrix();
                 if (this.contents.sunlightHelper) this.contents.sunlightHelper.update();
             });
-        
-        sunlightFolder.add(this.contents.sunlight, 'intensity', 0, 20)
-            .name('Light Intensity');
-        
-        sunlightFolder.addColor({ color: this.contents.sunlight.color.getHex() }, 'color')
-            .name('Light Color')
-            .onChange((value) => {
-                this.contents.sunlight.color.setHex(value);
-            });
 
-        sunlightFolder.close();
+        sunlightFolder.open();
+
+        // Add BVH options folder
+        const bvhFolder = this.datgui.addFolder('BVH Optimization');
+        bvhFolder.add(this.contents.bvhManager, 'enabled')
+            .name('Enable BVH')
+            .onChange((value) => {
+                this.contents.bvhManager.setEnabled(value);
+                if (value) {
+                    this.contents.indexSceneObjects();
+                }
+            });
+        bvhFolder.add(this.contents, 'showBVHHelpers')
+            .name('Show Bounding Boxes')
+            .onChange((value) => {
+                this.contents.toggleBVHHelpers(value);
+            });
+        bvhFolder.add({ 'Log BVH Stats': () => {
+            const stats = this.contents.bvhManager.getStats();
+            console.log('=== BVH Statistics ===');
+            console.log('Total Objects:', stats.totalObjects);
+            console.log('Objects by Type:', stats.objectsByType);
+            console.log('Enabled:', stats.enabled);
+        }}, 'Log BVH Stats');
+        bvhFolder.open();
     }
 }
 
