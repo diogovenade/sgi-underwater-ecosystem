@@ -8,6 +8,7 @@ import { Terrain } from './objects/Terrain.js';
 import { RockGroup } from './objects/RockGroup.js';
 import { Submarine } from './objects/Submarine.js';
 import { Seaweed } from './objects/Seaweed.js';
+import { NormalSeaweed } from './objects/NormalSeaweed.js';
 import { Shark } from './objects/Shark.js';
 import { KeyframeAnimator } from './utils/KeyframeAnimator.js';
 import { BVHManager } from './utils/BVHManager.js';
@@ -28,7 +29,7 @@ class MyContents {
     this.app = app
     this.axis = null
 
-    this.worldSize = 25;
+    this.worldSize = 30;
 
     // aquarium related attributes
     this.aquariumEnabled = true;
@@ -138,6 +139,15 @@ class MyContents {
     });
     this.app.scene.add(this.seaweeds);
 
+    // Add procedural seaweeds created with Three.js geometry
+    this.normalSeaweeds = new NormalSeaweed(this.worldSize, 6, (seaweeds) => {
+      seaweeds.children.forEach(seaweed => {
+        this.bvhManager.indexObject(seaweed, 'seaweed');
+      });
+      console.log('Indexed', seaweeds.children.length, 'procedural seaweeds');
+    });
+    this.app.scene.add(this.normalSeaweeds);
+
     this.shark = new Shark(this)
     this.shark.scale.setScalar(-5)
     this.app.scene.add(this.shark)
@@ -167,6 +177,7 @@ class MyContents {
     this.submarine = new Submarine({
       bodyLength: 4.0,
       bodyRadius: 0.8,
+      worldSize: this.aquariumDimensions,
       periscopeEnabled: true
     });
     this.submarine.position.set(0, 0, 0); // Center of the scene
@@ -353,6 +364,14 @@ class MyContents {
 
         if (this.seaweeds) {
             this.seaweeds.update(this.time);
+        }
+
+        if (this.normalSeaweeds) {
+          this.normalSeaweeds.update(this.time);
+        }
+
+        if (this.corals) {
+            this.corals.update(this.time);
         }
 
         this.count += 1
