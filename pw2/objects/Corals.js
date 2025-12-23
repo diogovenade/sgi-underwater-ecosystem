@@ -8,8 +8,8 @@ class Corals extends THREE.Object3D {
         this.worldSize = worldSize;
         this.coralData = []; // for the animation
         
-        // LOD manager with two distance levels
-        this.lodManager = new LODManager([0, 30]); // Detailed at 0-30, simplified beyond 30
+        // LOD manager with three distance levels
+        this.lodManager = new LODManager();
         
         // Symbols:
         // F - draw forward and create branch segment
@@ -110,7 +110,7 @@ class Corals extends THREE.Object3D {
             
             const lSystemString = this.generateLSystem('B', iterations); 
             
-            // Create detailed coral
+            // Create detailed coral (highest detail)
             const detailedCoral = this.interpretLSystem(lSystemString, {
                 segmentLength: segmentLength,  
                 segmentRadius: segmentRadius,  
@@ -120,19 +120,30 @@ class Corals extends THREE.Object3D {
                 includePolyps: true
             });
             
-            // Create simplified coral (fewer iterations)
-            const simplifiedLSystemString = this.generateLSystem('B', Math.max(1, iterations - 2));
-            const simplifiedCoral = this.interpretLSystem(simplifiedLSystemString, {
-                segmentLength: segmentLength * 1.2,  
-                segmentRadius: segmentRadius * 1.3,  
+            // Create medium detail coral
+            const mediumLSystemString = this.generateLSystem('B', Math.max(2, iterations - 1));
+            const mediumCoral = this.interpretLSystem(mediumLSystemString, {
+                segmentLength: segmentLength * 1.1,  
+                segmentRadius: segmentRadius * 1.15,  
                 angleVariation: 30,   
                 colors: branchingColors,
                 type: 'branching',
-                includePolyps: false // Skip polyps for performance
+                includePolyps: false // Skip polyps for medium detail
             });
             
-            // Create LOD object
-            const coralLOD = this.lodManager.createLOD([detailedCoral, simplifiedCoral]);
+            // Create simplified coral (lowest detail)
+            const simplifiedLSystemString = this.generateLSystem('B', Math.max(1, iterations - 2));
+            const simplifiedCoral = this.interpretLSystem(simplifiedLSystemString, {
+                segmentLength: segmentLength * 1.3,  
+                segmentRadius: segmentRadius * 1.4,  
+                angleVariation: 30,   
+                colors: branchingColors,
+                type: 'branching',
+                includePolyps: false
+            });
+            
+            // Create LOD object with three levels
+            const coralLOD = this.lodManager.createLOD([detailedCoral, mediumCoral, simplifiedCoral]);
             coralLOD.autoUpdate = false; // Manual update control
             
             coralLOD.position.set(
@@ -145,6 +156,7 @@ class Corals extends THREE.Object3D {
             this.coralData.push({
                 lod: coralLOD,
                 detailedGroup: detailedCoral,
+                mediumGroup: mediumCoral,
                 simplifiedGroup: simplifiedCoral,
                 offset: Math.random() * Math.PI * 2,
                 speed: 0.3 + Math.random() * 0.3,
@@ -189,19 +201,30 @@ class Corals extends THREE.Object3D {
                 includePolyps: true
             });
             
-            // Create simplified coral
-            const simplifiedLSystemString = this.generateLSystem('S', Math.max(2, iterations - 2));
-            const simplifiedCoral = this.interpretLSystem(simplifiedLSystemString, {
-                segmentLength: segmentLength * 1.2,  
-                segmentRadius: segmentRadius * 1.3,  
+            // Create medium detail coral
+            const mediumLSystemString = this.generateLSystem('S', Math.max(3, iterations - 1));
+            const mediumCoral = this.interpretLSystem(mediumLSystemString, {
+                segmentLength: segmentLength * 1.1,  
+                segmentRadius: segmentRadius * 1.15,  
                 angleVariation: 25,   
                 colors: staghornColors,
                 type: 'staghorn',
                 includePolyps: false
             });
             
-            // Create LOD object
-            const coralLOD = this.lodManager.createLOD([detailedCoral, simplifiedCoral]);
+            // Create simplified coral
+            const simplifiedLSystemString = this.generateLSystem('S', Math.max(2, iterations - 2));
+            const simplifiedCoral = this.interpretLSystem(simplifiedLSystemString, {
+                segmentLength: segmentLength * 1.3,  
+                segmentRadius: segmentRadius * 1.4,  
+                angleVariation: 25,   
+                colors: staghornColors,
+                type: 'staghorn',
+                includePolyps: false
+            });
+            
+            // Create LOD object with three levels
+            const coralLOD = this.lodManager.createLOD([detailedCoral, mediumCoral, simplifiedCoral]);
             coralLOD.autoUpdate = false;
             
             coralLOD.position.set(
@@ -214,6 +237,7 @@ class Corals extends THREE.Object3D {
             this.coralData.push({
                 lod: coralLOD,
                 detailedGroup: detailedCoral,
+                mediumGroup: mediumCoral,
                 simplifiedGroup: simplifiedCoral,
                 offset: Math.random() * Math.PI * 2,
                 speed: 0.3 + Math.random() * 0.3,
@@ -378,8 +402,8 @@ class Corals extends THREE.Object3D {
 
     storeOriginalPositions() {
         this.coralData.forEach(data => {
-            // Store original positions for both LOD levels
-            [data.detailedGroup, data.simplifiedGroup].forEach(group => {
+            // Store original positions for all three LOD levels
+            [data.detailedGroup, data.mediumGroup, data.simplifiedGroup].forEach(group => {
                 group.children.forEach(branch => {
                     if (branch.userData.originalPosition) {
                         branch.userData.originalWorldPosition = new THREE.Vector3();
@@ -392,7 +416,7 @@ class Corals extends THREE.Object3D {
 
     update(time, camera) {
         this.coralData.forEach(coralData => {
-            const { lod, detailedGroup, simplifiedGroup, offset, speed, swayAmount } = coralData;
+            const { lod, detailedGroup, mediumGroup, simplifiedGroup, offset, speed, swayAmount } = coralData;
             
             // Update LOD based on camera distance
             if (camera) {
@@ -401,7 +425,9 @@ class Corals extends THREE.Object3D {
             
             // Get currently active group based on LOD level
             const currentLevel = lod.getCurrentLevel();
-            const activeGroup = currentLevel === 0 ? detailedGroup : simplifiedGroup;
+            const activeGroup = currentLevel === 0 ? detailedGroup : 
+                                currentLevel === 1 ? mediumGroup : 
+                                simplifiedGroup;
             
             // Apply animation only to the active group
             activeGroup.children.forEach(branch => {
