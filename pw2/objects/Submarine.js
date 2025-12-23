@@ -182,7 +182,9 @@ class Submarine extends THREE.Group {
         });
         
         this.shield = new THREE.Mesh(shieldGeometry, shieldMaterial);
-        this.shield.visible = false; 
+        this.shield.visible = false;
+        // Exclude shield from raycasting and bounding box calculations
+        this.shield.userData.ignoreForBoundingBox = true;
         this.add(this.shield);
     }
     
