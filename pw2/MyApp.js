@@ -378,9 +378,8 @@ class MyApp  {
      */
     updateCameraIfRequired() {
 
-        // camera changed?
+        // camera changed? (change only at the end)
         if (this.lastCameraName !== this.activeCameraName) {
-            this.lastCameraName = this.activeCameraName;
             this.activeCamera = this.cameras[this.activeCameraName]
             
             const cameraElement = document.getElementById("camera");
@@ -432,6 +431,9 @@ class MyApp  {
                 // Reset camera orientation to its initial lookAt direction
                 if (this.activeCameraName === 'Submarine') {
                     console.log('Submarine camera activated - will follow submarine');
+                    if (this.contents && this.contents.submarine) {
+                        this.contents.submarine.setVideoEnabled(false);
+                    }
                 } else if (this.activeCameraName === 'Free-Fly') {
                     this.activeCamera.lookAt(0, 0, 0);
                 }
@@ -462,6 +464,11 @@ class MyApp  {
                     document.exitPointerLock();
                 }
                 
+                // Re-enable submarine video if switching away from submarine camera
+                if (this.lastCameraName === 'Submarine' && this.contents && this.contents.submarine) {
+                    this.contents.submarine.setVideoEnabled(true);
+                }
+                
                 // Enable orbit controls for other modes
                 if (this.controls === null) {
                     // Orbit controls allow the camera to orbit around a target.
@@ -475,6 +482,8 @@ class MyApp  {
                 
                 console.log('Orbit mode activated');
             }
+
+            this.lastCameraName = this.activeCameraName; 
         }
     }
     /**
