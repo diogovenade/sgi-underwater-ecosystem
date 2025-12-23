@@ -1,8 +1,18 @@
 const fishSkinVertexShader = `
+    #include <skinning_pars_vertex>
+    
     varying vec3 vLocalPos;
+
     void main() {
         vLocalPos = position;
-        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+
+        vec3 transformed = vec3( position );
+        #include <skinbase_vertex>
+
+        #include <skinning_vertex>
+
+        vec4 mvPosition = modelViewMatrix * vec4( transformed, 1.0 );
+        gl_Position = projectionMatrix * mvPosition;
     }
 `;
 
