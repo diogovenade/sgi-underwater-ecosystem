@@ -42,6 +42,11 @@ class BVHManager {
 
     // Also traverse and index mesh children for raycasting
     object.traverse((child) => {
+      // Skip objects marked to be ignored
+      if (child.userData.ignoreForBoundingBox) {
+        return;
+      }
+      
       if (child.isMesh && child.geometry) {
         if (!child.geometry.boundsTree) {
           child.geometry.computeBoundsTree({
@@ -68,10 +73,12 @@ class BVHManager {
             indexedAt: Date.now()
           });
 
-          if (!this.objectsByType.has(objectType)) {
-            this.objectsByType.set(objectType, []);
-          }
-          this.objectsByType.get(objectType).push(child);
+          // if (!this.objectsByType.has(objectType)) {
+          //   this.objectsByType.set(objectType, []);
+          // }
+          // this.objectsByType.get(objectType).push(child);
+          // Keep this commented out to prevent multiple bounding boxes for composite objects
+          // Children are still in indexedObjects for raycasting, but won't appear in visualizations
         }
       }
     });
