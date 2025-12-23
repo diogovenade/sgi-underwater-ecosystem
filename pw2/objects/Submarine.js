@@ -555,9 +555,26 @@ class Submarine extends THREE.Group {
     }
     
     updateVideoTexture() {
-        // Video texture updates automatically, but we can ensure it's refreshed
         if (this.videoTexture && this.video && this.video.readyState >= this.video.HAVE_CURRENT_DATA) {
             this.videoTexture.needsUpdate = true;
+        }
+    }
+    
+    setVideoEnabled(enabled) {
+        if (!this.video || !this.videoTexture) return;
+        
+        if (enabled) {
+            this.video.play().catch(err => console.warn('Video play failed:', err));
+            this.windows.forEach(window => {
+                window.material.map = this.videoTexture;
+                window.material.needsUpdate = true;
+            });
+        } else {
+            this.video.pause();
+            this.windows.forEach(window => {
+                window.material.map = null;
+                window.material.needsUpdate = true;
+            });
         }
     }
 }

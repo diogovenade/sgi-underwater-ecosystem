@@ -432,6 +432,9 @@ class MyApp  {
                 // Reset camera orientation to its initial lookAt direction
                 if (this.activeCameraName === 'Submarine') {
                     console.log('Submarine camera activated - will follow submarine');
+                    if (this.contents && this.contents.submarine) {
+                        this.contents.submarine.setVideoEnabled(false);
+                    }
                 } else if (this.activeCameraName === 'Free-Fly') {
                     this.activeCamera.lookAt(0, 0, 0);
                 }
@@ -460,6 +463,11 @@ class MyApp  {
                 // Release pointer lock if it was active
                 if (document.pointerLockElement === document.body) {
                     document.exitPointerLock();
+                }
+                
+                // Re-enable submarine video if switching away from submarine camera
+                if (this.lastCameraName === 'Submarine' && this.contents && this.contents.submarine) {
+                    this.contents.submarine.setVideoEnabled(true);
                 }
                 
                 // Enable orbit controls for other modes
