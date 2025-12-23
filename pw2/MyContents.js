@@ -216,7 +216,7 @@ class MyContents {
 
     
     // Setup video texture for submarine windows
-    this.submarine.setupVideoTexture('./textures/water_video.mp4');
+    this.submarine.setupVideoTexture('./textures/waving_friends.mp4');
 
     // Create 1 non-boids fish group
     this.fishGroups = [];

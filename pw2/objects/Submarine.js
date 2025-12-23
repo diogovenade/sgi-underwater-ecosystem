@@ -382,46 +382,74 @@ class Submarine extends THREE.Group {
         const spacing = 1.2; // Space between windows
         const yPosition = 0; 
         const zOffset = -0.2; 
-        
+
         // Use CircleGeometry for flat circular windows (better UV mapping for video)
         const windowGeometry = new THREE.CircleGeometry(windowRadius, 32);
+
+        const frameShape = new THREE.Shape();
+        const outerRadius = windowRadius + 0.08; // border width
+        const innerRadius = windowRadius;        // inner edge == windowRadius
+
+        frameShape.absarc(0, 0, outerRadius, 0, Math.PI * 2, false);
+
+        const holePath = new THREE.Path();
+        holePath.absarc(0, 0, innerRadius, 0, Math.PI * 2, true);
+        frameShape.holes.push(holePath);
+
+        const extrudeSettings = {
+            depth: 0.15,      // How far it extends back
+            bevelEnabled: true, 
+            bevelThickness: 0.02, 
+            bevelSize: 0.02, 
+            bevelSegments: 3
+        };
+
+        const frameGeometry = new THREE.ExtrudeGeometry(frameShape, extrudeSettings);
         
-        // Create 3 windows on the left side
-        for (let i = 0; i < 3; i++) {
-            // Each window needs its own material for video texture
+        const frameMaterial = new THREE.MeshStandardMaterial({
+            color: this.params.bodyColor,
+            metalness: this.params.metalness,
+            roughness: this.params.roughness,
+            side: THREE.DoubleSide
+        });
+
+        // create windows + frames
+        for (let i = 0; i < 6; i++) {
+            const isLeft = i < 3;
+            const sideMult = isLeft ? 1 : -1;
+            const indexInRow = i % 3; 
+
+            // make this a group to help with positioning
+            const group = new THREE.Group();
+
             const glassMaterial = new THREE.MeshBasicMaterial({
                 color: 0xffffff,
                 transparent: true,
-                opacity: 0.9,
+                opacity: 0.8,
                 side: THREE.DoubleSide
             });
+
+            const glass = new THREE.Mesh(windowGeometry, glassMaterial);
+            const frame = new THREE.Mesh(frameGeometry, frameMaterial);
             
-            const leftWindow = new THREE.Mesh(windowGeometry, glassMaterial);
-            leftWindow.position.x = this.params.bodyRadius + 0.01;
-            leftWindow.position.y = yPosition;
-            leftWindow.position.z = zOffset + (i - 1) * spacing;
-            leftWindow.rotation.y = Math.PI / 2; // Face outward (left)
-            this.add(leftWindow);
-            this.windows.push(leftWindow);
-        }
-        
-        // Create 3 windows on the right side
-        for (let i = 0; i < 3; i++) {
-            const glassMaterial = new THREE.MeshBasicMaterial({
-                color: 0xffffff,
-                transparent: true,
-                opacity: 0.9,
-                side: THREE.DoubleSide
-            });
+            // make frame go into submarine
+            frame.position.z = -0.12; 
+
+            group.add(glass);
+            group.add(frame);
+
+            group.position.set(
+                (this.params.bodyRadius) * sideMult,
+                yPosition,
+                zOffset + (indexInRow - 1) * spacing
+            );
             
-            const rightWindow = new THREE.Mesh(windowGeometry, glassMaterial);
-            rightWindow.position.x = -(this.params.bodyRadius + 0.01);
-            rightWindow.position.y = yPosition;
-            rightWindow.position.z = zOffset + (i - 1) * spacing;
-            rightWindow.rotation.y = -Math.PI / 2; // Face outward (right)
-            this.add(rightWindow);
-            this.windows.push(rightWindow);
+            group.rotation.y = (Math.PI / 2) * sideMult;
+
+            this.add(group);
+            this.windows.push(glass); 
         }
+
     }
 
     createFrontLight() {
@@ -533,15 +561,39 @@ class Submarine extends THREE.Group {
         document.body.appendChild(this.video);
         
         // Create video texture
-        this.videoTexture = new THREE.VideoTexture(this.video);
-        this.videoTexture.minFilter = THREE.LinearFilter;
-        this.videoTexture.magFilter = THREE.LinearFilter;
-        this.videoTexture.colorSpace = THREE.SRGBColorSpace;
+        // this.videoTexture = new THREE.VideoTexture(this.video);
+        // this.videoTexture.minFilter = THREE.LinearFilter;
+        // this.videoTexture.magFilter = THREE.LinearFilter;
+        // this.videoTexture.colorSpace = THREE.SRGBColorSpace;
         
         // Apply texture to all windows
-        this.windows.forEach(window => {
-            window.material.map = this.videoTexture;
-            window.material.color.set(0xffffff);
+        // this.windows.forEach(window => {
+        //     window.material.map = this.videoTexture;
+        //     window.material.color.set(0xffffff);
+        //     window.material.needsUpdate = true;
+        // });
+
+        const cuts = [
+            { offset: [0, 0],    repeat: [0.33, 1] },
+            { offset: [0.33, 0], repeat: [0.33, 1] },
+            { offset: [0.66, 0], repeat: [0.33, 1] } 
+        ];
+
+        this.windows.forEach((window, index) => {
+            // Create a new texture for this specific window using the same video source
+            const texture = new THREE.VideoTexture(this.video);
+            texture.colorSpace = THREE.SRGBColorSpace;
+
+            
+            const i = index % cuts.length
+
+            const cut = cuts[i]; 
+            texture.repeat.set(cut.repeat[0], cut.repeat[1]);
+            texture.offset.set(cut.offset[0], cut.offset[1]);
+
+            // Apply to the window material
+            window.material.map = texture;
+            window.material.color.set(0xb3d9ff);
             window.material.needsUpdate = true;
         });
         
