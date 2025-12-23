@@ -29,17 +29,26 @@ const CrosshairOverlayShader = {
         uniform sampler2D tCrosshair;
         uniform float crosshairScale;
         uniform float crosshairOpacity;
+        uniform float aspect;
         
         varying vec2 vUv;
         
         void main() {
             vec4 texel = texture2D(tDiffuse, vUv);
             
-            // Sample crosshair texture directly using screen UVs
-            // This makes the square crosshair texture fill the entire screen
-            vec4 crosshair = texture2D(tCrosshair, vUv);
+            vec2 centeredUv = vUv - vec2(0.5);
+            centeredUv.x *= 2.0;
             
-            // Blend crosshair with scene using alpha and opacity
+            vec2 scaledUv = centeredUv / crosshairScale;
+            
+            vec2 finalUv = scaledUv + vec2(0.5);
+            
+            vec4 crosshair = vec4(0.0);
+            
+            if (finalUv.x >= 0.0 && finalUv.x <= 1.0 && finalUv.y >= 0.0 && finalUv.y <= 1.0) {
+                crosshair = texture2D(tCrosshair, finalUv);
+            }
+            
             vec3 finalColor = mix(texel.rgb, crosshair.rgb, crosshair.a * crosshairOpacity);
             
             gl_FragColor = vec4(finalColor, texel.a);

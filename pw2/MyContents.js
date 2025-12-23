@@ -61,11 +61,11 @@ class MyContents {
   init() {
 
     // create once 
-    if (this.axis === null) {
-      // create and attach the axis to the scene
-      this.axis = new MyAxis(this)
-      this.app.scene.add(this.axis)
-    }
+    // if (this.axis === null) {
+    //   // create and attach the axis to the scene
+    //   this.axis = new MyAxis(this)
+    //   this.app.scene.add(this.axis)
+    // }
 
     // sunlight
     const sunlight = new THREE.DirectionalLight(0xd0e8ff, 6);
