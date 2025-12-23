@@ -10,7 +10,6 @@ class NormalSeaweed extends THREE.Object3D {
         this.onLoadCallback = onLoadCallback;
         this.createSeaweeds();
         
-        // Call the callback immediately since we're not loading external assets
         if (this.onLoadCallback) {
             this.onLoadCallback(this);
         }
@@ -54,7 +53,7 @@ class NormalSeaweed extends THREE.Object3D {
         // Randomize blade properties
         const height = 1 + Math.random() * 1.5;
         const segments = 8 + Math.floor(Math.random() * 8);
-        const width = 0.08 + Math.random() * 0.08;
+        const width = 0.05 + Math.random() * 0.05;
         
         // Create control points for the curve
         const points = [];
@@ -81,31 +80,37 @@ class NormalSeaweed extends THREE.Object3D {
         // Create the base tube geometry
         const geometry = new THREE.TubeGeometry(curve, tubeSegments, width, radiusSegments);
         
-        // Apply tapering effect directly to the geometry
+        // Apply tapering effect by scaling radial vertices
         const positions = geometry.attributes.position;
-        for (let i = 0; i < positions.count; i++) {
-            const t = Math.floor(i / (radiusSegments + 1)) / tubeSegments;
-            const taperedRadius = 1 - t * 0.7; // Taper to 30% of original width at top
+        const verticesPerRing = radiusSegments + 1;
+        const ringCount = tubeSegments + 1;
+        
+        for (let i = 0; i < ringCount; i++) {
+            const t = i / tubeSegments;
+            const taperedRadius = 1 - t * 0.7;
             
-            const vertex = new THREE.Vector3();
-            vertex.fromBufferAttribute(positions, i);
+            const centerPos = curve.getPoint(t);
             
-            // Get the center point at this segment
-            const centerIndex = Math.floor(i / (radiusSegments + 1)) * (radiusSegments + 1);
-            const center = new THREE.Vector3();
-            center.fromBufferAttribute(positions, centerIndex);
-            
-            // Scale vertex position relative to center
-            const direction = vertex.clone().sub(center);
-            vertex.copy(center).add(direction.multiplyScalar(taperedRadius));
-            
-            positions.setXYZ(i, vertex.x, vertex.y, vertex.z);
+            // Scale vertices in this ring
+            for (let j = 0; j < verticesPerRing; j++) {
+                const index = i * verticesPerRing + j;
+                if (index < positions.count) {
+                    const vertex = new THREE.Vector3();
+                    vertex.fromBufferAttribute(positions, index);
+                    
+                    // Scale from center
+                    const offset = vertex.clone().sub(centerPos);
+                    vertex.copy(centerPos).add(offset.multiplyScalar(taperedRadius));
+                    
+                    positions.setXYZ(index, vertex.x, vertex.y, vertex.z);
+                }
+            }
         }
         
         positions.needsUpdate = true;
         geometry.computeVertexNormals();
         
-        const hue = 0.25 + Math.random() * 0.15; // Green to yellow-green
+        const hue = 0.25 + Math.random() * 0.15;
         const saturation = 0.4 + Math.random() * 0.3;
         const lightness = 0.2 + Math.random() * 0.2;
         const color = new THREE.Color().setHSL(hue, saturation, lightness);
@@ -169,21 +174,17 @@ class NormalSeaweed extends THREE.Object3D {
     }
 
     /**
-     * Updates seaweed animation with gentle swaying
+     * Updates seaweed animation
      * @param {number} time - Current time in seconds
      */
     update(time) {
         this.seaweedMeshes.forEach(plantData => {
             const { group, baseY, offset, speed } = plantData;
             
-            // Slight rotation of entire plant
             const rotationAmount = 0.05;
             group.rotation.y = Math.sin(time * speed * 0.3 + offset) * rotationAmount;
-            
-            // Very subtle vertical movement of entire plant
             group.position.y = baseY + Math.sin(time * speed + offset) * 0.03;
             
-            // Update individual blades
             group.children.forEach(blade => {
                 if (blade.userData.animationData) {
                     this.updateBlade(blade, time);
@@ -193,8 +194,7 @@ class NormalSeaweed extends THREE.Object3D {
     }
 
     /**
-     * Updates the curve points of a single blade to create swaying animation
-     * Uses traveling sine waves for realistic underwater motion
+     * Updates a single blade's curve points for swaying animation
      * @param {THREE.Mesh} blade - The blade mesh to update
      * @param {number} time - Current time in seconds
      */
@@ -202,39 +202,45 @@ class NormalSeaweed extends THREE.Object3D {
         const { curve, originalPoints, offset, speed, swayAmount, waveFrequency1, waveFrequency2, wavePhase } = blade.userData.animationData;
         
         const newPoints = originalPoints.map((point, index) => {
-            const t = index / (originalPoints.length - 1);
+            const t = originalPoints.length > 1 ? index / (originalPoints.length - 1) : 0;
             
             // Progressive height factor - more sway at the top
             // cubic easing for more natural motion
             const heightFactor = t * t * t;
             
             const wave1 = Math.sin(time * speed + offset - t * waveFrequency1 * Math.PI * 2);
-            
             const wave2 = Math.sin(time * speed * 0.8 + wavePhase - t * waveFrequency2 * Math.PI);
-            
-            // slower 
             const wave3 = Math.cos(time * speed * 0.5 + offset);
             
             const xDisplacement = (
-                wave1 * swayAmount * 0.6 +  // Main wave
-                wave2 * swayAmount * 0.3 +  // Secondary wave
-                wave3 * swayAmount * 0.1    // Base sway
+                wave1 * swayAmount * 0.6 +
+                wave2 * swayAmount * 0.3 +
+                wave3 * swayAmount * 0.1
             ) * heightFactor;
             
-            // Z-axis has phase-shifted wave for 3D motion
             const zDisplacement = (
                 Math.cos(time * speed + offset - t * waveFrequency1 * Math.PI * 2) * swayAmount * 0.4 +
                 Math.sin(time * speed * 0.7 + wavePhase - t * waveFrequency2 * Math.PI * 0.8) * swayAmount * 0.2
             ) * heightFactor;
             
-            return new THREE.Vector3(
-                point.x + xDisplacement,
-                point.y,
-                point.z + zDisplacement
-            );
+            const newX = point.x + xDisplacement;
+            const newY = point.y;
+            const newZ = point.z + zDisplacement;
+            
+            if (!isFinite(newX) || !isFinite(newY) || !isFinite(newZ)) {
+                console.warn('Invalid point detected in seaweed animation, using original point');
+                return point.clone();
+            }
+            
+            return new THREE.Vector3(newX, newY, newZ);
         });
         
-        // Update the curve
+        const hasInvalidPoints = newPoints.some(p => !isFinite(p.x) || !isFinite(p.y) || !isFinite(p.z));
+        if (hasInvalidPoints) {
+            console.warn('Invalid points detected in curve, skipping update');
+            return;
+        }
+        
         curve.points = newPoints;
         
         // Rebuild geometry
@@ -246,26 +252,32 @@ class NormalSeaweed extends THREE.Object3D {
             geometry.parameters.radialSegments
         );
         
-        // Apply tapering
         const positions = tubeGeometry.attributes.position;
         const radialSegments = geometry.parameters.radialSegments;
         const tubularSegments = geometry.parameters.tubularSegments;
+        const verticesPerRing = radialSegments + 1;
+        const ringCount = tubularSegments + 1;
         
-        for (let i = 0; i < positions.count; i++) {
-            const t = Math.floor(i / (radialSegments + 1)) / tubularSegments;
+        for (let i = 0; i < ringCount; i++) {
+            const t = i / tubularSegments;
             const taperedRadius = 1 - t * 0.7;
             
-            const vertex = new THREE.Vector3();
-            vertex.fromBufferAttribute(positions, i);
+            const centerPos = curve.getPoint(t);
             
-            const centerIndex = Math.floor(i / (radialSegments + 1)) * (radialSegments + 1);
-            const center = new THREE.Vector3();
-            center.fromBufferAttribute(positions, centerIndex);
-            
-            const direction = vertex.clone().sub(center);
-            vertex.copy(center).add(direction.multiplyScalar(taperedRadius));
-            
-            positions.setXYZ(i, vertex.x, vertex.y, vertex.z);
+            for (let j = 0; j < verticesPerRing; j++) {
+                const index = i * verticesPerRing + j;
+                if (index < positions.count) {
+                    const vertex = new THREE.Vector3();
+                    vertex.fromBufferAttribute(positions, index);
+                    
+                    const offset = vertex.clone().sub(centerPos);
+                    vertex.copy(centerPos).add(offset.multiplyScalar(taperedRadius));
+                    
+                    if (isFinite(vertex.x) && isFinite(vertex.y) && isFinite(vertex.z)) {
+                        positions.setXYZ(index, vertex.x, vertex.y, vertex.z);
+                    }
+                }
+            }
         }
         
         positions.needsUpdate = true;
