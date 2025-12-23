@@ -3,6 +3,7 @@ import { Fish } from './Fish.js';
 import { BoidBehavior } from '../utils/BoidBehavior.js';
 import { LODManager } from '../utils/LODManager.js';
 import { getRandomColor } from '../utils/utils.js';
+import { KeyframeAnimator } from '../utils/KeyframeAnimator.js';
 
 class FishGroup extends THREE.Group {
   constructor(properties, useBoids, activeCamera) {
@@ -32,7 +33,59 @@ class FishGroup extends THREE.Group {
     
     this.allFishGroups = [];
 
+    // Keyframe movement (non-boid)
+    this.keyframeAnimators = [];
+    this.baseSchoolPath = null;
+
     this.createFishes();
+  }
+
+  /**
+   * Build a "school path" and per-fish variations (non-boid movement).
+   */
+  initKeyframeSchoolPath() {
+    const ws = this.properties.worldSize;
+
+    // Aquarium bounds (centered at origin)
+    const bounds = {
+      x: ws * 2,
+      y: ws,
+      z: ws * 2
+    };
+
+    const halfX = bounds.x / 2 - 2;
+    const halfY = bounds.y / 2 - 2;
+    const halfZ = bounds.z / 2 - 2;
+
+    // Base path: circular loop
+    const numPoints = 28;
+    const duration = 18 + Math.random() * 10;
+
+    const maxRadius = Math.max(3, Math.min(halfX, halfZ));
+    const radius = Math.max(3, maxRadius * (0.35 + Math.random() * 0.25));
+
+    const centerX = (Math.random() * 2 - 1) * Math.max(0, halfX - radius);
+    const centerZ = (Math.random() * 2 - 1) * Math.max(0, halfZ - radius);
+    const baseHeight = (Math.random() * 2 - 1) * Math.max(0, halfY - 2);
+
+    const baseOffset = new THREE.Vector3(centerX, 0, centerZ);
+
+    const clamp = (v, min, max) => Math.max(min, Math.min(max, v));
+
+    const rawPath = KeyframeAnimator.generateCircularPath(radius, baseHeight, numPoints, duration);
+    const timeOffset = rawPath.length > 0 ? rawPath[0].time : 0;
+
+    const basePath = rawPath.map(kf => {
+      const p = kf.position.clone().add(baseOffset);
+
+      p.x = clamp(p.x, -halfX, halfX);
+      p.y = clamp(p.y, -halfY, halfY);
+      p.z = clamp(p.z, -halfZ, halfZ);
+
+      return { position: p, time: kf.time - timeOffset };
+    });
+
+    this.baseSchoolPath = basePath;
   }
 
   /**
@@ -40,16 +93,47 @@ class FishGroup extends THREE.Group {
    */
   createFishes() {
     const fishColor = getRandomColor(); // so all fish from a fish group have the same color
+
+    if (!this.useBoids) {
+      this.initKeyframeSchoolPath();
+    }
+
     for (let i = 0; i < this.properties.numberFish; i++) {
       const fishLOD = this.createFishLOD(fishColor);
       
       const boidBehavior = this.useBoids 
         ? new BoidBehavior(this.properties.worldSize, this.boidProperties)
         : null;
-      
+
+      let animator = null;
+
+      if (!this.useBoids && this.baseSchoolPath) {
+        // Spread fish around the school path
+        const offset = new THREE.Vector3(
+          (Math.random() - 0.5) * 4,
+          (Math.random() - 0.5) * 2,
+          (Math.random() - 0.5) * 4
+        );
+
+        const path = KeyframeAnimator.generateSimilarPath(this.baseSchoolPath, offset, 1.2);
+
+        animator = new KeyframeAnimator(fishLOD, path);
+        animator.loop = true;
+        animator.setSpeed(0.9 + Math.random() * 0.3);
+        animator.start();
+
+        // Start at first keyframe to avoid popping from the random LOD position
+        if (path.length > 0) {
+          fishLOD.position.copy(path[0].position);
+        }
+
+        this.keyframeAnimators.push(animator);
+      }
+
       const fishData = {
         lod: fishLOD,
-        boid: boidBehavior
+        boid: boidBehavior,
+        animator
       };
 
       this.fishArray.push(fishData);
@@ -78,7 +162,7 @@ class FishGroup extends THREE.Group {
     const levels = [detailedFish, mediumFish, simpleFish];
     const lod = lodManager.createLOD(levels);
     
-    // Set random position
+    // Set random position (used for boids; keyframes will override on first update)
     lod.position.set(
       (Math.random() - 0.5) * 2 * this.properties.worldSize,
       -4 + Math.random() * this.properties.worldSize,
@@ -124,8 +208,23 @@ class FishGroup extends THREE.Group {
    * Update all fish (movement, animation, LOD)
    */
   update(delta) {
+    this.time += delta;
+
     if (!this.useBoids) {
-      // TODO: Implement non-boid movement
+      // Keyframe-animated movement
+      for (let fishData of this.fishArray) {
+        if (fishData.animator) {
+          fishData.animator.update(this.time);
+        }
+
+        // Skeleton animation only when close (LOD 0)
+        if (fishData.lod.getCurrentLevel() === 0) {
+          const detailedFish = fishData.lod.levels[0].object;
+          if (detailedFish.animateSkeleton) {
+            detailedFish.animateSkeleton(this.time);
+          }
+        }
+      }
     } else {
       // Update boid properties
       for (let fishData of this.fishArray) {
@@ -193,8 +292,6 @@ class FishGroup extends THREE.Group {
           }
         }
       }
-
-      this.time += delta;
     }
 
     // Update LOD based on camera distance
@@ -202,7 +299,6 @@ class FishGroup extends THREE.Group {
       fishData.lod.update(this.activeCamera);
     }
   }
-
 }
 
 export { FishGroup };

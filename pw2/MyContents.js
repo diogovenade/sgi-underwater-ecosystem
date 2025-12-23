@@ -218,14 +218,24 @@ class MyContents {
     // Setup video texture for submarine windows
     this.submarine.setupVideoTexture('./textures/water_video.mp4');
 
-    this.fishGroups = Array.from({ length: 3 + Math.floor(Math.random() * 4) }, () => {
-      const fishGroup = new FishGroup(this.fishGroupProperties, true, this.app.activeCamera);
-      fishGroup.setDangerousEntities([this.submarine, this.shark]);
-      fishGroup.setBVHManager(this.bvhManager); 
-      this.app.scene.add(fishGroup);
-      return fishGroup;
-    });
-    
+    // Create 1 non-boids fish group
+    this.fishGroups = [];
+
+    const nonBoidsGroup = new FishGroup(this.fishGroupProperties, false, this.app.activeCamera);
+    nonBoidsGroup.setDangerousEntities([this.submarine, this.shark]);
+    nonBoidsGroup.setBVHManager(this.bvhManager);
+    this.app.scene.add(nonBoidsGroup);
+    this.fishGroups.push(nonBoidsGroup);
+
+    // Create 3 boids fish groups
+    for (let i = 0; i < 3; i++) {
+      const boidsGroup = new FishGroup(this.fishGroupProperties, true, this.app.activeCamera);
+      boidsGroup.setDangerousEntities([this.submarine, this.shark]);
+      boidsGroup.setBVHManager(this.bvhManager);
+      this.app.scene.add(boidsGroup);
+      this.fishGroups.push(boidsGroup);
+    }
+
     // Give each fish group access to all other fish groups for neighbor queries
     this.fishGroups.forEach(group => {
       group.setAllFishGroups(this.fishGroups);
