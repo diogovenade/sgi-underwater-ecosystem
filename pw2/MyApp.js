@@ -378,9 +378,8 @@ class MyApp  {
      */
     updateCameraIfRequired() {
 
-        // camera changed?
+        // camera changed? (change only at the end)
         if (this.lastCameraName !== this.activeCameraName) {
-            this.lastCameraName = this.activeCameraName;
             this.activeCamera = this.cameras[this.activeCameraName]
             
             const cameraElement = document.getElementById("camera");
@@ -483,6 +482,8 @@ class MyApp  {
                 
                 console.log('Orbit mode activated');
             }
+
+            this.lastCameraName = this.activeCameraName; 
         }
     }
     /**
