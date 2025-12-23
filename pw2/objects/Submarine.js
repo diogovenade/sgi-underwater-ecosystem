@@ -185,6 +185,7 @@ class Submarine extends THREE.Group {
         this.shield.visible = false;
         // Exclude shield from raycasting and bounding box calculations
         this.shield.userData.ignoreForBoundingBox = true;
+        this.shield.raycast = () => {}; // Disable raycasting completely
         this.add(this.shield);
     }
     
@@ -483,6 +484,12 @@ class Submarine extends THREE.Group {
             -3, // pointing downwards
             -this.params.bodyLength / 2 - 10
         );
+        
+        // Exclude lights from raycasting and bounding box calculations
+        this.frontLight.userData.ignoreForBoundingBox = true;
+        this.frontLightTarget.userData.ignoreForBoundingBox = true;
+        this.frontLight.raycast = () => {}; // Disable raycasting
+        this.frontLightTarget.raycast = () => {}; // Disable raycasting
         
         this.add(this.frontLight);
         this.add(this.frontLightTarget);

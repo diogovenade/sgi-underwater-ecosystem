@@ -23,24 +23,8 @@ class BVHManager {
     // For non-mesh objects (like LOD or Group), index the parent object itself
     if (!object.isMesh) {
       // Compute bounding box for the entire object hierarchy
-      // But exclude objects marked to be ignored for bounding box
       const boundingBox = new THREE.Box3();
-      
-      // Custom bounding box computation that respects userData.ignoreForBoundingBox
-      object.traverse((child) => {
-        if (child.userData.ignoreForBoundingBox) {
-          return; // Skip this child
-        }
-        if (child.isMesh) {
-          const meshBox = new THREE.Box3().setFromObject(child);
-          boundingBox.union(meshBox);
-        }
-      });
-      
-      // If boundingBox is still empty, fall back to setFromObject
-      if (boundingBox.isEmpty()) {
-        boundingBox.setFromObject(object);
-      }
+      boundingBox.setFromObject(object);
 
       this.indexedObjects.set(object.uuid, {
         object: object,
@@ -89,10 +73,12 @@ class BVHManager {
             indexedAt: Date.now()
           });
 
-          if (!this.objectsByType.has(objectType)) {
-            this.objectsByType.set(objectType, []);
-          }
-          this.objectsByType.get(objectType).push(child);
+          // if (!this.objectsByType.has(objectType)) {
+          //   this.objectsByType.set(objectType, []);
+          // }
+          // this.objectsByType.get(objectType).push(child);
+          // Keep this commented out to prevent multiple bounding boxes for composite objects
+          // Children are still in indexedObjects for raycasting, but won't appear in visualizations
         }
       }
     });
