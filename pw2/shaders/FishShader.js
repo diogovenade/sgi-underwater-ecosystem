@@ -1,7 +1,7 @@
 const fishSkinVertexShader = `
-    varying vec3 vWorldPos;
+    varying vec3 vLocalPos;
     void main() {
-        vWorldPos = (modelMatrix * vec4(position, 1.0)).xyz;
+        vLocalPos = position;
         gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
     }
 `;
@@ -12,7 +12,7 @@ const fishSkinFragmentShader = `
     uniform float patternScale;
     uniform int perm[256];
 
-    varying vec3 vWorldPos;
+    varying vec3 vLocalPos;
 
     // Gradient hash function
     vec3 grad3(int hash) {
@@ -65,7 +65,7 @@ const fishSkinFragmentShader = `
     }
 
     void main() {
-        float noise = perlinNoise(vWorldPos * patternScale);
+        float noise = perlinNoise(vLocalPos * patternScale);
         vec3 color = mix(skinTone, accentColor, noise);
         gl_FragColor = vec4(color, 1.0);
     }
