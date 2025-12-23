@@ -264,8 +264,8 @@ class MyContents {
       });
     });
     
-    this.corals.children.forEach(coral => {
-      this.bvhManager.indexObject(coral, 'coral');
+    this.corals.children.forEach(coralLOD => {
+        this.bvhManager.indexObject(coralLOD, 'coral');
     });
     // Note: tallCorals and seaweeds are indexed asynchronously via callbacks
     
@@ -387,7 +387,7 @@ class MyContents {
         }
 
         if (this.corals) {
-            this.corals.update(this.time);
+            this.corals.update(this.time, this.app.activeCamera);
         }
 
         this.count += 1
