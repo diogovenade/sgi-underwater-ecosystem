@@ -61,7 +61,7 @@ class PostProcessingManager {
             this.composer.addPass(this.scratchOverlayPass);
 
             // Add crosshair overlay pass (disabled by default)
-            this.crosshairOverlayPass = new CrosshairOverlayPass('./textures/crosshair.png', 1.0, 0.9);
+            this.crosshairOverlayPass = new CrosshairOverlayPass('./textures/aim.png', 0.7, 0.9);
             this.crosshairOverlayPass.enabled = false;
             this.composer.addPass(this.crosshairOverlayPass);
 
