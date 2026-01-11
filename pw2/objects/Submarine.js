@@ -229,6 +229,7 @@ class Submarine extends THREE.Group {
         if (this.frontLight) {
             this.frontLight.intensity = intensity;
         }
+        this.updateLampFixture();
     }
 
     setFrontLightDistance(distance) {
@@ -485,6 +486,9 @@ class Submarine extends THREE.Group {
             -this.params.bodyLength / 2 - 10
         );
         
+        // Create physical lamp fixture
+        this.createLampFixture();
+        
         // Exclude lights from raycasting and bounding box calculations
         this.frontLight.userData.ignoreForBoundingBox = true;
         this.frontLightTarget.userData.ignoreForBoundingBox = true;
@@ -494,6 +498,68 @@ class Submarine extends THREE.Group {
         this.add(this.frontLight);
         this.add(this.frontLightTarget);
         this.frontLight.target = this.frontLightTarget;
+    }
+
+    createLampFixture() {
+        const lampRadius = 0.18;
+        const lampGeometry = new THREE.SphereGeometry(lampRadius, 24, 24);
+        const lampMaterial = new THREE.MeshStandardMaterial({
+            color: 0xfff7b2,
+            emissive: 0xfff7b2,
+            emissiveIntensity: this.frontLightIntensity / 150, // normalized to default intensity
+            metalness: 0.2,
+            roughness: 0.3,
+            transparent: true,
+            opacity: 0.95
+        });
+        const lamp = new THREE.Mesh(lampGeometry, lampMaterial);
+
+        const outerRadius = lampRadius + 0.07;
+        const innerRadius = lampRadius + 0.01;
+        const casingShape = new THREE.Shape();
+        casingShape.absarc(0, 0, outerRadius, 0, Math.PI * 2, false);
+        const holePath = new THREE.Path();
+        holePath.absarc(0, 0, innerRadius, 0, Math.PI * 2, true);
+        casingShape.holes.push(holePath);
+
+        const extrudeSettings = {
+            depth: 0.10,
+            bevelEnabled: true,
+            bevelThickness: 0.015,
+            bevelSize: 0.015,
+            bevelSegments: 2
+        };
+
+        const casingGeometry = new THREE.ExtrudeGeometry(casingShape, extrudeSettings);
+        const casingMaterial = new THREE.MeshStandardMaterial({
+            color: this.params.bodyColor,
+            metalness: this.params.metalness,
+            roughness: this.params.roughness,
+            side: THREE.DoubleSide
+        });
+        const casing = new THREE.Mesh(casingGeometry, casingMaterial);
+        casing.position.z = -extrudeSettings.depth / 2;
+
+        const lampGroup = new THREE.Group();
+        lampGroup.add(lamp);
+        lampGroup.add(casing);
+
+        lampGroup.position.set(
+            0,
+            0,
+            -this.params.bodyLength / 2 - lampRadius * 4
+        );
+
+        this.add(lampGroup);
+        this.lampFixture = lampGroup;
+        this.lampMesh = lamp;
+    }
+
+    updateLampFixture() {
+        if (this.lampMesh) {
+            this.lampMesh.material.emissiveIntensity = Math.max(0.1, this.frontLightIntensity / 150);
+            this.lampMesh.material.needsUpdate = true;
+        }
     }
 
     updateMovement(keys) {
