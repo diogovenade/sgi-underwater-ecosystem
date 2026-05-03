@@ -2,6 +2,8 @@
 
 ## M.EIC005 (Interactive Graphics Systems)
 
+This repository contains the practical works developed for the [Interactive Graphics Systems](https://sigarra.up.pt/feup/en/ucurr_geral.ficha_uc_view?pv_ocorrencia_id=560269) course.
+
 ## Group T06G06
 | Name             | Number    | E-Mail             |
 | ---------------- | --------- | ------------------ |
